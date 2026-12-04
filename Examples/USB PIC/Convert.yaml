@@ -1,0 +1,53 @@
+warnings: false
+silent_exit: true
+page_size: extents
+output: Output
+
+styles:
+  copper:  { colour: [  0, 128,   0] }
+  mask:    { colour: [135, 157, 175, 200] }
+  silk:    { colour: [191, 191,   0, 200] }
+  drill:   { colour: [255, 255, 255] }
+  outline: { colour: [  0,   0,   0] }
+
+pages:
+  - name: Top
+    layers:
+      - { file: top_copper.grb,         style: copper  }
+      - { file: top_solder_mask.grb,    style: mask    }
+      - { file: top_silk.grb,           style: silk    }
+      - { file: drill_file.drl.grb,     style: drill   }
+      - { file: board_outline.grb,      style: outline }
+
+  - name: Bottom
+    mirror: true
+    layers:
+      - { file: bottom_copper.grb,      style: copper  }
+      - { file: bottom_solder_mask.grb, style: mask    }
+      - { file: bottom_silk.grb,        style: silk    }
+      - { file: drill_file.drl.grb,     style: drill   }
+      - { file: board_outline.grb,      style: outline }
+
+  - name: Top and Bottom
+    layers:
+      - { file: top_copper.grb,         style: copper  }
+      - { file: top_solder_mask.grb,    style: mask    }
+      - { file: top_silk.grb,           style: silk    }
+      - { file: drill_file.drl.grb,     style: drill   }
+      - { file: board_outline.grb,      style: outline }
+      - { file: bottom_copper.grb,      style: copper,  mirror: true }
+      - { file: bottom_solder_mask.grb, style: mask,    mirror: true }
+      - { file: bottom_silk.grb,        style: silk,    mirror: true }
+      - { file: drill_file.drl.grb,     style: drill,   mirror: true }
+      - { file: board_outline.grb,      style: outline, mirror: true }
+
+  # One page per file, default colour
+  - top_silk.grb
+  - bottom_silk.grb
+  - top_copper.grb
+  - bottom_copper.grb
+  - top_solder_mask.grb
+  - bottom_solder_mask.grb
+  - drill_file.drl.grb
+  - board_outline.grb
+
