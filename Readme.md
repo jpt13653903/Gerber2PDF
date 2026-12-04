@@ -7,10 +7,9 @@ and hobbyist printing purposes.
 
 To build from source for Windows, Linux, or macOS, see [Source](#source).
 
-Alternatively, download and run
-[Gerber2pdf.exe](https://sourceforge.net/projects/gerber2pdf/files/Gerber2pdf.exe/download) (Windows)
-or [Gerber2pdf](https://sourceforge.net/projects/gerber2pdf/files/Gerber2pdf/download) (Linux 64-bit).
-This will display the copyright and usage information.
+Alternatively, download and run [Gerber2pdf.exe][Gerber2pdf] (Windows) or
+[Gerber2pdf] (Linux 64-bit). This will display the copyright and usage
+information.
 
 ## Usage:
 
@@ -26,17 +25,13 @@ personal antivirus software instead.
 
 ## Source:
 
-The source is available from the
-[git repository](https://sourceforge.net/p/gerber2pdf/code/) and
-[GitHub](https://github.com/jpt13653903/Gerber2PDF).
+The source is available from the [SourceForge] and [GitHub] Git repositories.
 
-To build on Linux, run `git submodule update --init --recursive && make`.
+To build on MacOS or Linux, run `git submodule update --init --recursive && make`.
 
-To build on macOS, run `git submodule update --init --recursive && make`.
-
-To build on Windows, install [MinGW](http://tdm-gcc.tdragon.net/) and run
-`git submodule update --init --recursive && mingw32-make` from within a
-POSIX-like environment, such as [Git Bash](https://git-scm.com/).
+To build on Windows, install [MinGW] and run
+`git submodule update --init --recursive && mingw32-make`
+from within a POSIX-like environment, such as [Git Bash].
 
 ### Building Issues
 
@@ -46,8 +41,7 @@ folder is empty, GNU make will issue a very cryptic "No rule to make target".
 To solve the issue, run `git submodule update --init --recursive` so that all
 submodules are initialised and up to date.
 
-You can also download the files manually from
-[the Toolbox repo](https://github.com/jpt13653903/Toolbox/tree/master)
+You can also download the files manually from [the Toolbox repo][ToolboxRepo]
 and save it in the `Engine/Toolbox` folder, but it is highly recommended to let
 Git sort it out for you.
 
@@ -228,4 +222,11 @@ Git sort it out for you.
 - Added an option to change the layer colour.
 - Added an option to combine layers onto a single page.
 - Added an option to mirror the output.
+
+[Gerber2pdf]: https://sourceforge.net/projects/gerber2pdf/files/Gerber2pdf.exe/download
+[Git Bash]: https://git-scm.com/
+[GitHub]: https://github.com/jpt13653903/Gerber2PDF
+[MinGW]: http://tdm-gcc.tdragon.net/
+[SourceForge]: https://sourceforge.net/p/gerber2pdf/code/
+[ToolboxRepo]: https://github.com/jpt13653903/Toolbox/tree/master
 
