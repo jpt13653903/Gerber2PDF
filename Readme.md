@@ -41,10 +41,6 @@ folder is empty, GNU make will issue a very cryptic "No rule to make target".
 To solve the issue, run `git submodule update --init --recursive` so that all
 submodules are initialised and up to date.
 
-You can also download the files manually from [the Toolbox repo][ToolboxRepo]
-and save it in the `Engine/Toolbox` folder, but it is highly recommended to let
-Git sort it out for you.
-
 ## Changes:
 
 #### 2026-07-19
