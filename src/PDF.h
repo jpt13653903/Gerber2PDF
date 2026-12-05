@@ -24,24 +24,23 @@
 
 #include "FileWrapper.h"
 
-#include "pdf/pdfArray.h"
-#include "pdf/pdfBool.h"
-#include "pdf/pdfCatalogue.h"
-#include "pdf/pdfDictionary.h"
-#include "pdf/pdfFont.h"
-#include "pdf/pdfType1Font.h"
-#include "pdf/pdfType3Font.h"
-#include "pdf/pdfJPEG.h"
-#include "pdf/pdfPNG.h"
-#include "pdf/pdfName.h"
-#include "pdf/pdfNumber.h"
-#include "pdf/pdfPage.h"
-#include "pdf/pdfPages.h"
-#include "pdf/pdfString.h"
-#include "pdf/pdfForm.h"
-#include "pdf/pdfHyperlink.h"
-#include "pdf/pdfOutlineItems.h"
-//------------------------------------------------------------------------------
+#include "pdf/Array.h"
+#include "pdf/Bool.h"
+#include "pdf/Catalogue.h"
+#include "pdf/Dictionary.h"
+#include "pdf/Font.h"
+#include "pdf/Type1Font.h"
+#include "pdf/Type3Font.h"
+#include "pdf/JPEG.h"
+#include "pdf/PNG.h"
+#include "pdf/Name.h"
+#include "pdf/Number.h"
+#include "pdf/Page.h"
+#include "pdf/Pages.h"
+#include "pdf/String.h"
+#include "pdf/Form.h"
+#include "pdf/Hyperlink.h"
+#include "pdf/OutlineItems.h"
 
 #define PDF_Version "PDF-2.0"
 //------------------------------------------------------------------------------
@@ -49,41 +48,41 @@
 class PDF{
     private:
         struct Element{
-            pdfIndirect* Object;
-            unsigned     Offset;
-            Element    * Next;
+            pdf::Indirect* object;
+            unsigned       offset;
+            Element      * next;
         };
-        Element* First;
-        Element* Last;
+        Element* first;
+        Element* last;
 
-        pdfIndirect Info;
+        pdf::Indirect info;
 
-        FileWrapper File;
+        FileWrapper file;
 
     public:
         PDF();
        ~PDF();
 
-        pdfString Title;
-        pdfString Author;
-        pdfString Subject;
-        pdfString Keywords;
-        pdfString Creator;
-        pdfString Producer;
-        pdfString CreationDate;
+        pdf::String title;
+        pdf::String author;
+        pdf::String subject;
+        pdf::String keywords;
+        pdf::String creator;
+        pdf::String producer;
+        pdf::String creationDate;
 
-        pdfCatalogue Catalogue;
+        pdf::Catalogue catalogue;
 
         // Adds an indirect object to the object list
-        void AddIndirect(pdfIndirect* Indirect);
+        void addIndirect(pdf::Indirect* indirect);
 
         // Use this to add all the components of the Type1 font to the Indirect list
-        void AddType1Font(pdfType1Font* Font);
+        void addType1Font(pdf::Type1Font* font);
 
         // Define the font in full before calling this function
-        void AddType3Font(pdfType3Font* Font);
+        void addType3Font(pdf::Type3Font* font);
 
-        void WritePDF   (const char * FileName);
+        void writePDF    (const char * fileName);
 };
 //------------------------------------------------------------------------------
 

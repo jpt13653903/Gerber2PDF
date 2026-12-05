@@ -17,8 +17,6 @@ endif
 Includes += -Iexternal/toolbox/Cpp
 Includes += -Iexternal
 Includes += -Isrc
-Includes += -Isrc/gerber
-Includes += -Isrc/pdf
 #-------------------------------------------------------------------------------
 
 LibInclude += -L$(obj)

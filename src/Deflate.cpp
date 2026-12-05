@@ -34,90 +34,90 @@ Deflate::Deflate(){
 }
 //------------------------------------------------------------------------------
 
-unsigned char* Deflate::deflate(unsigned char* Buffer, unsigned* Length)
+unsigned char* Deflate::deflate(unsigned char* buffer, unsigned* length)
 {
-    const int CHUNK = 64<<10;
+    const int chunk = 64<<10;
 
     int ret;
-    unsigned char out[CHUNK];
+    unsigned char out[chunk];
 
-    z_stream Stream;
-    Stream.zalloc = Z_NULL;
-    Stream.zfree  = Z_NULL;
-    Stream.opaque = Z_NULL;
-    ret = deflateInit(&Stream, Z_BEST_COMPRESSION);
+    z_stream stream;
+    stream.zalloc = Z_NULL;
+    stream.zfree  = Z_NULL;
+    stream.opaque = Z_NULL;
+    ret = deflateInit(&stream, Z_BEST_COMPRESSION);
     if(ret != Z_OK) return 0;
 
-    Stream.next_in = Buffer;
-    Stream.avail_in = *Length;
+    stream.next_in = buffer;
+    stream.avail_in = *length;
 
-    vector<unsigned char> Result;
+    vector<unsigned char> result;
 
     do{
-        Stream.avail_out = CHUNK;
-        Stream.next_out = out;
-        ret = ::deflate(&Stream, Z_FINISH);
+        stream.avail_out = chunk;
+        stream.next_out = out;
+        ret = ::deflate(&stream, Z_FINISH);
         assert(ret != Z_STREAM_ERROR);
-        unsigned have = CHUNK - Stream.avail_out;
+        unsigned have = chunk - stream.avail_out;
 
-        for(unsigned n = 0; n < have; n++) Result.push_back(out[n]);
-    } while (Stream.avail_out == 0);
+        for(unsigned n = 0; n < have; n++) result.push_back(out[n]);
+    } while (stream.avail_out == 0);
 
-    assert(Stream.avail_in == 0);
+    assert(stream.avail_in == 0);
     assert(ret == Z_STREAM_END);
 
-    deflateEnd(&Stream);
+    deflateEnd(&stream);
 
     int n  = 0;
-    Buffer = new unsigned char[Result.size()];
-    for(auto Element: Result) Buffer[n++] = Element;
-    *Length = n;
+    buffer = new unsigned char[result.size()];
+    for(auto Element: result) buffer[n++] = Element;
+    *length = n;
 
-    return Buffer;
+    return buffer;
 }
 //------------------------------------------------------------------------------
 
-unsigned char* Deflate::inflate(unsigned char* Buffer, unsigned* Length)
+unsigned char* Deflate::inflate(unsigned char* buffer, unsigned* length)
 {
-    const int CHUNK = 64<<10;
+    const int chunk = 64<<10;
 
     int ret;
-    unsigned char out[CHUNK];
+    unsigned char out[chunk];
 
-    z_stream Stream;
-    Stream.zalloc   = Z_NULL;
-    Stream.zfree    = Z_NULL;
-    Stream.opaque   = Z_NULL;
-    Stream.avail_in = 0;
-    Stream.next_in  = Z_NULL;
-    ret = inflateInit(&Stream);
+    z_stream stream;
+    stream.zalloc   = Z_NULL;
+    stream.zfree    = Z_NULL;
+    stream.opaque   = Z_NULL;
+    stream.avail_in = 0;
+    stream.next_in  = Z_NULL;
+    ret = inflateInit(&stream);
     if(ret != Z_OK) return 0;
 
-    Stream.next_in  = Buffer;
-    Stream.avail_in = *Length;
+    stream.next_in  = buffer;
+    stream.avail_in = *length;
 
-    vector<unsigned char> Result;
+    vector<unsigned char> result;
 
     do{
-        Stream.avail_out = CHUNK;
-        Stream.next_out = out;
-        ret = ::inflate(&Stream, Z_FINISH);
+        stream.avail_out = chunk;
+        stream.next_out = out;
+        ret = ::inflate(&stream, Z_FINISH);
         assert(ret != Z_STREAM_ERROR);
-        unsigned have = CHUNK - Stream.avail_out;
+        unsigned have = chunk - stream.avail_out;
 
-        for(unsigned n = 0; n < have; n++) Result.push_back(out[n]);
-    } while (Stream.avail_out == 0);
+        for(unsigned n = 0; n < have; n++) result.push_back(out[n]);
+    } while (stream.avail_out == 0);
 
-    assert(Stream.avail_in == 0);
+    assert(stream.avail_in == 0);
     assert(ret == Z_STREAM_END);
 
-    inflateEnd(&Stream);
+    inflateEnd(&stream);
 
     int n  = 0;
-    Buffer = new unsigned char[Result.size()];
-    for(auto Element: Result) Buffer[n++] = Element;
-    *Length = n;
+    buffer = new unsigned char[result.size()];
+    for(auto Element: result) buffer[n++] = Element;
+    *length = n;
 
-    return Buffer;
+    return buffer;
 }
 //------------------------------------------------------------------------------

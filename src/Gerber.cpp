@@ -19,12 +19,10 @@
 //==============================================================================
 
 #include "Gerber.h"
+using namespace gerber;
 //------------------------------------------------------------------------------
 
-bool GerberWarnings = true;
-//------------------------------------------------------------------------------
-
-bool Equal(const char* s1, const char* s2){
+bool equal(const char* s1, const char* s2){
     int j;
 
     if(!s1 && !s2) return true;
@@ -39,116 +37,116 @@ bool Equal(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-void Gerber::Initialise(){
-    Buffer = 0;
-    Length = 0;
-    Index  = 0;
-    Name   = 0;
+void Gerber::initialise(){
+    buffer = 0;
+    length = 0;
+    index  = 0;
+    name   = 0;
 
-    Units        = guInches;
-    StartOfLevel = false;
-    Incremental  = false;
-    Negative     = false;
+    units        = guInches;
+    startOfLevel = false;
+    incremental  = false;
+    negative     = false;
 
-    Format.OmitTrailingZeroes = false;
-    Format.XInteger           = 6;
-    Format.XDecimal           = 6;
-    Format.YInteger           = 6;
-    Format.YDecimal           = 6;
+    format.omitTrailingZeroes = false;
+    format.xInteger           = 6;
+    format.xDecimal           = 6;
+    format.yInteger           = 6;
+    format.yDecimal           = 6;
 
-    Levels       = 0;
-    LastLevel    = 0;
-    CurrentLevel = 0;
+    levels       = 0;
+    lastLevel    = 0;
+    currentLevel = 0;
 
-    Left   =  1e3;
-    Bottom =  1e3;
-    Right  = -1e3;
-    Top    = -1e3;
+    left   =  1e3;
+    bottom =  1e3;
+    right  = -1e3;
+    top    = -1e3;
 
-    OffsetA = OffsetB = 0.0;
-    ScaleA  = ScaleB  = 1.0;
+    offsetA = offsetB = 0.0;
+    scaleA  = scaleB  = 1.0;
 
-    Macros = 0;
+    macros = 0;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::Cleanup(){
-    if(Levels) delete Levels;
+void Gerber::cleanup(){
+    if(levels) delete levels;
 
-    for(auto& [Index, Aperture]: Apertures){
-        delete Aperture;
+    for(auto& [index, aperture]: apertures){
+        delete aperture;
     }
-    Apertures.clear();
+    apertures.clear();
 
-    MACRO_ITEM* TempMacro;
-    while(Macros){
-        TempMacro = Macros;
-        Macros    = Macros->Next;
-        delete TempMacro;
+    MacroItem* tempMacro;
+    while(macros){
+        tempMacro = macros;
+        macros    = macros->next;
+        delete tempMacro;
     }
 
-    if(Name) delete[] Name;
+    if(name) delete[] name;
 }
 //------------------------------------------------------------------------------
 
 Gerber::Gerber(){
-    Initialise();
+    initialise();
 }
 //------------------------------------------------------------------------------
 
 Gerber::~Gerber(){
-    Cleanup();
+    cleanup();
 }
 //------------------------------------------------------------------------------
 
-Gerber::MACRO_ITEM::MACRO_ITEM(){
-    Macro = 0;
-    Next  = 0;
+Gerber::MacroItem::MacroItem(){
+    macro = 0;
+    next  = 0;
 }
 //------------------------------------------------------------------------------
 
-Gerber::MACRO_ITEM::~MACRO_ITEM(){
-    if(Macro) delete Macro;
+Gerber::MacroItem::~MacroItem(){
+    if(macro) delete macro;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::Add(GerberMacro* Macro){
-    MACRO_ITEM* Temp;
+void Gerber::add(Macro* macro){
+    MacroItem* temp;
 
-    if(!Macro) return;
+    if(!macro) return;
 
-    Temp        = new MACRO_ITEM;
-    Temp->Macro = Macro;
-    Temp->Next  = Macros;
-    Macros      = Temp;
+    temp        = new MacroItem;
+    temp->macro = macro;
+    temp->next  = macros;
+    macros      = temp;
 }
 //------------------------------------------------------------------------------
 
-GerberMacro* Gerber::FindMacro(const char* Name){
-    MACRO_ITEM* Temp;
+Macro* Gerber::findMacro(const char* name){
+    MacroItem* temp;
 
-    if(!Macros) return 0;
+    if(!macros) return 0;
 
     // Perform a linear search: Fast enough for the given number of macros
-    Temp = Macros;
-    while(Temp){
-        if(Equal(Temp->Macro->Name, Name)) return Temp->Macro;
-        Temp = Temp->Next;
+    temp = macros;
+    while(temp){
+        if(equal(temp->macro->name, name)) return temp->macro;
+        temp = temp->next;
     }
 
     return 0;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::WhiteSpace(){
-    while(Index < Length){
-        switch(Buffer[Index]){
+void Gerber::whiteSpace(){
+    while(index < length){
+        switch(buffer[index]){
             case '\n':
-                LineNumber++;
+                lineNumber++;
             case ' ' :
             case '\t':
             case '\r':
-                Index++;
+                index++;
                 break;
 
             default:
@@ -158,553 +156,553 @@ void Gerber::WhiteSpace(){
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GetInteger(int* Integer){
-    bool     Sign = false;
-    unsigned i    = Index;
+bool Gerber::getInteger(int* integer){
+    bool     sign = false;
+    unsigned i    = index;
 
-    WhiteSpace();
+    whiteSpace();
 
-    *Integer = 0;
+    *integer = 0;
 
-    if(Index < Length && Buffer[Index] == '-'){
-        Sign = true;
-        Index++;
-    }else if(Index < Length && Buffer[Index] == '+'){
-        Index++;
+    if(index < length && buffer[index] == '-'){
+        sign = true;
+        index++;
+    }else if(index < length && buffer[index] == '+'){
+        index++;
     }
 
-    while(Index < Length){
-        if(Buffer[Index] >= '0' && Buffer[Index] <= '9'){
-            *Integer *= 10;
-            *Integer += Buffer[Index] - '0';
-            Index++;
+    while(index < length){
+        if(buffer[index] >= '0' && buffer[index] <= '9'){
+            *integer *= 10;
+            *integer += buffer[index] - '0';
+            index++;
         }else{
-            if(Sign) *Integer *= -1;
-            return (Index > i);
+            if(sign) *integer *= -1;
+            return (index > i);
         }
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GetFloat(double* Number){
-    int       Integer = 0;
-    bool      Sign    = false;
-    double    Scale   = 0.1;
-    unsigned  i       = Index;
+bool Gerber::getFloat(double* number){
+    int       integer = 0;
+    bool      sign    = false;
+    double    scale   = 0.1;
+    unsigned  i       = index;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index < Length && Buffer[Index] == '-'){
-        Sign = true;
-        Index++;
-    }else if(Index < Length && Buffer[Index] == '+'){
-        Index++;
+    if(index < length && buffer[index] == '-'){
+        sign = true;
+        index++;
+    }else if(index < length && buffer[index] == '+'){
+        index++;
     }
 
-    while(Index < Length){
-        if(Buffer[Index] >= '0' && Buffer[Index] <= '9'){
-            Integer *= 10;
-            Integer += Buffer[Index] - '0';
-            Index++;
+    while(index < length){
+        if(buffer[index] >= '0' && buffer[index] <= '9'){
+            integer *= 10;
+            integer += buffer[index] - '0';
+            index++;
         }else{
             break;
         }
     }
 
-    *Number = Integer;
+    *number = integer;
 
-    if(Index < Length && Buffer[Index] == '.'){
-        Index++;
-        while(Index < Length){
-            if(Buffer[Index] >= '0' && Buffer[Index] <= '9'){
-                *Number += (Buffer[Index] - '0') * Scale;
-                Scale *= 0.1;
-                Index++;
+    if(index < length && buffer[index] == '.'){
+        index++;
+        while(index < length){
+            if(buffer[index] >= '0' && buffer[index] <= '9'){
+                *number += (buffer[index] - '0') * scale;
+                scale *= 0.1;
+                index++;
             }else{
                 break;
             }
         }
     }
 
-    if(Index < Length){
-        if(Sign) *Number *= -1.0;
-        return (Index > i);
+    if(index < length){
+        if(sign) *number *= -1.0;
+        return (index > i);
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GetCoordinate(double* Number, int Integer, int Decimal){
+bool Gerber::getCoordinate(double* number, int integer, int decimal){
     int      j;
     int      n    = 0;
-    bool     Sign = false;
-    unsigned i    = Index;
+    bool     sign = false;
+    unsigned i    = index;
 
-    WhiteSpace();
+    whiteSpace();
 
-    *Number = 0;
+    *number = 0;
 
-    if(Index < Length && Buffer[Index] == '-'){
-        Sign = true;
-        Index++;
-    }else if(Index < Length && Buffer[Index] == '+'){
-        Index++;
+    if(index < length && buffer[index] == '-'){
+        sign = true;
+        index++;
+    }else if(index < length && buffer[index] == '+'){
+        index++;
     }
 
-    while(Index < Length){
-        if(Buffer[Index] >= '0' && Buffer[Index] <= '9'){
-            *Number *= 10;
-            *Number += Buffer[Index] - '0';
-            Index++;
+    while(index < length){
+        if(buffer[index] >= '0' && buffer[index] <= '9'){
+            *number *= 10;
+            *number += buffer[index] - '0';
+            index++;
             n++;
 
-        }else if(Buffer[Index] == '.'){
-            Index = i;
-            return GetFloat(Number);
+        }else if(buffer[index] == '.'){
+            index = i;
+            return getFloat(number);
 
         }else{
-            if(Sign) *Number *= -1;
-            if(Format.OmitTrailingZeroes){
-                for(j = 0; j < (Integer + Decimal - n); j++){
-                    *Number *= 10;
+            if(sign) *number *= -1;
+            if(format.omitTrailingZeroes){
+                for(j = 0; j < (integer + decimal - n); j++){
+                    *number *= 10;
                 }
             }
-            for(j = 0; j < Decimal; j++) *Number /= 10;
-            if(!n) printf("Line %d - Warning: Ignoring ill-formed coordinate\n", LineNumber);
+            for(j = 0; j < decimal; j++) *number /= 10;
+            if(!n) printf("Line %d - Warning: Ignoring ill-formed coordinate\n", lineNumber);
             return true;
         }
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GetString(char* String){
+bool Gerber::getString(char* string){
     int      j;
-    unsigned i = Index;
+    unsigned i = index;
 
-    WhiteSpace();
+    whiteSpace();
 
     j = 0;
-    while(Index < Length){
-        switch(Buffer[Index]){
+    while(index < length){
+        switch(buffer[index]){
             case 0:
-                printf("Line %d - Error: Null in name not allowed\n", LineNumber);
+                printf("Line %d - Error: Null in name not allowed\n", lineNumber);
                 return false;
 
             case '*':
             case ',':
-                String[j] = 0;
+                string[j] = 0;
                 return true;
 
             default:
-                String[j++] = Buffer[Index++];
+                string[j++] = buffer[index++];
                 break;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-double Gerber::Get_mm(double Number){
-    if(Units == guInches) Number *= 25.4;
-    return Number;
+double Gerber::get_mm(double number){
+    if(units == guInches) number *= 25.4;
+    return number;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::NCode(){
-    unsigned i = Index;
+bool Gerber::nCode(){
+    unsigned i = index;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    printf("Line %d - Error: N Code not implemented\n", LineNumber);
+    printf("Line %d - Error: N Code not implemented\n", lineNumber);
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GCode(){
-    int          Code;
-    unsigned     i = Index;
-    GerberLevel* Level;
+bool Gerber::gCode(){
+    int            code;
+    unsigned       i = index;
+    Level* level;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(!GetInteger(&Code)) return false;
+    if(!getInteger(&code)) return false;
 
-    if(!CurrentLevel && Code != 4){
-        Level = new GerberLevel(CurrentLevel, Units);
-        Add(Level);
+    if(!currentLevel && code != 4){
+        level = new Level(currentLevel, units);
+        add(level);
     }
 
-    switch(Code){
+    switch(code){
         case 0: // Move
-            CurrentLevel->Exposure      = geOff;
-            CurrentLevel->Interpolation = giLinear;
+            currentLevel->exposure      = geOff;
+            currentLevel->interpolation = giLinear;
             return true;
 
         case 1: // Linear interpolation 1X scale
-            CurrentLevel->Interpolation = giLinear;
+            currentLevel->interpolation = giLinear;
             return true;
 
         case 2: // Clockwise circular
-            CurrentLevel->Interpolation = giClockwiseCircular;
+            currentLevel->interpolation = giClockwiseCircular;
             return true;
 
         case 3: // Counterclockwise circular
-            CurrentLevel->Interpolation = giCounterclockwiseCircular;
+            currentLevel->interpolation = giCounterclockwiseCircular;
             return true;
 
         case 4: // Ignore block
-            while(Index < Length && Buffer[Index] != '*') Index++;
-            Index++;
-            return (Index < Length);
+            while(index < length && buffer[index] != '*') index++;
+            index++;
+            return (index < length);
 
         case 10: // Linear interpolation 10X scale
-            CurrentLevel->Interpolation = giLinear10X;
+            currentLevel->interpolation = giLinear10X;
             return true;
 
         case 11: // Linear interpolation 0.1X scale
-            CurrentLevel->Interpolation = giLinear0_1X;
+            currentLevel->interpolation = giLinear0_1X;
             return true;
 
         case 12: // Linear interpolation 0.01X scale
-            CurrentLevel->Interpolation = giLinear0_01X;
+            currentLevel->interpolation = giLinear0_01X;
             return true;
 
         case 36: // Turn on Outline Area Fill
-            CurrentLevel->OutlineBegin(LineNumber);
+            currentLevel->outlineBegin(lineNumber);
             return true;
 
         case 37: // Turn off Outline Area Fill
-            CurrentLevel->OutlineEnd(LineNumber);
+            currentLevel->outlineEnd(lineNumber);
             return true;
 
         case 54: // Tool prepare
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: G54\n", LineNumber);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: G54\n", lineNumber);
             }
-            CurrentLevel->Exposure = geOff;
+            currentLevel->exposure = geOff;
             return true;
 
         case 55: // Flash prepare
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: G55\n", LineNumber);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: G55\n", lineNumber);
             }
-            CurrentLevel->Exposure = geOff;
+            currentLevel->exposure = geOff;
             return true;
 
         case 70: // Specify inches
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: G70\n", LineNumber);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: G70\n", lineNumber);
             }
-                          Units = guInches;
-            CurrentLevel->Units = guInches;
+                          units = guInches;
+            currentLevel->units = guInches;
             return true;
 
         case 71: // Specify millimeters
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: G71\n", LineNumber);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: G71\n", lineNumber);
             }
-                          Units = guMillimeters;
-            CurrentLevel->Units = guMillimeters;
+                          units = guMillimeters;
+            currentLevel->units = guMillimeters;
             return true;
 
         case 74: // Disable 360 deg circular interpolation
-            CurrentLevel->Multiquadrant = false;
+            currentLevel->multiquadrant = false;
             return true;
 
         case 75: // Enable 360 deg circular interpolation
-            CurrentLevel->Multiquadrant = true;
+            currentLevel->multiquadrant = true;
             return true;
 
         case 90: // Specify absolute format
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: G90\n", LineNumber);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: G90\n", lineNumber);
             }
-            CurrentLevel->Incremental = false;
+            currentLevel->incremental = false;
             return true;
 
         case 91: // Specify incremental format
-            if(GerberWarnings) printf(
+            if(warnings) printf(
                 "Line %d - Error: Deprecated code not implemented: G91\n",
-                LineNumber
+                lineNumber
             );
             return true;
 
         default:
-            printf("Line %d - Error: Unknown G Code: %d\n", LineNumber, Code);
+            printf("Line %d - Error: Unknown G Code: %d\n", lineNumber, code);
             break;
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::DCode(){
-    int             Code;
-    unsigned        i = Index;
-    GerberLevel*    Level;
-    GerberAperture* Aperture;
+bool Gerber::dCode(){
+    int               code;
+    unsigned          i = index;
+    Level*    level;
+    Aperture* aperture;
 
-    if(!CurrentLevel){
-        Level = new GerberLevel(CurrentLevel, Units);
-        Add(Level);
+    if(!currentLevel){
+        level = new Level(currentLevel, units);
+        add(level);
     }
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(!GetInteger(&Code)) return false;
+    if(!getInteger(&code)) return false;
 
-    switch(Code){
+    switch(code){
         case 1: // Draw line, exposure on
-            CurrentLevel->Exposure = geOn;
+            currentLevel->exposure = geOn;
             return true;
 
         case 2: // Exposure off
-            CurrentLevel->Exposure = geOff;
+            currentLevel->exposure = geOff;
             return true;
 
         case 3: // Flash aperture
-            CurrentLevel->Exposure = geFlash;
+            currentLevel->exposure = geFlash;
             return true;
 
         default: // Select aperture
-            if(!Apertures.contains(Code)){
-                printf("Line %d - Error: Aperture not defined: D%d\n", LineNumber, Code);
+            if(!apertures.contains(code)){
+                printf("Line %d - Error: Aperture not defined: D%d\n", lineNumber, code);
                 return false;
             }
-            Aperture = Apertures[Code];
-            CurrentLevel->ApertureSelect(Aperture, LineNumber);
+            aperture = apertures[code];
+            currentLevel->apertureSelect(aperture, lineNumber);
             return true;
     }
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::MCode(bool* EndOfFile){
-    int Code;
+bool Gerber::mCode(bool* endOfFile){
+    int code;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(!GetInteger(&Code)) return false;
+    if(!getInteger(&code)) return false;
 
-    switch(Code){
+    switch(code){
         case 0: // Program stop
         case 1: // Optional stop
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated code: M%02d\n", LineNumber, Code);
+            if(warnings){
+                printf("Line %d - Warning: Deprecated code: M%02d\n", lineNumber, code);
             }
         case 2: // End of program
-            if(CurrentLevel){
-                CurrentLevel->Exposure = geOff;
-                CurrentLevel->Do(LineNumber);
+            if(currentLevel){
+                currentLevel->exposure = geOff;
+                currentLevel->run(lineNumber);
             }
-            *EndOfFile = true;
+            *endOfFile = true;
             return true;
 
         default: // Select aperture
-            printf("Line %d - Error: Unknown M Code: %d\n", LineNumber, Code);
+            printf("Line %d - Error: Unknown M Code: %d\n", lineNumber, code);
             return false;
     }
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::Add(GerberAperture* Aperture){
-    if(Apertures.contains(Aperture->Code)){
+bool Gerber::add(Aperture* aperture){
+    if(apertures.contains(aperture->code)){
         printf(
             "Line %d - Error: Overloading of apertures not supported: D%d\n",
-            LineNumber,
-            Aperture->Code
+            lineNumber,
+            aperture->code
         );
-        delete Aperture;
+        delete aperture;
         return false;
     }
 
-    Apertures[Aperture->Code] = Aperture;
+    apertures[aperture->code] = aperture;
     return true;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureCircle(int Code){
+bool Gerber::apertureCircle(int code){
     double d, x, y;
-    GerberAperture* Aperture;
+    Aperture* aperture;
 
     d =  0.0;
     x = -1.0;
     y = -1.0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != ',') return false;
-    Index++;
+    if(index >= length) return false;
+    if(buffer[index] != ',') return false;
+    index++;
 
-    if(!GetFloat(&d)) return false;
+    if(!getFloat(&d)) return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] == 'X'){
-        Index++;
-        if(!GetFloat(&x)) return false;
-        WhiteSpace();
-        if(Index >= Length) return false;
-        if(Buffer[Index] == 'X'){
-            Index++;
-            if(!GetFloat(&y)) return false;
+    if(index >= length) return false;
+    if(buffer[index] == 'X'){
+        index++;
+        if(!getFloat(&x)) return false;
+        whiteSpace();
+        if(index >= length) return false;
+        if(buffer[index] == 'X'){
+            index++;
+            if(!getFloat(&y)) return false;
         }
     }
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    Aperture = new GerberAperture;
-    Aperture->Code = Code;
-    Aperture->Circle(Get_mm(d));
+    aperture = new Aperture;
+    aperture->code = code;
+    aperture->circle(get_mm(d));
     if(x > 0.0){
         if(y > 0.0){
-            Aperture->HoleRectangle(Get_mm(x), Get_mm(y));
+            aperture->holeRectangle(get_mm(x), get_mm(y));
         }else{
-            Aperture->HoleCircle(Get_mm(x));
+            aperture->holeCircle(get_mm(x));
         }
     }
-    return Add(Aperture);
+    return add(aperture);
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureRectangle(int Code){
+bool Gerber::apertureRectangle(int code){
     double w, h, x, y;
-    GerberAperture* Aperture;
+    Aperture* aperture;
 
     w = h =  0.0;
     x = y = -1.0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != ',') return false;
-    Index++;
+    if(index >= length) return false;
+    if(buffer[index] != ',') return false;
+    index++;
 
-    if(!GetFloat(&w)) return false;
+    if(!getFloat(&w)) return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != 'X') return false;
-    Index++;
-    if(!GetFloat(&h))        return false;
+    if(index >= length)      return false;
+    if(buffer[index] != 'X') return false;
+    index++;
+    if(!getFloat(&h))        return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] == 'X'){
-        Index++;
-        if(!GetFloat(&x)) return false;
-        WhiteSpace();
-        if(Index >= Length) return false;
-        if(Buffer[Index] == 'X'){
-            Index++;
-            if(!GetFloat(&y)) return false;
+    if(index >= length) return false;
+    if(buffer[index] == 'X'){
+        index++;
+        if(!getFloat(&x)) return false;
+        whiteSpace();
+        if(index >= length) return false;
+        if(buffer[index] == 'X'){
+            index++;
+            if(!getFloat(&y)) return false;
         }
     }
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    Aperture = new GerberAperture;
-    Aperture->Code = Code;
-    Aperture->Rectangle(Get_mm(w), Get_mm(h));
+    aperture = new Aperture;
+    aperture->code = code;
+    aperture->rectangle(get_mm(w), get_mm(h));
     if(x > 0.0){
         if(y > 0.0){
-            Aperture->HoleRectangle(Get_mm(x), Get_mm(y));
+            aperture->holeRectangle(get_mm(x), get_mm(y));
         }else{
-            Aperture->HoleCircle(Get_mm(x));
+            aperture->holeCircle(get_mm(x));
         }
     }
-    return Add(Aperture);
+    return add(aperture);
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureObround(int Code){
+bool Gerber::apertureObround(int code){
     double w, h, x, y;
-    GerberAperture* Aperture;
+    Aperture* aperture;
 
     w = h =  0.0;
     x = y = -1.0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != ',') return false;
-    Index++;
+    if(index >= length) return false;
+    if(buffer[index] != ',') return false;
+    index++;
 
-    if(!GetFloat(&w)) return false;
+    if(!getFloat(&w)) return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != 'X') return false;
-    Index++;
-    if(!GetFloat(&h))        return false;
+    if(index >= length)      return false;
+    if(buffer[index] != 'X') return false;
+    index++;
+    if(!getFloat(&h))        return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] == 'X'){
-        Index++;
-        if(!GetFloat(&x)) return false;
-        WhiteSpace();
-        if(Index >= Length) return false;
-        if(Buffer[Index] == 'X'){
-            Index++;
-            if(!GetFloat(&y)) return false;
+    if(index >= length) return false;
+    if(buffer[index] == 'X'){
+        index++;
+        if(!getFloat(&x)) return false;
+        whiteSpace();
+        if(index >= length) return false;
+        if(buffer[index] == 'X'){
+            index++;
+            if(!getFloat(&y)) return false;
         }
     }
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    Aperture = new GerberAperture;
-    Aperture->Code = Code;
-    Aperture->Obround(Get_mm(w), Get_mm(h));
+    aperture = new Aperture;
+    aperture->code = code;
+    aperture->obround(get_mm(w), get_mm(h));
     if(x > 0.0){
         if(y > 0.0){
-            Aperture->HoleRectangle(Get_mm(x), Get_mm(y));
+            aperture->holeRectangle(get_mm(x), get_mm(y));
         }else{
-            Aperture->HoleCircle(Get_mm(x));
+            aperture->holeCircle(get_mm(x));
         }
     }
-    return Add(Aperture);
+    return add(aperture);
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::AperturePolygon(int Code){
+bool Gerber::aperturePolygon(int code){
     int    n;
     double w, a, x, y, temp;
-    GerberAperture* Aperture;
+    Aperture* aperture;
 
     n =  0;
     w =  0.0;
@@ -712,746 +710,746 @@ bool Gerber::AperturePolygon(int Code){
     x = -1.0;
     y = -1.0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != ',') return false;
-    Index++;
+    if(index >= length) return false;
+    if(buffer[index] != ',') return false;
+    index++;
 
-    if(!GetFloat(&w)) return false;
+    if(!getFloat(&w)) return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != 'X') return false;
-    Index++;
-    if(!GetFloat(&temp))     return false;
+    if(index >= length)      return false;
+    if(buffer[index] != 'X') return false;
+    index++;
+    if(!getFloat(&temp))     return false;
     n = round(temp); // Some Gerbers use floats everywhere, even when it should
                      // actually be an integer...
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] == 'X'){
-        Index++;
-        if(!GetFloat(&a)) return false;
-        WhiteSpace();
-        if(Index >= Length) return false;
-        if(Buffer[Index] == 'X'){
-            Index++;
-            if(!GetFloat(&x)) return false;
-            WhiteSpace();
-            if(Index >= Length) return false;
-            if(Buffer[Index] == 'X'){
-                Index++;
-                if(!GetFloat(&y)) return false;
+    if(index >= length) return false;
+    if(buffer[index] == 'X'){
+        index++;
+        if(!getFloat(&a)) return false;
+        whiteSpace();
+        if(index >= length) return false;
+        if(buffer[index] == 'X'){
+            index++;
+            if(!getFloat(&x)) return false;
+            whiteSpace();
+            if(index >= length) return false;
+            if(buffer[index] == 'X'){
+                index++;
+                if(!getFloat(&y)) return false;
             }
         }
     }
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
 
-    Aperture = new GerberAperture;
-    Aperture->Code = Code;
-    Aperture->Polygon(Get_mm(w), n, a);
+    aperture = new Aperture;
+    aperture->code = code;
+    aperture->polygon(get_mm(w), n, a);
     if(x > 0.0){
         if(y > 0.0){
-            Aperture->HoleRectangle(Get_mm(x), Get_mm(y));
+            aperture->holeRectangle(get_mm(x), get_mm(y));
         }else{
-            Aperture->HoleCircle(Get_mm(x));
+            aperture->holeCircle(get_mm(x));
         }
     }
-    return Add(Aperture);
+    return add(aperture);
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureMacro(int Code, const char* Name){
+bool Gerber::apertureMacro(int code, const char* name){
     int  j;
     bool b;
 
-    GerberAperture* Aperture;
-    GerberMacro*    Macro;
-    double*         TempModifiers;
+    Aperture* aperture;
+    Macro*    macro;
+    double*           tempModifiers;
 
     // Variable length array; Null terminated
-    double* Modifiers       = new double[16];
-    int     ModifiersSize   = 16;
-    int     ModifiersLength = 0;
+    double* modifiers       = new double[16];
+    int     modifiersSize   = 16;
+    int     modifiersLength = 0;
 
-    Macro = FindMacro(Name);
-    if(!Macro){
-        printf("Line %d - Error: Macro not defined: %s\n", LineNumber, Name);
-        delete[] Modifiers;
+    macro = findMacro(name);
+    if(!macro){
+        printf("Line %d - Error: Macro not defined: %s\n", lineNumber, name);
+        delete[] modifiers;
         return false;
     }
 
-    if(Index >= Length){
-        delete[] Modifiers;
+    if(index >= length){
+        delete[] modifiers;
         return false;
     }
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Buffer[Index] != ','){
-        Aperture       = new GerberAperture;
-        Aperture->Code = Code;
-        Aperture->UseMacro(Macro, Modifiers, 0);
-        delete[] Modifiers;
-        WhiteSpace();
-        if(Index >= Length)      return false;
-        if(Buffer[Index] != '*') return false;
-        Index++;
-        return Add(Aperture);
+    if(buffer[index] != ','){
+        aperture       = new Aperture;
+        aperture->code = code;
+        aperture->useMacro(macro, modifiers, 0);
+        delete[] modifiers;
+        whiteSpace();
+        if(index >= length)      return false;
+        if(buffer[index] != '*') return false;
+        index++;
+        return add(aperture);
     }
-    Index++;
+    index++;
 
-    if(!GetFloat(Modifiers)){
-        delete[] Modifiers;
+    if(!getFloat(modifiers)){
+        delete[] modifiers;
         return false;
     }
-    ModifiersLength++;
+    modifiersLength++;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        if(Buffer[Index] == 'X'){
-            Index++;
+    while(index < length){
+        if(buffer[index] == 'X'){
+            index++;
 
-            if(ModifiersLength == ModifiersSize){
-                ModifiersSize <<= 1;
-                TempModifiers = new double[ModifiersSize];
-                for(j = 0; j < ModifiersLength; j++){
-                    TempModifiers[j] = Modifiers[j];
+            if(modifiersLength == modifiersSize){
+                modifiersSize <<= 1;
+                tempModifiers = new double[modifiersSize];
+                for(j = 0; j < modifiersLength; j++){
+                    tempModifiers[j] = modifiers[j];
                 }
-                delete[] Modifiers;
-                Modifiers = TempModifiers;
+                delete[] modifiers;
+                modifiers = tempModifiers;
             }
 
-            if(!GetFloat(Modifiers+ModifiersLength)){
-                delete[] Modifiers;
+            if(!getFloat(modifiers+modifiersLength)){
+                delete[] modifiers;
                 return false;
             }
-            ModifiersLength++;
+            modifiersLength++;
         }else{
             break;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
-    WhiteSpace();
+    whiteSpace();
 
     b = false;
-    if(Index < Length && Buffer[Index] == '*'){
-        Index++;
-        Aperture       = new GerberAperture;
-        Aperture->Code = Code;
-        Aperture->UseMacro(Macro, Modifiers, ModifiersLength);
-        b = Add(Aperture);
+    if(index < length && buffer[index] == '*'){
+        index++;
+        aperture       = new Aperture;
+        aperture->code = code;
+        aperture->useMacro(macro, modifiers, modifiersLength);
+        b = add(aperture);
     }
 
-    delete[] Modifiers;
+    delete[] modifiers;
 
     return b;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureDefinition(){
-    int    Code;
-    char   ApertureType[0x100];
+bool Gerber::apertureDefinition(){
+    int    code;
+    char   apertureType[0x100];
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != 'D') return false;
-    Index++;
-    if(!GetInteger(&Code)) return false;
+    if(index >= length) return false;
+    if(buffer[index] != 'D') return false;
+    index++;
+    if(!getInteger(&code)) return false;
 
-    if(!GetString(ApertureType)) return false;
+    if(!getString(apertureType)) return false;
 
-    if(ApertureType[1]){
-        return ApertureMacro(Code, ApertureType);
+    if(apertureType[1]){
+        return apertureMacro(code, apertureType);
     }
 
-    switch(ApertureType[0]){
+    switch(apertureType[0]){
         case 'C':
-            return ApertureCircle(Code);
+            return apertureCircle(code);
 
         case 'R':
-            return ApertureRectangle(Code);
+            return apertureRectangle(code);
 
         case 'O':
-            return ApertureObround(Code);
+            return apertureObround(code);
 
         case 'P':
-            return AperturePolygon(Code);
+            return aperturePolygon(code);
 
         default:
-            return ApertureMacro(Code, ApertureType);
+            return apertureMacro(code, apertureType);
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ApertureMacro(){
-    int          j;
-    char         Name[0x100];
-    GerberMacro* Macro;
+bool Gerber::apertureMacro(){
+    int            j;
+    char           name[0x100];
+    Macro* macro;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(!GetString(Name)) return false;
-    for(j = 0; Name[j]; j++);
+    if(!getString(name)) return false;
+    for(j = 0; name[j]; j++);
 
-    Macro = new GerberMacro;
-    Macro->Name = new char[j+1];
-    for(j = 0; Name[j]; j++){
-        Macro->Name[j] = Name[j];
+    macro = new Macro;
+    macro->name = new char[j+1];
+    for(j = 0; name[j]; j++){
+        macro->name[j] = name[j];
     }
-    Macro->Name[j] = 0;
+    macro->name[j] = 0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length) return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    WhiteSpace();
+    whiteSpace();
 
-    j = Index;
-    while(Index < Length){
-        if(Buffer[Index] == '%'){
-            if(Macro->LoadMacro(Buffer+j, Index-j, Units == guInches)){
-                Add(Macro);
+    j = index;
+    while(index < length){
+        if(buffer[index] == '%'){
+            if(macro->loadMacro(buffer+j, index-j, units == guInches)){
+                add(macro);
             }else{
-                printf("Line %d - Error: Invalid aperture macro\n", LineNumber);
+                printf("Line %d - Error: Invalid aperture macro\n", lineNumber);
             }
             return true;
         }
-        Index++;
-        WhiteSpace();
+        index++;
+        whiteSpace();
     }
 
-    delete Macro;
+    delete macro;
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::AxisSelect(){
-    printf("Line %d - Warning: AxisSelect ignored\n", LineNumber);
+bool Gerber::axisSelect(){
+    printf("Line %d - Warning: AxisSelect ignored\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::FormatStatement(){
-    StartOfLevel = false;
+bool Gerber::formatStatement(){
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length-1){
-        switch(Buffer[Index]){
+    while(index < length-1){
+        switch(buffer[index]){
             case 'L':
-                Format.OmitTrailingZeroes = false;
+                format.omitTrailingZeroes = false;
                 break;
 
             case 'T':
-                Format.OmitTrailingZeroes = true;
+                format.omitTrailingZeroes = true;
                 break;
 
             case 'A':
-                Incremental = false;
+                incremental = false;
                 break;
 
             case 'I':
-                Incremental = true;
+                incremental = true;
                 break;
 
             case 'N':
             case 'G':
             case 'D':
             case 'M':
-                Index++;
+                index++;
                 break;
 
             case 'X':
-                Index++;
-                Format.XInteger = Buffer[Index] - '0';
-                Index++;
-                Format.XDecimal = Buffer[Index] - '0';
+                index++;
+                format.xInteger = buffer[index] - '0';
+                index++;
+                format.xDecimal = buffer[index] - '0';
                 break;
 
             case 'Y':
-                Index++;
-                Format.YInteger = Buffer[Index] - '0';
-                Index++;
-                Format.YDecimal = Buffer[Index] - '0';
+                index++;
+                format.yInteger = buffer[index] - '0';
+                index++;
+                format.yDecimal = buffer[index] - '0';
                 break;
 
             case '*':
-                Index++;
+                index++;
                 return true;
 
             default:
                 printf(
                     "Line %d - Error: Unrecognised FS modifier: %c\n",
-                    LineNumber,
-                    Buffer[Index]
+                    lineNumber,
+                    buffer[index]
                 );
                 return false;
         }
-        Index++;
-        WhiteSpace();
+        index++;
+        whiteSpace();
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::IncludeFile(){
-    printf("Line %d - Error: IncludeFile not implemented\n", LineNumber);
+bool Gerber::includeFile(){
+    printf("Line %d - Error: IncludeFile not implemented\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::IC(){
-    printf("Line %d - Warning: IC Parameter ignored\n", LineNumber);
+bool Gerber::ic(){
+    printf("Line %d - Warning: IC Parameter ignored\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ImageJustify(){
-    printf("Line %d - Warning: ImageJustify ignored\n", LineNumber);
+bool Gerber::imageJustify(){
+    printf("Line %d - Warning: ImageJustify ignored\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ImageName(){
+bool Gerber::imageName(){
     int  j;
-    char name[0x100];
+    char newName[0x100];
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(!GetString(name)) return false;
+    if(!getString(newName)) return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    if(Name) delete[] Name;
-    for(j = 0; name[j]; j++);
+    if(name) delete[] name;
+    for(j = 0; newName[j]; j++);
 
-    Name = new char[j+1];
-    for(j = 0; name[j]; j++){
-        Name[j] = name[j];
+    name = new char[j+1];
+    for(j = 0; newName[j]; j++){
+        name[j] = newName[j];
     }
-    Name[j] = 0;
+    name[j] = 0;
 
     return true;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ImageOffset(){
-    printf("Line %d - Error: ImageOffset not implemented\n", LineNumber);
+bool Gerber::imageOffset(){
+    printf("Line %d - Error: ImageOffset not implemented\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ImagePolarity(){
+bool Gerber::imagePolarity(){
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length-2) return false;
-    if(Buffer[Index  ] == 'P' &&
-       Buffer[Index+1] == 'O' &&
-       Buffer[Index+2] == 'S' ){
-    Negative = false;
+    if(index >= length-2) return false;
+    if(buffer[index  ] == 'P' &&
+       buffer[index+1] == 'O' &&
+       buffer[index+2] == 'S' ){
+    negative = false;
 
-    }else if(Buffer[Index  ] == 'N' &&
-             Buffer[Index+1] == 'E' &&
-             Buffer[Index+2] == 'G' ){
-        Negative = true;
+    }else if(buffer[index  ] == 'N' &&
+             buffer[index+1] == 'E' &&
+             buffer[index+2] == 'G' ){
+        negative = true;
 
     }else{
-        printf("Line %d - Error: Unknown Image Polarity\n", LineNumber);
+        printf("Line %d - Error: Unknown Image Polarity\n", lineNumber);
         return false;
     }
-    Index += 3;
+    index += 3;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
+    if(index >= length) return false;
 
-    if(Buffer[Index] != '*') return false;
-    Index += 1;
+    if(buffer[index] != '*') return false;
+    index += 1;
     return true;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ImageRotation(){
-    printf("Line %d - Warning: ImageRotation not implemented\n", LineNumber);
+bool Gerber::imageRotation(){
+    printf("Line %d - Warning: ImageRotation not implemented\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '*'){
-            Index++;
+    while(index < length){
+        if(buffer[index] == '*'){
+            index++;
             return true;
         }
-        Index++;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::Add(GerberLevel* Level){
-    if(CurrentLevel){
-        CurrentLevel->Exposure = geOff;
-        CurrentLevel->Do(LineNumber);
+void Gerber::add(Level* level){
+    if(currentLevel){
+        currentLevel->exposure = geOff;
+        currentLevel->run(lineNumber);
     }
 
-    if(Levels){
-        LastLevel->Next = Level;
+    if(levels){
+        lastLevel->next = level;
     }else{
-        Levels = Level;
+        levels = level;
     }
 
-    LastLevel    = Level;
-    CurrentLevel = Level;
+    lastLevel    = level;
+    currentLevel = level;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::Knockout(){
-    printf("Line %d - Error: Knockout not implemented\n", LineNumber);
+bool Gerber::knockout(){
+    printf("Line %d - Error: Knockout not implemented\n", lineNumber);
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::LevelName(){
-    char         Name[0x100];
-    GerberLevel* Level;
+bool Gerber::levelName(){
+    char           name[0x100];
+    Level* level;
 
-    if(!GetString(Name))     return false;
+    if(!getString(name))     return false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
-    if(!StartOfLevel){
-        Level = new GerberLevel(CurrentLevel, Units);
-        Level->SetName(Name);
-        Add(Level);
+    if(!startOfLevel){
+        level = new Level(currentLevel, units);
+        level->setName(name);
+        add(level);
 
     }else{
-        CurrentLevel->SetName(Name);
+        currentLevel->setName(name);
     }
-    StartOfLevel = true;
+    startOfLevel = true;
 
     return true;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::LevelPolarity(){
-    GerberLevel* Level;
+bool Gerber::levelPolarity(){
+    Level* level;
 
-    if(!StartOfLevel){
-        Level = new GerberLevel(CurrentLevel, Units);
-        Add(Level);
+    if(!startOfLevel){
+        level = new Level(currentLevel, units);
+        add(level);
     }
-    StartOfLevel = true;
+    startOfLevel = true;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length) return false;
-    switch(Buffer[Index]){
+    if(index >= length) return false;
+    switch(buffer[index]){
         case 'C':
-            CurrentLevel->Negative = true;
+            currentLevel->negative = true;
             break;
 
         case 'D':
-            CurrentLevel->Negative = false;
+            currentLevel->negative = false;
             break;
 
         default:
             printf(
                 "Line %d - Error: Unknown level polarity: %c\n",
-                LineNumber,
-                Buffer[Index]
+                lineNumber,
+                buffer[index]
             );
             return false;
     }
-    Index++;
+    index++;
 
-    WhiteSpace();
+    whiteSpace();
 
-    if(Index >= Length)      return false;
-    if(Buffer[Index] != '*') return false;
-    Index++;
+    if(index >= length)      return false;
+    if(buffer[index] != '*') return false;
+    index++;
 
     return true;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::MirrorImage(){
-    printf("Line %d - Warning: MirrorImage not implemented\n", LineNumber);
+bool Gerber::mirrorImage(){
+    printf("Line %d - Warning: MirrorImage not implemented\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '*'){
-            Index++;
+    while(index < length){
+        if(buffer[index] == '*'){
+            index++;
             return true;
         }
-        Index++;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::Mode(){
-    StartOfLevel = false;
+bool Gerber::mode(){
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length-1){
-        if(Buffer[Index] == 'I' && Buffer[Index+1] == 'N'){
-            Units = guInches;
-            Index += 2;
+    while(index < length-1){
+        if(buffer[index] == 'I' && buffer[index+1] == 'N'){
+            units = guInches;
+            index += 2;
 
-        }else if(Buffer[Index] == 'M' && Buffer[Index+1] == 'M'){
-            Units = guMillimeters;
-            Index += 2;
+        }else if(buffer[index] == 'M' && buffer[index+1] == 'M'){
+            units = guMillimeters;
+            index += 2;
 
-        }else if(Buffer[Index] == '*'){
-            if(CurrentLevel) CurrentLevel->Units = Units;
-            Index++;
+        }else if(buffer[index] == '*'){
+            if(currentLevel) currentLevel->units = units;
+            index++;
             return true;
 
         }else{
             printf(
                 "Line %d - Error: Unrecognised MO modifier: %c\n",
-                LineNumber,
-                Buffer[Index]
+                lineNumber,
+                buffer[index]
             );
             return false;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::Offset(){
+bool Gerber::offset(){
     double d;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        switch(Buffer[Index]){
+    while(index < length){
+        switch(buffer[index]){
             case 'A':
-                Index++;
-                if(!GetCoordinate(&d, 5, 5)) return false;
-                OffsetA = d;
+                index++;
+                if(!getCoordinate(&d, 5, 5)) return false;
+                offsetA = d;
                 break;
 
             case 'B':
-                Index++;
-                if(!GetCoordinate(&d, 5, 5)) return false;
-                OffsetB = d;
+                index++;
+                if(!getCoordinate(&d, 5, 5)) return false;
+                offsetB = d;
                 break;
 
             case '*':
-                Index++;
-                if(OffsetA != 0.0 || OffsetB != 0.0){
-                    printf("Line %d - Warning: Offsets ignored\n", LineNumber);
+                index++;
+                if(offsetA != 0.0 || offsetB != 0.0){
+                    printf("Line %d - Warning: Offsets ignored\n", lineNumber);
                 }
                 return true;
 
             default:
                 printf(
                     "Line %d - Error: Unrecognised Offset Modifier: %c\n",
-                    LineNumber,
-                    Buffer[Index]
+                    lineNumber,
+                    buffer[index]
                 );
                 return false;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::PlotFilm(){
-    printf("Line %d - Error: PlotFilm not implemented\n", LineNumber);
+bool Gerber::plotFilm(){
+    printf("Line %d - Error: PlotFilm not implemented\n", lineNumber);
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    while(Index < Length){
-        if(Buffer[Index] == '%') return true;
-        Index++;
+    while(index < length){
+        if(buffer[index] == '%') return true;
+        index++;
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::ScaleFactor(){
+bool Gerber::scaleFactor(){
     double d;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        switch(Buffer[Index]){
+    while(index < length){
+        switch(buffer[index]){
             case 'A':
-                Index++;
-                if(!GetFloat(&d)) return false;
-                ScaleA = d;
+                index++;
+                if(!getFloat(&d)) return false;
+                scaleA = d;
                 break;
 
             case 'B':
-                Index++;
-                if(!GetFloat(&d)) return false;
-                ScaleB = d;
+                index++;
+                if(!getFloat(&d)) return false;
+                scaleB = d;
                 break;
 
             case '*':
-                Index++;
-                if(ScaleB != 1.0 || ScaleB != 1.0){
-                    printf("Line %d - Warning: Scale Factor ignored\n", LineNumber);
+                index++;
+                if(scaleB != 1.0 || scaleB != 1.0){
+                    printf("Line %d - Warning: Scale Factor ignored\n", lineNumber);
                 }
                 return true;
 
             default:
                 printf(
                     "Line %d - Error: Unrecognised Scale Factor Modifier: %c\n",
-                    LineNumber,
-                    Buffer[Index]
+                    lineNumber,
+                    buffer[index]
                 );
                 return false;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::StepAndRepeat(){
-    int          x, y;
-    double       i, j;
-    GerberLevel* Level;
+bool Gerber::stepAndRepeat(){
+    int            x, y;
+    double         i, j;
+    Level* level;
 
-    if(!StartOfLevel){
-        Level = new GerberLevel(CurrentLevel, Units);
-        Add(Level);
+    if(!startOfLevel){
+        level = new Level(currentLevel, units);
+        add(level);
     }
-    StartOfLevel = true;
+    startOfLevel = true;
 
     x = y = 1;
     i = j = 0.0;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        switch(Buffer[Index]){
+    while(index < length){
+        switch(buffer[index]){
             case 'X':
-                Index++;
-                if(!GetInteger(&x)) return false;
+                index++;
+                if(!getInteger(&x)) return false;
                 break;
 
             case 'Y':
-                Index++;
-                if(!GetInteger(&y)) return false;
+                index++;
+                if(!getInteger(&y)) return false;
                 break;
 
             case 'I':
-                Index++;
-                if(!GetFloat(&i)) return false;
+                index++;
+                if(!getFloat(&i)) return false;
                 break;
 
             case 'J':
-                Index++;
-                if(!GetFloat(&j)) return false;
+                index++;
+                if(!getFloat(&j)) return false;
                 break;
 
             case '*':
-                Index++;
-                CurrentLevel->CountX = x;
-                CurrentLevel->CountY = y;
-                CurrentLevel->StepX  = Get_mm(i);
-                CurrentLevel->StepY  = Get_mm(j);
+                index++;
+                currentLevel->countX = x;
+                currentLevel->countY = y;
+                currentLevel->stepX  = get_mm(i);
+                currentLevel->stepY  = get_mm(j);
                 return true;
 
             default:
                 printf(
                     "Line %d - Error: Unrecognised Step-and-Repeat Modifier: %c\n",
-                    LineNumber,
-                    Buffer[Index]
+                    lineNumber,
+                    buffer[index]
                 );
                 return false;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
     return false;
@@ -1459,307 +1457,307 @@ bool Gerber::StepAndRepeat(){
 //------------------------------------------------------------------------------
 
 bool Gerber::Attribute(){
-    while(Index < Length){
-        if(Buffer[Index] == '*'){
-            Index++;
+    while(index < length){
+        if(buffer[index] == '*'){
+            index++;
             return true;
         }
-        Index++;
+        index++;
     }
     return false;
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::Parameter(char Delimiter){
-    unsigned i = Index;
+bool Gerber::parameter(char delimiter){
+    unsigned i = index;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length-1){
-        if(Buffer[Index] == 'A' && Buffer[Index+1] == 'D'){
-            Index += 2;
-            if(!ApertureDefinition()) return false;
+    while(index < length-1){
+        if(buffer[index] == 'A' && buffer[index+1] == 'D'){
+            index += 2;
+            if(!apertureDefinition()) return false;
 
-        }else if(Buffer[Index] == 'A' && Buffer[Index+1] == 'M'){
-            Index += 2;
-            if(!ApertureMacro()) return false;
+        }else if(buffer[index] == 'A' && buffer[index+1] == 'M'){
+            index += 2;
+            if(!apertureMacro()) return false;
 
-        }else if(Buffer[Index] == 'A' && Buffer[Index+1] == 'S'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: AS\n", LineNumber);
+        }else if(buffer[index] == 'A' && buffer[index+1] == 'S'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: AS\n", lineNumber);
             }
-            Index += 2;
-            if(!AxisSelect()) return false;
+            index += 2;
+            if(!axisSelect()) return false;
 
-        }else if(Buffer[Index] == 'F' && Buffer[Index+1] == 'S'){
-            Index += 2;
-            if(!FormatStatement()) return false;
+        }else if(buffer[index] == 'F' && buffer[index+1] == 'S'){
+            index += 2;
+            if(!formatStatement()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'C'){
-            Index += 2;
-            if(!IC()) return false;
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'C'){
+            index += 2;
+            if(!ic()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'F'){
-            Index += 2;
-            if(!IncludeFile()) return false;
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'F'){
+            index += 2;
+            if(!includeFile()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'J'){
-            Index += 2;
-            if(!ImageJustify()) return false;
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'J'){
+            index += 2;
+            if(!imageJustify()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'N'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: IN\n", LineNumber);
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'N'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: IN\n", lineNumber);
             }
-            Index += 2;
-            if(!ImageName()) return false;
+            index += 2;
+            if(!imageName()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'O'){
-            Index += 2;
-            if(!ImageOffset()) return false;
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'O'){
+            index += 2;
+            if(!imageOffset()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'P'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: IP\n", LineNumber);
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'P'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: IP\n", lineNumber);
             }
-            Index += 2;
-            if(!ImagePolarity()) return false;
+            index += 2;
+            if(!imagePolarity()) return false;
 
-        }else if(Buffer[Index] == 'I' && Buffer[Index+1] == 'R'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: IR\n", LineNumber);
+        }else if(buffer[index] == 'I' && buffer[index+1] == 'R'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: IR\n", lineNumber);
             }
-            Index += 2;
-            if(!ImageRotation()) return false;
+            index += 2;
+            if(!imageRotation()) return false;
 
-        }else if(Buffer[Index] == 'K' && Buffer[Index+1] == 'O'){
-            Index += 2;
-            if(!Knockout()) return false;
+        }else if(buffer[index] == 'K' && buffer[index+1] == 'O'){
+            index += 2;
+            if(!knockout()) return false;
 
-        }else if(Buffer[Index] == 'L' && Buffer[Index+1] == 'N'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: LN\n", LineNumber);
+        }else if(buffer[index] == 'L' && buffer[index+1] == 'N'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: LN\n", lineNumber);
             }
-            Index += 2;
-            if(!LevelName()) return false;
+            index += 2;
+            if(!levelName()) return false;
 
-        }else if(Buffer[Index] == 'L' && Buffer[Index+1] == 'P'){
-            Index += 2;
-            if(!LevelPolarity()) return false;
+        }else if(buffer[index] == 'L' && buffer[index+1] == 'P'){
+            index += 2;
+            if(!levelPolarity()) return false;
 
-        }else if(Buffer[Index] == 'M' && Buffer[Index+1] == 'I'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: MI\n", LineNumber);
+        }else if(buffer[index] == 'M' && buffer[index+1] == 'I'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: MI\n", lineNumber);
             }
-            Index += 2;
-            if(!MirrorImage()) return false;
+            index += 2;
+            if(!mirrorImage()) return false;
 
-        }else if(Buffer[Index] == 'M' && Buffer[Index+1] == 'O'){
-            Index += 2;
-            if(!Mode()) return false;
+        }else if(buffer[index] == 'M' && buffer[index+1] == 'O'){
+            index += 2;
+            if(!mode()) return false;
 
-        }else if(Buffer[Index] == 'O' && Buffer[Index+1] == 'F'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: OF\n", LineNumber);
+        }else if(buffer[index] == 'O' && buffer[index+1] == 'F'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: OF\n", lineNumber);
             }
-            Index += 2;
-            if(!Offset()) return false;
+            index += 2;
+            if(!offset()) return false;
 
-        }else if(Buffer[Index] == 'P' && Buffer[Index+1] == 'F'){
-            Index += 2;
-            if(!PlotFilm()) return false;
+        }else if(buffer[index] == 'P' && buffer[index+1] == 'F'){
+            index += 2;
+            if(!plotFilm()) return false;
 
-        }else if(Buffer[Index] == 'S' && Buffer[Index+1] == 'F'){
-            if(GerberWarnings){
-                printf("Line %d - Warning: Deprecated command: SF\n", LineNumber);
+        }else if(buffer[index] == 'S' && buffer[index+1] == 'F'){
+            if(warnings){
+                printf("Line %d - Warning: Deprecated command: SF\n", lineNumber);
             }
-            Index += 2;
-            if(!ScaleFactor()) return false;
+            index += 2;
+            if(!scaleFactor()) return false;
 
-        }else if(Buffer[Index] == 'S' && Buffer[Index+1] == 'R'){
-            Index += 2;
-            if(!StepAndRepeat()) return false;
+        }else if(buffer[index] == 'S' && buffer[index+1] == 'R'){
+            index += 2;
+            if(!stepAndRepeat()) return false;
 
-        }else if(Buffer[Index] == 'T' && Buffer[Index+1] == 'A'){
-            Index += 2;
+        }else if(buffer[index] == 'T' && buffer[index+1] == 'A'){
+            index += 2;
             if(!Attribute()) return false; // Aperture Attribute
 
-        }else if(Buffer[Index] == 'T' && Buffer[Index+1] == 'D'){
-            Index += 2;
+        }else if(buffer[index] == 'T' && buffer[index+1] == 'D'){
+            index += 2;
             if(!Attribute()) return false; // Delete Attribute
 
-        }else if(Buffer[Index] == 'T' && Buffer[Index+1] == 'F'){
-            Index += 2;
+        }else if(buffer[index] == 'T' && buffer[index+1] == 'F'){
+            index += 2;
             if(!Attribute()) return false; // File Attribute
 
-        }else if(Buffer[Index] == 'T' && Buffer[Index+1] == 'O'){
-            Index += 2;
+        }else if(buffer[index] == 'T' && buffer[index+1] == 'O'){
+            index += 2;
             if(!Attribute()) return false; // Object Attribute
 
-        }else if(Buffer[Index] == Delimiter){
-            Index++;
+        }else if(buffer[index] == delimiter){
+            index++;
             return true;
 
         }else{
             printf(
                 "Line %d - Error: Unknown parameter: %c%c\n",
-                LineNumber,
-                Buffer[Index],
-                Buffer[Index+1]
+                lineNumber,
+                buffer[index],
+                buffer[index+1]
             );
             return false;
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
-    printf("Line %d - Error: Parameter Block without end-delimiter\n", LineNumber);
+    printf("Line %d - Error: Parameter Block without end-delimiter\n", lineNumber);
 
-    Index = i;
+    index = i;
     return false;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::SetBBox(){
-    GerberLevel* Temp = Levels;
+void Gerber::setBBox(){
+    Level* temp = levels;
 
     double l, b, r, t, w, h;
 
-    if(!Temp) Left = Bottom = Right = Top = 0.0;
+    if(!temp) left = bottom = right = top = 0.0;
 
-    while(Temp){
-        l = Temp->Left;
-        b = Temp->Bottom;
-        r = Temp->Right;
-        t = Temp->Top;
+    while(temp){
+        l = temp->left;
+        b = temp->bottom;
+        r = temp->right;
+        t = temp->top;
 
         w = r-l;
         h = t-b;
 
-        if(Temp->CountX > 1){
-            r = l + Temp->StepX*(Temp->CountX-1) + w;
+        if(temp->countX > 1){
+            r = l + temp->stepX*(temp->countX-1) + w;
         }
 
-        if(Temp->CountY > 1){
-            t = b + Temp->StepY*(Temp->CountY-1) + h;
+        if(temp->countY > 1){
+            t = b + temp->stepY*(temp->countY-1) + h;
         }
 
-        if(Left   > l) Left   = l;
-        if(Bottom > b) Bottom = b;
-        if(Right  < r) Right  = r;
-        if(Top    < t) Top    = t;
+        if(left   > l) left   = l;
+        if(bottom > b) bottom = b;
+        if(right  < r) right  = r;
+        if(top    < t) top    = t;
 
-        Temp = Temp->Next;
+        temp = temp->next;
     }
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::GetGerber(){
-    bool   EndOfFile;
+bool Gerber::getGerber(){
+    bool   endOfFile;
     double d;
 
-    WhiteSpace();
+    whiteSpace();
 
-    while(Index < Length){
-        switch(Buffer[Index]){
+    while(index < length){
+        switch(buffer[index]){
             case 'N':
-                Index++;
-                if(!NCode()) return false;
+                index++;
+                if(!nCode()) return false;
                 break;
 
             case 'G':
-                Index++;
-                if(!GCode()) return false;
+                index++;
+                if(!gCode()) return false;
                 break;
 
             case 'D':
-                Index++;
-                if(!DCode()) return false;
+                index++;
+                if(!dCode()) return false;
                 break;
 
             case 'M':
-                Index++;
-                if(!MCode(&EndOfFile)) return false;
-                if(EndOfFile){
-                    SetBBox();
+                index++;
+                if(!mCode(&endOfFile)) return false;
+                if(endOfFile){
+                    setBBox();
                     return true;
                 }
                 break;
 
             case 'X':
-                Index++;
-                if(!GetCoordinate(&d, Format.XInteger, Format.XDecimal)) return false;
-                if(!CurrentLevel) Add(new GerberLevel(0, Units));
-                CurrentLevel->X = d;
+                index++;
+                if(!getCoordinate(&d, format.xInteger, format.xDecimal)) return false;
+                if(!currentLevel) add(new Level(0, units));
+                currentLevel->X = d;
                 break;
 
             case 'Y':
-                Index++;
-                if(!GetCoordinate(&d, Format.YInteger, Format.YDecimal)) return false;
-                if(!CurrentLevel) Add(new GerberLevel(0, Units));
-                CurrentLevel->Y = d;
+                index++;
+                if(!getCoordinate(&d, format.yInteger, format.yDecimal)) return false;
+                if(!currentLevel) add(new Level(0, units));
+                currentLevel->Y = d;
                 break;
 
             case 'I':
-                Index++;
-                if(!GetCoordinate(&d, Format.XInteger, Format.XDecimal)) return false;
-                if(!CurrentLevel) Add(new GerberLevel(0, Units));
-                CurrentLevel->I = d;
+                index++;
+                if(!getCoordinate(&d, format.xInteger, format.xDecimal)) return false;
+                if(!currentLevel) add(new Level(0, units));
+                currentLevel->I = d;
                 break;
 
             case 'J':
-                Index++;
-                if(!GetCoordinate(&d, Format.YInteger, Format.YDecimal)) return false;
-                if(!CurrentLevel) Add(new GerberLevel(0, Units));
-                CurrentLevel->J = d;
+                index++;
+                if(!getCoordinate(&d, format.yInteger, format.yDecimal)) return false;
+                if(!currentLevel) add(new Level(0, units));
+                currentLevel->J = d;
                 break;
 
             case '*':
-                Index++;
-                if(CurrentLevel) CurrentLevel->Do(LineNumber);
+                index++;
+                if(currentLevel) currentLevel->run(lineNumber);
                 break;
 
             case '\n':
-                LineNumber++;
+                lineNumber++;
             case ' ' :
             case '\t':
             case '\r':
-                Index++;
+                index++;
                 break;
 
             default:
-                Index++;
-                if(!Parameter(Buffer[Index-1])) return false;
+                index++;
+                if(!parameter(buffer[index-1])) return false;
                 break;
 
         }
-        WhiteSpace();
+        whiteSpace();
     }
 
-    printf("Line %d - Error: No end-of-file code\n", LineNumber);
+    printf("Line %d - Error: No end-of-file code\n", lineNumber);
     return false;
 }
 //------------------------------------------------------------------------------
 
-void Gerber::Clear(){
-    Cleanup   ();
-    Initialise();
+void Gerber::clear(){
+    cleanup   ();
+    initialise();
 }
 //------------------------------------------------------------------------------
 
-bool Gerber::LoadGerber(const char* FileName){
+bool Gerber::loadGerber(const char* fileName){
     bool b;
 
-    StartOfLevel = false;
+    startOfLevel = false;
 
-    if(File.open(FileName, FileWrapper::Access::Read)){
-        Length     = File.getSize();
-        Buffer     = new char[Length];
-        Index      = 0;
-        LineNumber = 1;
-        File.read(Buffer, Length);
-        File.close();
-        b = GetGerber();
-        delete[] Buffer;
+    if(file.open(fileName, FileWrapper::Access::Read)){
+        length     = file.getSize();
+        buffer     = new char[length];
+        index      = 0;
+        lineNumber = 1;
+        file.read(buffer, length);
+        file.close();
+        b = getGerber();
+        delete[] buffer;
         return b;
 
     }else{

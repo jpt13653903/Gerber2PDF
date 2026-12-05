@@ -35,7 +35,7 @@
 #include "Gerber.h"
 //------------------------------------------------------------------------------
 
-struct ENGINE{
+struct Engine{
     public: // Externally-controlled mode
         enum PAGE_SIZE{
             PS_Tight = 0,
@@ -44,190 +44,190 @@ struct ENGINE{
             PS_A4,
             PS_Letter
         };
-        PAGE_SIZE PageSize     = PS_Tight;
-        PAGE_SIZE NextPageSize = PS_Tight;
+        PAGE_SIZE pageSize     = PS_Tight;
+        PAGE_SIZE nextPageSize = PS_Tight;
 
         enum PAGE_ORIENTATION{
             PO_Auto = 0,
             PO_Portrait,
             PO_Landscape
         };
-        PAGE_ORIENTATION Orientation     = PO_Auto;
-        PAGE_ORIENTATION NextOrientation = PO_Auto;
+        PAGE_ORIENTATION orientation     = PO_Auto;
+        PAGE_ORIENTATION nextOrientation = PO_Auto;
 
-        bool Mirror  = false;
-        bool Combine = false;
-        bool NewPage = true;
+        bool mirror  = false;
+        bool combine = false;
+        bool newPage = true;
 
-        struct COLOUR{
-            bool UseCMYK = false;
+        struct Colour{
+            bool useCMYK = false;
             union{
                 struct{ double R, G, B; };
                 struct{ double C, M, Y, K; };
             };
             double A = 0;
-            COLOUR();
-            void operator=  (COLOUR& Colour);
-            bool operator== (COLOUR& Colour);
-        } Light, Dark;
+            Colour();
+            void operator=  (Colour& colour);
+            bool operator== (Colour& colour);
+        } light, dark;
 
-        bool ConvertStrokesToFills = false;
-        bool ScaleToFit            = false;
-        bool NextScaleToFit        = false;
-        bool UseCMYK               = false;
-        bool NameIsFilename        = false;
+        bool convertStrokesToFills = false;
+        bool scaleToFit            = false;
+        bool nextScaleToFit        = false;
+        bool useCMYK               = false;
+        bool nameIsFilename        = false;
     //--------------------------------------------------------------------------
 
     private: // Internal structures
-        int OpaqueCount = 0;
-        struct OPAQUE_STACK{
-            pdfOpaque*    Opaque;
-            OPAQUE_STACK* Next;
+        int opaqueCount = 0;
+        struct OpaqueStack{
+            pdf::Opaque* opaque;
+            OpaqueStack* next;
 
-            OPAQUE_STACK(double Value, int& OpaqueCount);
-           ~OPAQUE_STACK();
+            OpaqueStack(double value, int& opaqueCount);
+           ~OpaqueStack();
         };
-        OPAQUE_STACK* OpaqueStack = 0;
+        OpaqueStack* opaqueStack = 0;
 
-        struct APERTURE{
-            pdfForm*  Aperture;
-            APERTURE* Next;
-        };
-
-        struct LEVEL_FORM{
-            pdfForm*    Level = 0;
-            LEVEL_FORM* Next  = 0;
-
-            LEVEL_FORM();
-           ~LEVEL_FORM();
+        struct Aperture{
+            pdf::Form* aperture;
+            Aperture*  next;
         };
 
-        struct LAYER{
-            char*    Filename = 0;
-            bool     ConvertStrokesToFills = false;
-            COLOUR   Light;
-            pdfForm* Form = 0;
-            LAYER*   Next = 0;
+        struct LevelForm{
+            pdf::Form* level = 0;
+            LevelForm* next  = 0;
 
-            bool        Negative;
-            double      Left, Bottom, Right, Top;
-            std::string Title;
-
-            LAYER();
-           ~LAYER();
+            LevelForm();
+           ~LevelForm();
         };
-        LAYER* Layers = 0; // Stack of layer XObjects
+
+        struct Layer{
+            char*      filename = 0;
+            bool       convertStrokesToFills = false;
+            Colour     light;
+            pdf::Form* form = 0;
+            Layer*     next = 0;
+
+            bool        negative;
+            double      left, bottom, right, top;
+            std::string title;
+
+            Layer();
+           ~Layer();
+        };
+        Layer* layers = 0; // Stack of layer XObjects
 
         // These stacks keep track of objects to be deleted at the end
-        struct PAGE{
-            pdfPage*         Page;
-            pdfContents*     Contents;
-            PAGE_SIZE        PageSize    = PS_Tight;
-            PAGE_ORIENTATION Orientation = PO_Auto;
-            bool             ScaleToFit  = false;
-            PAGE*            Next;
+        struct Page{
+            pdf::Page*       page;
+            pdf::Contents*   contents;
+            PAGE_SIZE        pageSize    = PS_Tight;
+            PAGE_ORIENTATION orientation = PO_Auto;
+            bool             scaleToFit  = false;
+            Page*            next;
 
-            PAGE(PAGE* Next, bool UseCMYK);
-           ~PAGE();
+            Page(Page* next, bool useCMYK);
+           ~Page();
         };
-        PAGE* Page = 0;
+        Page* page = 0;
 
-        struct OUTLINE{
-            pdfOutlineItems* Item;
-            OUTLINE*         Next;
+        struct Outline{
+            pdf::OutlineItems* item;
+            Outline*           next;
 
-            OUTLINE(OUTLINE* Next);
-           ~OUTLINE();
+            Outline(Outline* next);
+           ~Outline();
         };
-        OUTLINE* Outline = 0;
+        Outline* outline = 0;
     //--------------------------------------------------------------------------
 
     private: // Internal State
         PDF pdf;
 
         // Use an associative array because the Gerber apertures need not be contiguous
-        typedef std::map<int, pdfForm*> pdfFormArray;
+        typedef std::map<int, pdf::Form*> FormArray;
 
-        APERTURE*    ApertureStack   = 0;
-        int          ApertureCount   = 0;
-        pdfFormArray Apertures;
-        pdfForm*     CurrentAperture = 0;
+        Aperture*  apertureStack   = 0;
+        int        apertureCount   = 0;
+        FormArray  apertures;
+        pdf::Form* currentAperture = 0;
 
-        pdfOpaque* Opaque;
+        pdf::Opaque* opaque;
 
-        bool   Negative       = false;
-        bool   SolidObround   = false;
-        bool   SolidCircle    = false;
-        bool   SolidRectangle = false;
-        bool   OutlinePath    = false;
-        double LineWidth      = 0.0;
-        double RectW          = 0.0; // Also obround width
-        double RectH          = 0.0; // Also obround height
-        double RectX          = 0.0;
-        double RectY          = 0.0;
-        int    Code           = 0;
+        bool   negative       = false;
+        bool   solidObround   = false;
+        bool   solidCircle    = false;
+        bool   solidRectangle = false;
+        bool   outlinePath    = false;
+        double lineWidth      = 0.0;
+        double rectW          = 0.0; // Also obround width
+        double rectH          = 0.0; // Also obround height
+        double rectX          = 0.0;
+        double rectY          = 0.0;
+        int    code           = 0;
 
-        int     PageCount     = 0;
-        bool    ThePageUsed   = false;
-        double  ThePageLeft   =  1e100;
-        double  ThePageBottom =  1e100;
-        double  ThePageRight  = -1e100;
-        double  ThePageTop    = -1e100;
+        int     pageCount     = 0;
+        bool    thePageUsed   = false;
+        double  thePageLeft   =  1e100;
+        double  thePageBottom =  1e100;
+        double  thePageRight  = -1e100;
+        double  thePageTop    = -1e100;
 
         // PDF Variables and Structures
-        pdfPages    Pages;    // Single level page tree
-        pdfOutlines Outlines; // Single level outline tree
+        pdf::Pages    pages;    // Single level page tree
+        pdf::Outlines outlines; // Single level outline tree
 
-        LEVEL_FORM* LevelStack = 0;
-        int         LevelCount = 0;
+        LevelForm* levelStack = 0;
+        int        levelCount = 0;
 
-        pdfPage*     ThePage     = 0; // Page on which to combine outputs
-        pdfContents* TheContents = 0; // Contents of ThePage
+        pdf::Page*     thePage     = 0; // Page on which to combine outputs
+        pdf::Contents* theContents = 0; // Contents of ThePage
     //--------------------------------------------------------------------------
 
     private: // Functions
-        void DrawAperture(
-            pdfContents*  Contents,
-            GerberRender* Render,
-            double Left,
-            double Bottom,
-            double Right,
-            double Top
+        void drawAperture(
+            pdf::Contents*  contents,
+            gerber::Render* render,
+            double left,
+            double bottom,
+            double right,
+            double top
         );
-        void DrawRectLine(
-            pdfContents* Contents,
+        void drawRectLine(
+            pdf::Contents* contents,
             double x1, double y1, // Start
             double x2, double y2, // End
             double w , double h   // Rect Width; Height
         );
-        int RenderLayer(
-            pdfForm*     Form,
-            pdfContents* Contents,
-            GerberLevel* Level
+        int renderLayer(
+            pdf::Form*     form,
+            pdf::Contents* contents,
+            gerber::Level* level
         );
-        LAYER* NewLayer(
-            const char* Filename,
-            bool        ConvertStrokesToFills,
-            COLOUR&     Light
+        Layer* newLayer(
+            const char* filename,
+            bool        convertStrokesToFills,
+            Colour&     light
         );
-        LAYER* FindLayer(
-            const char* Filename,
-            bool        ConvertStrokesToFills,
-            COLOUR&     Light
+        Layer* findLayer(
+            const char* filename,
+            bool        convertStrokesToFills,
+            Colour&     light
         );
-        void SetMediaBox(
-            PAGE*  Page,
-            double Left,  double Bottom, double Right, double Top
+        void setMediaBox(
+            Page*  page,
+            double left,  double bottom, double right, double top
         );
     //--------------------------------------------------------------------------
 
     public: // Functions
-        ENGINE();
-       ~ENGINE();
+        Engine();
+       ~Engine();
 
         // Call Run for each Gerber file in the list, then call Finish once
-        int  Run   (const char* FileName, const char* Title);
-        void Finish(const char* OutputFileName);
+        int  run   (const char* fileName, const char* title);
+        void finish(const char* outputFileName);
 };
 //------------------------------------------------------------------------------
 

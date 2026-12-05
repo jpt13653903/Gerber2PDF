@@ -1,0 +1,69 @@
+//==============================================================================
+// Copyright (C) John-Philip Taylor
+// jpt13653903@gmail.com
+//
+// This file is part of a library
+//
+// This file is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>
+//==============================================================================
+
+#ifndef PDF_Stream_h
+#define PDF_Stream_h
+//------------------------------------------------------------------------------
+
+#include "Indirect.h"
+#include "Number.h"
+#include "Dictionary.h"
+#include "Deflate.h"
+//------------------------------------------------------------------------------
+
+namespace pdf {
+    class Stream : public Indirect{
+        private:
+            unsigned int bufferSize;
+            Deflate      zlib;
+
+        protected:
+            unsigned char* buffer;
+
+            Dictionary  dictionary;
+            Number      length;
+            Name        filter;
+
+            virtual void update();
+
+        public:
+            Stream();
+
+            // Encode using ZLib format and sets the Filter
+            void deflate();
+
+            // Decode a ZLib Stream and clears the Filter
+            void inflate();
+
+            void addBinary   (const unsigned char* buffer, unsigned length);
+            void addLine     (const          char* line);
+            void addLineFront(const          char* line);
+
+            int getBodyLength();
+            int getBody      (char* buffer);
+
+            int getSize();
+    };
+}
+//------------------------------------------------------------------------------
+
+#endif
+//------------------------------------------------------------------------------
+

@@ -24,237 +24,237 @@
 using namespace std;
 //------------------------------------------------------------------------------
 
-ENGINE::COLOUR::COLOUR(){
+Engine::Colour::Colour(){
     R = G = B = 0;
     C = M = Y = K = 0;
 }
 //------------------------------------------------------------------------------
 
-void ENGINE::COLOUR::operator=(COLOUR& Colour){
-    UseCMYK = Colour.UseCMYK;
+void Engine::Colour::operator=(Colour& colour){
+    useCMYK = colour.useCMYK;
 
     // RGB is part of the union
-    C = Colour.C;
-    M = Colour.M;
-    Y = Colour.Y;
-    K = Colour.K;
+    C = colour.C;
+    M = colour.M;
+    Y = colour.Y;
+    K = colour.K;
 }
 //------------------------------------------------------------------------------
 
-bool ENGINE::COLOUR::operator== (COLOUR& Colour){
-    if(UseCMYK){
-        return C == Colour.C &&
-               M == Colour.M &&
-               Y == Colour.Y &&
-               K == Colour.K &&
-               A == Colour.A;
+bool Engine::Colour::operator== (Colour& colour){
+    if(useCMYK){
+        return C == colour.C &&
+               M == colour.M &&
+               Y == colour.Y &&
+               K == colour.K &&
+               A == colour.A;
     }else{
-        return R == Colour.R &&
-               G == Colour.G &&
-               B == Colour.B &&
-               A == Colour.A;
+        return R == colour.R &&
+               G == colour.G &&
+               B == colour.B &&
+               A == colour.A;
     }
 }
 //------------------------------------------------------------------------------
 
-ENGINE::OPAQUE_STACK::OPAQUE_STACK(double Value, int& OpaqueCount){
-    string Name;
-    Name.assign(1, 'O'), Name.append(to_string(++OpaqueCount));
-    Opaque = new pdfOpaque(Name.c_str());
-    Next   = 0;
-    Opaque->Opacity(Value);
+Engine::OpaqueStack::OpaqueStack(double value, int& opaqueCount){
+    string name;
+    name.assign(1, 'O'), name.append(to_string(++opaqueCount));
+    opaque = new pdf::Opaque(name.c_str());
+    next   = 0;
+    opaque->opacity(value);
 }
 //------------------------------------------------------------------------------
 
-ENGINE::OPAQUE_STACK::~OPAQUE_STACK(){
-    delete Opaque;
-    if(Next) delete Next;
+Engine::OpaqueStack::~OpaqueStack(){
+    delete opaque;
+    if(next) delete next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LEVEL_FORM::LEVEL_FORM(){
+Engine::LevelForm::LevelForm(){
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LEVEL_FORM::~LEVEL_FORM(){
-    if(Level) delete Level;
-    if(Next ) delete Next;
+Engine::LevelForm::~LevelForm(){
+    if(level) delete level;
+    if(next ) delete next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LAYER::LAYER(){
+Engine::Layer::Layer(){
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LAYER::~LAYER(){
-    if(Filename) delete[] Filename;
-    if(Form    ) delete   Form;
-    if(Next    ) delete   Next;
+Engine::Layer::~Layer(){
+    if(filename) delete[] filename;
+    if(form    ) delete   form;
+    if(next    ) delete   next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::PAGE::PAGE(PAGE* Next, bool UseCMYK){
-    this->Page     = new pdfPage    (UseCMYK);
-    this->Contents = new pdfContents(UseCMYK);
-    this->Next     = Next;
+Engine::Page::Page(Page* next, bool useCMYK){
+    this->page     = new pdf::Page  (useCMYK);
+    this->contents = new pdf::Contents(useCMYK);
+    this->next     = next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::PAGE::~PAGE(){
-    delete Page;
-    delete Contents;
-    if(Next) delete Next;
+Engine::Page::~Page(){
+    delete page;
+    delete contents;
+    if(next) delete next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::OUTLINE::OUTLINE(OUTLINE* Next){
-    this->Item = new pdfOutlineItems;
-    this->Next = Next;
+Engine::Outline::Outline(Outline* next){
+    this->item = new pdf::OutlineItems;
+    this->next = next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::OUTLINE::~OUTLINE(){
-    delete Item;
-    if(Next) delete Next;
+Engine::Outline::~Outline(){
+    delete item;
+    if(next) delete next;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::ENGINE(){
-    Light.R = 1.0; Light.G = 1.0; Light.B = 1.0; Light.A = 0.0;
-    Dark .R = 0.0; Dark .G = 0.0; Dark .B = 0.0; Dark .A = 1.0;
+Engine::Engine(){
+    light.R = 1.0; light.G = 1.0; light.B = 1.0; light.A = 0.0;
+    dark .R = 0.0; dark .G = 0.0; dark .B = 0.0; dark .A = 1.0;
 
-    Opaque = new pdfOpaque("Opaque");
-    Opaque->Opacity(1.0);
-    pdf.AddIndirect(Opaque);
+    opaque = new pdf::Opaque("Opaque");
+    opaque->opacity(1.0);
+    pdf.addIndirect(opaque);
 }
 //------------------------------------------------------------------------------
 
-ENGINE::~ENGINE(){
-    if(Page   ) delete Page;
-    if(Outline) delete Outline;
+Engine::~Engine(){
+    if(page   ) delete page;
+    if(outline) delete outline;
 
-    delete Opaque;
+    delete opaque;
 
-    APERTURE* TempApertureStack;
+    Aperture* tempApertureStack;
 
-    while(ApertureStack){
-        TempApertureStack = ApertureStack;
-        ApertureStack     = ApertureStack->Next;
-        delete TempApertureStack->Aperture;
-        delete TempApertureStack;
+    while(apertureStack){
+        tempApertureStack = apertureStack;
+        apertureStack     = apertureStack->next;
+        delete tempApertureStack->aperture;
+        delete tempApertureStack;
     }
 
-    if(Layers     ) delete Layers;
-    if(LevelStack ) delete LevelStack;
-    if(OpaqueStack) delete OpaqueStack;
+    if(layers     ) delete layers;
+    if(levelStack ) delete levelStack;
+    if(opaqueStack) delete opaqueStack;
 }
 //------------------------------------------------------------------------------
 
-void ENGINE::DrawAperture(
-    pdfContents*  Contents,
-    GerberRender* Render,
-    double Left,
-    double Bottom,
-    double Right,
-    double Top
+void Engine::drawAperture(
+    pdf::Contents*  contents,
+    gerber::Render* render,
+    double left,
+    double bottom,
+    double right,
+    double top
 ){
-    struct OBJECT{
-        GerberRender* Start; // The first one
-        GerberRender* End;   // The one just after the last one
-        OBJECT      * Next;
+    struct Object{
+        gerber::Render* start; // The first one
+        gerber::Render* end;   // The one just after the last one
+        Object        * next;
     };
-    OBJECT* Objects = 0;
-    OBJECT* Object;
+    Object* objects = 0;
+    Object* object;
 
-    while(Render){
-        Object = new OBJECT;
-        Object->Start = Render;
-        Object->End   = 0;
-        Object->Next  = Objects;
-        Objects       = Object;
-        while(Render){
+    while(render){
+        object = new Object;
+        object->start = render;
+        object->end   = 0;
+        object->next  = objects;
+        objects       = object;
+        while(render){
             if(
-                Render->Command == gcStroke ||
-                Render->Command == gcFill   ||
-                Render->Command == gcErase
+                render->command == gerber::gcStroke ||
+                render->command == gerber::gcFill   ||
+                render->command == gerber::gcErase
             ){
-                Render = Render->Next;
-                Object->End = Render;
+                render = render->next;
+                object->end = render;
                 break;
             }
-            Render = Render->Next;
+            render = render->next;
         }
     }
 
-    Contents->Push    ();
-    Contents->LineCap (pdfContents::csRound);
-    Contents->LineJoin(pdfContents::jsRound);
+    contents->push    ();
+    contents->lineCap (pdf::Contents::csRound);
+    contents->lineJoin(pdf::Contents::jsRound);
 
-    while(Objects){
-        Object  = Objects;
-        Objects = Objects->Next;
+    while(objects){
+        object  = objects;
+        objects = objects->next;
 
-        Render = Object->Start;
-        while(Render != Object->End){
-            switch(Render->Command){
-                case gcRectangle:
-                    Contents->Rectangle(Render->X, Render->Y, Render->W, Render->H);
+        render = object->start;
+        while(render != object->end){
+            switch(render->command){
+                case gerber::gcRectangle:
+                    contents->rectangle(render->X, render->Y, render->W, render->H);
                     break;
 
-                case gcCircle:
-                    Contents->Circle(Render->X, Render->Y, Render->W/2.0);
+                case gerber::gcCircle:
+                    contents->circle(render->X, render->Y, render->W/2.0);
                     break;
 
-                case gcBeginLine:
-                    Contents->BeginLine(Render->X, Render->Y);
+                case gerber::gcBeginLine:
+                    contents->beginLine(render->X, render->Y);
                     break;
 
-                case gcLine:
-                    Contents->Line(Render->X, Render->Y);
+                case gerber::gcLine:
+                    contents->line(render->X, render->Y);
                     break;
 
-                case gcArc:
-                    Contents->Arc(Render->X, Render->Y, Render->A);
+                case gerber::gcArc:
+                    contents->arc(render->X, render->Y, render->A);
                     break;
 
-                case gcClose:
-                    Contents->Close();
+                case gerber::gcClose:
+                    contents->close();
                     break;
 
-                case gcStroke:
-                    Contents->Stroke();
+                case gerber::gcStroke:
+                    contents->stroke();
                     break;
 
-                case gcFill:
-                    Contents->Fill();
+                case gerber::gcFill:
+                    contents->fill();
                     break;
 
-                case gcErase:
-                    Contents->BeginLine(Left , Bottom);
-                    Contents->Line     (Left , Top);
-                    Contents->Line     (Right, Top);
-                    Contents->Line     (Right, Bottom);
-                    Contents->Close();
-                    Contents->Clip();
+                case gerber::gcErase:
+                    contents->beginLine(left , bottom);
+                    contents->line     (left , top);
+                    contents->line     (right, top);
+                    contents->line     (right, bottom);
+                    contents->close();
+                    contents->clip();
                     break;
 
                 default:
-                    printf("Error: Unrecognised Aperture Render Command %d\n", Render->Command);
+                    printf("Error: Unrecognised Aperture Render Command %d\n", render->command);
                     break;
             }
-            Render = Render->Next;
+            render = render->next;
         }
-        delete Object;
+        delete object;
     }
 
-    Contents->Pop();
+    contents->pop();
 
-    Contents->Deflate();
+    contents->deflate();
 }
 //------------------------------------------------------------------------------
 
-void ENGINE::DrawRectLine(
-    pdfContents* Contents,
+void Engine::drawRectLine(
+    pdf::Contents* contents,
     double x1, double y1, // Start
     double x2, double y2, // End
     double w , double h   // Rect Width; Height
@@ -264,274 +264,274 @@ void ENGINE::DrawRectLine(
 
     if(x2 > x1){
         if(y2 > y1){
-            Contents->BeginLine(x1-w, y1-h);
-            Contents->     Line(x1+w, y1-h);
-            Contents->     Line(x2+w, y2-h);
-            Contents->     Line(x2+w, y2+h);
-            Contents->     Line(x2-w, y2+h);
-            Contents->     Line(x1-w, y1+h);
+            contents->beginLine(x1-w, y1-h);
+            contents->     line(x1+w, y1-h);
+            contents->     line(x2+w, y2-h);
+            contents->     line(x2+w, y2+h);
+            contents->     line(x2-w, y2+h);
+            contents->     line(x1-w, y1+h);
 
         }else if(y1 > y2){
-            Contents->BeginLine(x1-w, y1-h);
-            Contents->     Line(x2-w, y2-h);
-            Contents->     Line(x2+w, y2-h);
-            Contents->     Line(x2+w, y2+h);
-            Contents->     Line(x1+w, y1+h);
-            Contents->     Line(x1-w, y1+h);
+            contents->beginLine(x1-w, y1-h);
+            contents->     line(x2-w, y2-h);
+            contents->     line(x2+w, y2-h);
+            contents->     line(x2+w, y2+h);
+            contents->     line(x1+w, y1+h);
+            contents->     line(x1-w, y1+h);
 
         }else{ // y1 = y2
-            Contents->BeginLine(x1-w, y1-h);
-            Contents->     Line(x2+w, y2-h);
-            Contents->     Line(x2+w, y2+h);
-            Contents->     Line(x1-w, y1+h);
+            contents->beginLine(x1-w, y1-h);
+            contents->     line(x2+w, y2-h);
+            contents->     line(x2+w, y2+h);
+            contents->     line(x1-w, y1+h);
         }
 
     }else if(x1 > x2){
         if(y2 > y1){
-            Contents->BeginLine(x2-w, y2-h);
-            Contents->     Line(x1-w, y1-h);
-            Contents->     Line(x1+w, y1-h);
-            Contents->     Line(x1+w, y1+h);
-            Contents->     Line(x2+w, y2+h);
-            Contents->     Line(x2-w, y2+h);
+            contents->beginLine(x2-w, y2-h);
+            contents->     line(x1-w, y1-h);
+            contents->     line(x1+w, y1-h);
+            contents->     line(x1+w, y1+h);
+            contents->     line(x2+w, y2+h);
+            contents->     line(x2-w, y2+h);
 
         }else if(y1 > y2){
-            Contents->BeginLine(x2-w, y2-h);
-            Contents->     Line(x2+w, y2-h);
-            Contents->     Line(x1+w, y1-h);
-            Contents->     Line(x1+w, y1+h);
-            Contents->     Line(x1-w, y1+h);
-            Contents->     Line(x2-w, y2+h);
+            contents->beginLine(x2-w, y2-h);
+            contents->     line(x2+w, y2-h);
+            contents->     line(x1+w, y1-h);
+            contents->     line(x1+w, y1+h);
+            contents->     line(x1-w, y1+h);
+            contents->     line(x2-w, y2+h);
 
         }else{ // y1 = y2
-            Contents->BeginLine(x2-w, y2-h);
-            Contents->     Line(x1+w, y1-h);
-            Contents->     Line(x1+w, y1+h);
-            Contents->     Line(x2-w, y2+h);
+            contents->beginLine(x2-w, y2-h);
+            contents->     line(x1+w, y1-h);
+            contents->     line(x1+w, y1+h);
+            contents->     line(x2-w, y2+h);
         }
 
     }else{ // x1 = x2
         if(y2 > y1){
-            Contents->BeginLine(x1-w, y1-h);
-            Contents->     Line(x1+w, y1-h);
-            Contents->     Line(x2+w, y2+h);
-            Contents->     Line(x2-w, y2+h);
+            contents->beginLine(x1-w, y1-h);
+            contents->     line(x1+w, y1-h);
+            contents->     line(x2+w, y2+h);
+            contents->     line(x2-w, y2+h);
 
         }else{ // y1 >= y2
-            Contents->BeginLine(x2-w, y2-h);
-            Contents->     Line(x2+w, y2-h);
-            Contents->     Line(x1+w, y1+h);
-            Contents->     Line(x1-w, y1+h);
+            contents->beginLine(x2-w, y2-h);
+            contents->     line(x2+w, y2-h);
+            contents->     line(x1+w, y1+h);
+            contents->     line(x1-w, y1+h);
         }
     }
 
-    Contents->Close();
-    Contents->Fill ();
+    contents->close();
+    contents->fill ();
 }
 //------------------------------------------------------------------------------
 
-int ENGINE::RenderLayer(
-    pdfForm*     Form,
-    pdfContents* Contents,
-    GerberLevel* Level
+int Engine::renderLayer(
+    pdf::Form*     form,
+    pdf::Contents* contents,
+    gerber::Level* level
 ){
-    GerberRender*   Render   = 0;
-    GerberAperture* Aperture = 0;
+    gerber::Render*   render   = 0;
+    gerber::Aperture* aperture = 0;
 
-    string    String;
-    APERTURE* TempApertureStack;
+    string    apertureName;
+    Aperture* tempApertureStack;
 
-    if(ConvertStrokesToFills) Level->ConvertStrokesToFills();
-    Render = Level->Render();
+    if(convertStrokesToFills) level->convertStrokesToFills();
+    render = level->render();
 
-    if(!Render) return 0;
+    if(!render) return 0;
 
-    Contents->Push();
+    contents->push();
 
-    if(Level->Negative != Negative){
-        Contents->Opaque      (Opaque);
-        if(Light.UseCMYK){
-            Contents->StrokeColour(Light.C, Light.M, Light.Y, Light.K);
-            Contents->FillColour  (Light.C, Light.M, Light.Y, Light.K);
+    if(level->negative != negative){
+        contents->opaque      (opaque);
+        if(light.useCMYK){
+            contents->strokeColour(light.C, light.M, light.Y, light.K);
+            contents->fillColour  (light.C, light.M, light.Y, light.K);
         }else{
-            Contents->StrokeColour(Light.R, Light.G, Light.B);
-            Contents->FillColour  (Light.R, Light.G, Light.B);
+            contents->strokeColour(light.R, light.G, light.B);
+            contents->fillColour  (light.R, light.G, light.B);
         }
     }
 
-    while(Render){
-        switch(Render->Command){
-            case gcRectangle:
-                Contents->Rectangle(
-                    Render->X,
-                    Render->Y,
-                    Render->W,
-                    Render->H
+    while(render){
+        switch(render->command){
+            case gerber::gcRectangle:
+                contents->rectangle(
+                    render->X,
+                    render->Y,
+                    render->W,
+                    render->H
                 );
                 break;
 
-            case gcCircle:
-                Contents->Circle(Render->X, Render->Y, Render->W/2.0);
+            case gerber::gcCircle:
+                contents->circle(render->X, render->Y, render->W/2.0);
                 break;
 
-            case gcBeginLine:
-                if(OutlinePath){
-                    Contents->BeginLine(Render->X, Render->Y);
+            case gerber::gcBeginLine:
+                if(outlinePath){
+                    contents->beginLine(render->X, render->Y);
 
-                }else if(SolidCircle){
-                    Contents->LineWidth(LineWidth);
-                    Contents->BeginLine(Render->X, Render->Y);
+                }else if(solidCircle){
+                    contents->lineWidth(lineWidth);
+                    contents->beginLine(render->X, render->Y);
 
-                }else if(SolidRectangle){
-                    RectX = Render->X;
-                    RectY = Render->Y;
+                }else if(solidRectangle){
+                    rectX = render->X;
+                    rectY = render->Y;
 
-                }else if(SolidObround){
-                    if(fabs(RectW - RectH) / LineWidth > 0.05){
+                }else if(solidObround){
+                    if(fabs(rectW - rectH) / lineWidth > 0.05){
                         printf(
                             "Error: Cannot convert obround (D%d) into circle "
                             "for rendering a path because the aspect ratio "
-                            "is too far from unity\n", Code
+                            "is too far from unity\n", code
                         );
-                        Contents->Pop();
+                        contents->pop();
                         return 1;
                     }
-                    if(GerberWarnings) printf(
+                    if(gerber::warnings) printf(
                         "Warning: Path from obround aperture (D%d) "
-                        "modified to use fixed width\n", Code
+                        "modified to use fixed width\n", code
                     );
-                    Contents->LineWidth(LineWidth);
-                    Contents->BeginLine(Render->X, Render->Y);
+                    contents->lineWidth(lineWidth);
+                    contents->beginLine(render->X, render->Y);
 
                 }else{
                     printf(
                         "Error: Only solid circular or rectangular "
-                        "apertures can be used for paths (D%d)\n", Code
+                        "apertures can be used for paths (D%d)\n", code
                     );
-                    Contents->Pop();
+                    contents->pop();
                     return 1;
                 }
                 break;
 
-            case gcLine:
-                if(OutlinePath || SolidCircle || SolidObround){
-                    Contents->Line(Render->X, Render->Y);
+            case gerber::gcLine:
+                if(outlinePath || solidCircle || solidObround){
+                    contents->line(render->X, render->Y);
 
-                }else if(SolidRectangle){
-                    DrawRectLine(
-                        Contents,
-                        RectX    , RectY,
-                        Render->X, Render->Y,
-                        RectW    , RectH
+                }else if(solidRectangle){
+                    drawRectLine(
+                        contents,
+                        rectX    , rectY,
+                        render->X, render->Y,
+                        rectW    , rectH
                     );
-                    RectX = Render->X;
-                    RectY = Render->Y;
+                    rectX = render->X;
+                    rectY = render->Y;
 
                 }else{
                     printf(
                         "Error: Only solid circular or rectangular "
-                        "apertures can be used for paths (D%d)\n", Code
+                        "apertures can be used for paths (D%d)\n", code
                     );
-                    Contents->Pop();
+                    contents->pop();
                     return 2;
                 }
                 break;
 
-            case gcArc:
-                if(OutlinePath || SolidCircle || SolidObround){
-                    Contents->ArcTo(Render->X, Render->Y, Render->A, Render->End.X, Render->End.Y);
+            case gerber::gcArc:
+                if(outlinePath || solidCircle || solidObround){
+                    contents->arcTo(render->X, render->Y, render->A, render->end.X, render->end.Y);
 
                 }else{
                     printf(
                         "Error: Only solid circular apertures "
-                        "can be used for arcs (D%d)\n", Code
+                        "can be used for arcs (D%d)\n", code
                     );
-                    Contents->Pop();
+                    contents->pop();
                     return 3;
                 }
                 break;
 
-            case gcFlash:
-                if(CurrentAperture){
-                    Contents->Push();
-                    Contents->Translate(Render->X, Render->Y);
-                    Contents->Form(CurrentAperture);
-                    Contents->Pop();
+            case gerber::gcFlash:
+                if(currentAperture){
+                    contents->push();
+                    contents->translate(render->X, render->Y);
+                    contents->form(currentAperture);
+                    contents->pop();
                 }else{
                     printf("Error: No Aperture selected\n");
-                    Contents->Pop();
+                    contents->pop();
                     return 4;
                 }
                 break;
 
-            case gcClose:
-                Contents->Close();
+            case gerber::gcClose:
+                contents->close();
                 break;
 
-            case gcStroke:
-                Contents->Stroke();
+            case gerber::gcStroke:
+                contents->stroke();
                 break;
 
-            case gcFill:
-                Contents->FillEvenOdd();
+            case gerber::gcFill:
+                contents->fillEvenOdd();
                 break;
 
-            case gcBeginOutline:
-                OutlinePath = true;
+            case gerber::gcBeginOutline:
+                outlinePath = true;
                 break;
 
-            case gcEndOutline:
-                OutlinePath = false;
+            case gerber::gcEndOutline:
+                outlinePath = false;
                 break;
 
-            case gcApertureSelect:
-                Aperture = Render->Aperture;
-                if(Aperture){
-                    Code           = Aperture->Code;
+            case gerber::gcApertureSelect:
+                aperture = render->aperture;
+                if(aperture){
+                    code           = aperture->code;
 
-                    SolidCircle    = Aperture->SolidCircle();
-                    LineWidth      = Aperture->Right - Aperture->Left;
+                    solidCircle    = aperture->solidCircle();
+                    lineWidth      = aperture->right - aperture->left;
 
-                    SolidRectangle = Aperture->SolidRectangle();
-                    RectW          = Aperture->Right - Aperture->Left;
-                    RectH          = Aperture->Top   - Aperture->Bottom;
+                    solidRectangle = aperture->solidRectangle();
+                    rectW          = aperture->right - aperture->left;
+                    rectH          = aperture->top   - aperture->bottom;
 
-                    SolidObround   = Aperture->SolidObround();
-                    LineWidth      = fmax(RectW, RectH);
+                    solidObround   = aperture->solidObround();
+                    lineWidth      = fmax(rectW, rectH);
 
-                    pdfFormArray::iterator ApertureForm = Apertures.find(Aperture->Code);
-                    if(ApertureForm != Apertures.end()){
-                        CurrentAperture = ApertureForm->second;
+                    FormArray::iterator apertureForm = apertures.find(aperture->code);
+                    if(apertureForm != apertures.end()){
+                        currentAperture = apertureForm->second;
                     }else{
-                        String.assign(1, 'D');
-                        String.append(to_string(++ApertureCount));
-                        CurrentAperture = new pdfForm(String.c_str(), UseCMYK);
-                        CurrentAperture->BBox.Set(
-                            Aperture->Left,
-                            Aperture->Bottom,
-                            Aperture->Right,
-                            Aperture->Top
+                        apertureName.assign(1, 'D');
+                        apertureName.append(to_string(++apertureCount));
+                        currentAperture = new pdf::Form(apertureName.c_str(), useCMYK);
+                        currentAperture->bBox.set(
+                            aperture->left,
+                            aperture->bottom,
+                            aperture->right,
+                            aperture->top
                         );
-                        CurrentAperture->Update();
-                        DrawAperture(
-                            CurrentAperture,
-                            Aperture->Render(),
-                            Aperture->Left,
-                            Aperture->Bottom,
-                            Aperture->Right,
-                            Aperture->Top
+                        currentAperture->update();
+                        drawAperture(
+                            currentAperture,
+                            aperture->render(),
+                            aperture->left,
+                            aperture->bottom,
+                            aperture->right,
+                            aperture->top
                         );
-                        Form->Resources.AddForm      (CurrentAperture);
-                        pdf.AddIndirect              (CurrentAperture);
-                        Apertures[Aperture->Code]   = CurrentAperture;
-                        TempApertureStack           = new APERTURE;
-                        TempApertureStack->Aperture = CurrentAperture;
-                        TempApertureStack->Next     = ApertureStack;
-                        ApertureStack               = TempApertureStack;
+                        form->resources.addForm      (currentAperture);
+                        pdf.addIndirect              (currentAperture);
+                        apertures[aperture->code]   = currentAperture;
+                        tempApertureStack           = new Aperture;
+                        tempApertureStack->aperture = currentAperture;
+                        tempApertureStack->next     = apertureStack;
+                        apertureStack               = tempApertureStack;
                     }
                 }else{
                     printf("Error: Null Aperture\n");
-                    Contents->Pop();
+                    contents->pop();
                     return 5;
                 }
                 break;
@@ -539,45 +539,45 @@ int ENGINE::RenderLayer(
             default:
                 break;
         }
-        Render = Render->Next;
+        render = render->next;
     }
 
-    Contents->Pop();
+    contents->pop();
     return 0;
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LAYER* ENGINE::NewLayer(
-    const char* Filename,
-    bool        ConvertStrokesToFills,
-    COLOUR&     Light
+Engine::Layer* Engine::newLayer(
+    const char* filename,
+    bool        convertStrokesToFills,
+    Colour&     light
 ){
-    static int GerberCount = 0;
+    static int gerberCount = 0;
 
-    LAYER* Layer = new LAYER;
+    Layer* layer = new Layer;
 
     int j;
-    for(j = 0; Filename[j]; j++);
-    Layer->Filename = new char[j+1];
-    for(j = 0; Filename[j]; j++) Layer->Filename[j] = Filename[j];
-    Layer->Filename[j] = 0;
+    for(j = 0; filename[j]; j++);
+    layer->filename = new char[j+1];
+    for(j = 0; filename[j]; j++) layer->filename[j] = filename[j];
+    layer->filename[j] = 0;
 
-    Layer->ConvertStrokesToFills = ConvertStrokesToFills;
-    Layer->Light                 = Light;
+    layer->convertStrokesToFills = convertStrokesToFills;
+    layer->light                 = light;
 
-    string FormName;
-    FormName.assign(1, 'G');
-    FormName.append(to_string(++GerberCount));
-    Layer->Form = new pdfForm(FormName.c_str(), UseCMYK);
+    string formName;
+    formName.assign(1, 'G');
+    formName.append(to_string(++gerberCount));
+    layer->form = new pdf::Form(formName.c_str(), useCMYK);
 
-    Layer->Next = Layers;
-    Layers      = Layer;
+    layer->next = layers;
+    layers      = layer;
 
-    return Layer;
+    return layer;
 }
 //------------------------------------------------------------------------------
 
-static bool StringsEqual(const char* s1, const char* s2){
+static bool stringsEqual(const char* s1, const char* s2){
     if(!s1 && !s2) return true;
     if(!s1 || !s2) return false;
 
@@ -590,446 +590,446 @@ static bool StringsEqual(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-ENGINE::LAYER* ENGINE::FindLayer(
-    const char* Filename,
-    bool        ConvertStrokesToFills,
-    COLOUR&     Light
+Engine::Layer* Engine::findLayer(
+    const char* filename,
+    bool        convertStrokesToFills,
+    Colour&     light
 ){
-    LAYER* Layer = Layers;
-    while(Layer){
+    Layer* layer = layers;
+    while(layer){
         if(
-            StringsEqual(Layer->Filename, Filename) &&
-            Layer->ConvertStrokesToFills == ConvertStrokesToFills &&
-            Layer->Light                 == Light
-        ) return Layer;
-        Layer = Layer->Next;
+            stringsEqual(layer->filename, filename) &&
+            layer->convertStrokesToFills == convertStrokesToFills &&
+            layer->light                 == light
+        ) return layer;
+        layer = layer->next;
     }
     return 0;
 }
 //------------------------------------------------------------------------------
 
-void ENGINE::SetMediaBox(
-    PAGE*  Page,
-    double Left,  double Bottom, double Right, double Top
+void Engine::setMediaBox(
+    Page*  page,
+    double left,  double bottom, double right, double top
 ){
-    if(!Page->Contents) return;
+    if(!page->contents) return;
 
-    double Width  = Right - Left;
-    double Height = Top - Bottom;
+    double width  = right - left;
+    double height = top - bottom;
 
-    double PaperWidth;
-    double PaperHeight;
-    double Delta;
+    double paperWidth;
+    double paperHeight;
+    double delta;
 
-    PAGE_SIZE        PageSize    = this->PageSize;
-    PAGE_ORIENTATION Orientation = this->Orientation;
-    bool             ScaleToFit  = this->ScaleToFit;
+    PAGE_SIZE        pageSize    = this->pageSize;
+    PAGE_ORIENTATION orientation = this->orientation;
+    bool             scaleToFit  = this->scaleToFit;
 
-    bool LocalOverride = false;
-    if(Page->PageSize != PS_Tight){
-        PageSize      = Page->PageSize;
-        LocalOverride = true;
+    bool localOverride = false;
+    if(page->pageSize != PS_Tight){
+        pageSize      = page->pageSize;
+        localOverride = true;
     }
-    if(Page->Orientation != PO_Auto){
-        Orientation   = Page->Orientation;
-        LocalOverride = true;
+    if(page->orientation != PO_Auto){
+        orientation   = page->orientation;
+        localOverride = true;
     }
-    if(Page->ScaleToFit){
-        ScaleToFit    = true;
-        LocalOverride = true;
-    }
-
-    if(PageSize == PS_Tight) return;
-
-    if(LocalOverride && PageSize != PS_Extents){
-        Left   = Page->Page->MediaBox.Left  .Value;
-        Bottom = Page->Page->MediaBox.Bottom.Value;
-        Right  = Page->Page->MediaBox.Right .Value;
-        Top    = Page->Page->MediaBox.Top   .Value;
-        Width  = Right - Left;
-        Height = Top - Bottom;
+    if(page->scaleToFit){
+        scaleToFit    = true;
+        localOverride = true;
     }
 
-    if(Orientation == PO_Auto){
-        if(Width > Height) Orientation = PO_Landscape;
-        else               Orientation = PO_Portrait;
+    if(pageSize == PS_Tight) return;
+
+    if(localOverride && pageSize != PS_Extents){
+        left   = page->page->mediaBox.left  .value;
+        bottom = page->page->mediaBox.bottom.value;
+        right  = page->page->mediaBox.right .value;
+        top    = page->page->mediaBox.top   .value;
+        width  = right - left;
+        height = top - bottom;
+    }
+
+    if(orientation == PO_Auto){
+        if(width > height) orientation = PO_Landscape;
+        else               orientation = PO_Portrait;
     }
 
     // Centre on standard sizes
-    switch(PageSize){
+    switch(pageSize){
         case PS_A3:
-            if(Orientation == PO_Landscape){
-                PaperWidth  = 420/25.4*72.0;
-                PaperHeight = 297/25.4*72.0;
+            if(orientation == PO_Landscape){
+                paperWidth  = 420/25.4*72.0;
+                paperHeight = 297/25.4*72.0;
             }else{
-                PaperWidth  = 297/25.4*72.0;
-                PaperHeight = 420/25.4*72.0;
+                paperWidth  = 297/25.4*72.0;
+                paperHeight = 420/25.4*72.0;
             }
             break;
 
         case PS_A4:
-            if(Orientation == PO_Landscape){
-                PaperWidth  = 297/25.4*72.0;
-                PaperHeight = 210/25.4*72.0;
+            if(orientation == PO_Landscape){
+                paperWidth  = 297/25.4*72.0;
+                paperHeight = 210/25.4*72.0;
             }else{
-                PaperWidth  = 210/25.4*72.0;
-                PaperHeight = 297/25.4*72.0;
+                paperWidth  = 210/25.4*72.0;
+                paperHeight = 297/25.4*72.0;
             }
             break;
 
         case PS_Letter:
-            if(Orientation == PO_Landscape){
-                PaperWidth  = 11.0*72.0;
-                PaperHeight =  8.5*72.0;
+            if(orientation == PO_Landscape){
+                paperWidth  = 11.0*72.0;
+                paperHeight =  8.5*72.0;
             }else{
-                PaperWidth  =  8.5*72.0;
-                PaperHeight = 11.0*72.0;
+                paperWidth  =  8.5*72.0;
+                paperHeight = 11.0*72.0;
             }
             break;
 
         default:
-            PaperWidth  = Width;
-            PaperHeight = Height;
-            ScaleToFit  = false;
+            paperWidth  = width;
+            paperHeight = height;
+            scaleToFit  = false;
     }
 
-    if(ScaleToFit){
-        double ScaleX = (PaperWidth  - 10.0/25.4*72.0) / Width  * 1.05;
-        double ScaleY = (PaperHeight - 10.0/25.4*72.0) / Height * 1.05;
-        double Scale  = ScaleX;
-        if(ScaleX > ScaleY) Scale = ScaleY;
-        Left   *= Scale;
-        Bottom *= Scale;
-        Right  *= Scale;
-        Top    *= Scale;
-        Width  *= Scale;
-        Height *= Scale;
+    if(scaleToFit){
+        double scaleX = (paperWidth  - 10.0/25.4*72.0) / width  * 1.05;
+        double scaleY = (paperHeight - 10.0/25.4*72.0) / height * 1.05;
+        double scale  = scaleX;
+        if(scaleX > scaleY) scale = scaleY;
+        left   *= scale;
+        bottom *= scale;
+        right  *= scale;
+        top    *= scale;
+        width  *= scale;
+        height *= scale;
 
-        Page->Contents->Prescale(Scale, Scale);
+        page->contents->prescale(scale, scale);
     }
 
-    Delta   = (PaperWidth - Width) / 2.0;
-    Left   -= Delta;
-    Right  += Delta;
+    delta   = (paperWidth - width) / 2.0;
+    left   -= delta;
+    right  += delta;
 
-    Delta   = (PaperHeight - Height) / 2.0;
-    Bottom -= Delta;
-    Top    += Delta;
+    delta   = (paperHeight - height) / 2.0;
+    bottom -= delta;
+    top    += delta;
 
-    Page->Contents->Pretranslate(-Left, -Bottom);
-    Page->Page->MediaBox.Set(0, 0, Right-Left, Top-Bottom);
+    page->contents->pretranslate(-left, -bottom);
+    page->page->mediaBox.set(0, 0, right-left, top-bottom);
 }
 //------------------------------------------------------------------------------
 
-int ENGINE::Run(const char* FileName, const char* Title){
+int Engine::run(const char* fileName, const char* title){
     int    j;
-    bool   Reusing = false;
+    bool   reusing = false;
     double x, y, w, h, w2, h2;
 
-    LAYER* Layer;
-    string LevelName;
+    Layer* layer;
+    string levelName;
 
     // gerber Variables and Structures
     Gerber      gerber;
-    GerberLevel* Level;
+    gerber::Level* level;
 
-    LEVEL_FORM* TempLevelStack;
+    LevelForm* tempLevelStack;
 
-    Layer = FindLayer(FileName, ConvertStrokesToFills, Light);
-    if(Layer){
-        printf("\nInfo: Using previous conversion of %s\n", FileName);
-        Reusing = true;
+    layer = findLayer(fileName, convertStrokesToFills, light);
+    if(layer){
+        printf("\nInfo: Using previous conversion of %s\n", fileName);
+        reusing = true;
 
     }else{
-        Layer = NewLayer(FileName, ConvertStrokesToFills, Light);
-        Layer->Title.assign(Title);
+        layer = newLayer(fileName, convertStrokesToFills, light);
+        layer->title.assign(title);
 
-        printf("\nInfo: Converting %s\n", FileName);
+        printf("\nInfo: Converting %s\n", fileName);
 
-        gerber.Clear();
-        if(!gerber.LoadGerber(FileName)){
+        gerber.clear();
+        if(!gerber.loadGerber(fileName)){
             printf("Info: There were errors while reading the gerber\n");
-            ConvertStrokesToFills = false;
+            convertStrokesToFills = false;
             return 0;
         }
-        if(!NameIsFilename && gerber.Name){
-            Layer->Title.assign(gerber.Name);
+        if(!nameIsFilename && gerber.name){
+            layer->title.assign(gerber.name);
         }else{
             for(
-                j  =      Layer->Title.length()-1;
-                j >= 0 && Layer->Title[j] != '\\';
+                j  =      layer->title.length()-1;
+                j >= 0 && layer->title[j] != '\\';
                 j--
             );
-            Layer->Title.assign(Layer->Title.c_str() + j+1);
+            layer->title.assign(layer->title.c_str() + j+1);
         }
-        Layer->Left     = gerber.Left;
-        Layer->Bottom   = gerber.Bottom;
-        Layer->Right    = gerber.Right;
-        Layer->Top      = gerber.Top;
-        Layer->Negative = gerber.Negative;
+        layer->left     = gerber.left;
+        layer->bottom   = gerber.bottom;
+        layer->right    = gerber.right;
+        layer->top      = gerber.top;
+        layer->negative = gerber.negative;
 
-        Layer->Form->BBox.Set(
-            Layer->Left,
-            Layer->Bottom,
-            Layer->Right,
-            Layer->Top
+        layer->form->bBox.set(
+            layer->left,
+            layer->bottom,
+            layer->right,
+            layer->top
         );
     }
 
     // Write the PDF
-    if(!ThePage || NewPage || !Combine){
-        Page              = new PAGE(Page, UseCMYK);
-        ThePage           = Page->Page;
-        ThePageUsed       = false;
-        Page->PageSize    = NextPageSize;
-        Page->Orientation = NextOrientation;
-        Page->ScaleToFit  = NextScaleToFit;
-        NextPageSize      = PS_Tight;
-        NextOrientation   = PO_Auto;
-        NextScaleToFit    = false;
+    if(!thePage || newPage || !combine){
+        page              = new Page(page, useCMYK);
+        thePage           = page->page;
+        thePageUsed       = false;
+        page->pageSize    = nextPageSize;
+        page->orientation = nextOrientation;
+        page->scaleToFit  = nextScaleToFit;
+        nextPageSize      = PS_Tight;
+        nextOrientation   = PO_Auto;
+        nextScaleToFit    = false;
     }
-    NewPage = false;
+    newPage = false;
 
-    Outline = new OUTLINE(Outline);
-    Outline->Item->Title.SetUnicode(Layer->Title.c_str());
-    Outline->Item->DestFit         (ThePage);
-    pdf           .AddIndirect     (Outline->Item);
-    Outlines      .AddChild        (Outline->Item);
+    outline = new Outline(outline);
+    outline->item->title.setUnicode(layer->title.c_str());
+    outline->item->destFit         (thePage);
+    pdf           .addIndirect     (outline->item);
+    outlines      .addChild        (outline->item);
 
-    if(!ThePageUsed){
-        TheContents = Page->Contents;
-        ThePage->Contents   (TheContents);
-        pdf     .AddIndirect(ThePage    );
-        pdf     .AddIndirect(TheContents);
-        Pages   .AddChild   (ThePage    );
-        PageCount++;
+    if(!thePageUsed){
+        theContents = page->contents;
+        thePage->contents   (theContents);
+        pdf     .addIndirect(thePage    );
+        pdf     .addIndirect(theContents);
+        pages   .addChild   (thePage    );
+        pageCount++;
 
-        ThePage->Resources.AddOpaque(Opaque);
+        thePage->resources.addOpaque(opaque);
 
-        TheContents->LineCap (pdfContents::csRound);
-        TheContents->LineJoin(pdfContents::jsRound);
-        TheContents->Use_mm();
+        theContents->lineCap (pdf::Contents::csRound);
+        theContents->lineJoin(pdf::Contents::jsRound);
+        theContents->use_mm();
 
-        ThePageUsed = true;
+        thePageUsed = true;
 
-        ThePageLeft   =  1e100;
-        ThePageBottom =  1e100;
-        ThePageRight  = -1e100;
-        ThePageTop    = -1e100;
+        thePageLeft   =  1e100;
+        thePageBottom =  1e100;
+        thePageRight  = -1e100;
+        thePageTop    = -1e100;
 
-        if(Light.A > 0.5){
-            TheContents->Push();
-                if(Light.UseCMYK){
-                    TheContents->StrokeColour(Light.C, Light.M, Light.Y, Light.K);
-                    TheContents->FillColour  (Light.C, Light.M, Light.Y, Light.K);
+        if(light.A > 0.5){
+            theContents->push();
+                if(light.useCMYK){
+                    theContents->strokeColour(light.C, light.M, light.Y, light.K);
+                    theContents->fillColour  (light.C, light.M, light.Y, light.K);
                 }else{
-                    TheContents->StrokeColour(Light.R, Light.G, Light.B);
-                    TheContents->FillColour  (Light.R, Light.G, Light.B);
+                    theContents->strokeColour(light.R, light.G, light.B);
+                    theContents->fillColour  (light.R, light.G, light.B);
                 }
 
-                TheContents->Opaque(Opaque);
+                theContents->opaque(opaque);
 
-                TheContents->Rectangle(-1e6, -1e6, 2e6, 2e6);
-                TheContents->Fill();
-            TheContents->Pop();
+                theContents->rectangle(-1e6, -1e6, 2e6, 2e6);
+                theContents->fill();
+            theContents->pop();
         }
     }
 
-    x  =      (Layer->Right + Layer->Left  )/2.0;
-    y  =      (Layer->Top   + Layer->Bottom)/2.0;
-    w  = 1.05*(Layer->Right - Layer->Left  );
-    h  = 1.05*(Layer->Top   - Layer->Bottom);
+    x  =      (layer->right + layer->left  )/2.0;
+    y  =      (layer->top   + layer->bottom)/2.0;
+    w  = 1.05*(layer->right - layer->left  );
+    h  = 1.05*(layer->top   - layer->bottom);
     w2 = w/2.0;
     h2 = h/2.0;
 
-    if(Mirror){
-        if(ThePageLeft  > -x-w2) ThePageLeft  = -x-w2;
-        if(ThePageRight < -x+w2) ThePageRight = -x+w2;
+    if(mirror){
+        if(thePageLeft  > -x-w2) thePageLeft  = -x-w2;
+        if(thePageRight < -x+w2) thePageRight = -x+w2;
     }else{
-        if(ThePageLeft  > x-w2) ThePageLeft  = x-w2;
-        if(ThePageRight < x+w2) ThePageRight = x+w2;
+        if(thePageLeft  > x-w2) thePageLeft  = x-w2;
+        if(thePageRight < x+w2) thePageRight = x+w2;
     }
-    if(ThePageBottom > y-h2) ThePageBottom = y-h2;
-    if(ThePageTop    < y+h2) ThePageTop    = y+h2;
-    ThePage->MediaBox.Set_mm(
-        ThePageLeft,
-        ThePageBottom,
-        ThePageRight,
-        ThePageTop
+    if(thePageBottom > y-h2) thePageBottom = y-h2;
+    if(thePageTop    < y+h2) thePageTop    = y+h2;
+    thePage->mediaBox.set_mm(
+        thePageLeft,
+        thePageBottom,
+        thePageRight,
+        thePageTop
     );
 
-    if(Layer->Negative){
-        TheContents->Push();
-            if(Dark.UseCMYK){
-                TheContents->StrokeColour(Dark.C, Dark.M, Dark.Y, Dark.K);
-                TheContents->FillColour  (Dark.C, Dark.M, Dark.Y, Dark.K);
+    if(layer->negative){
+        theContents->push();
+            if(dark.useCMYK){
+                theContents->strokeColour(dark.C, dark.M, dark.Y, dark.K);
+                theContents->fillColour  (dark.C, dark.M, dark.Y, dark.K);
             }else{
-                TheContents->StrokeColour(Dark.R, Dark.G, Dark.B);
-                TheContents->FillColour  (Dark.R, Dark.G, Dark.B);
+                theContents->strokeColour(dark.R, dark.G, dark.B);
+                theContents->fillColour  (dark.R, dark.G, dark.B);
             }
 
-            if(Dark.A == 1.0){
-                TheContents->Opaque(Opaque);
+            if(dark.A == 1.0){
+                theContents->opaque(opaque);
             }else{
-                OPAQUE_STACK* TempOpaque = new OPAQUE_STACK(Dark.A, OpaqueCount);
-                TempOpaque->Next = OpaqueStack;
-                OpaqueStack      = TempOpaque;
-                pdf.AddIndirect(TempOpaque->Opaque);
-                ThePage->Resources.AddOpaque(TempOpaque->Opaque);
-                TheContents->Opaque(TempOpaque->Opaque);
+                OpaqueStack* tempOpaque = new OpaqueStack(dark.A, opaqueCount);
+                tempOpaque->next = opaqueStack;
+                opaqueStack      = tempOpaque;
+                pdf.addIndirect(tempOpaque->opaque);
+                thePage->resources.addOpaque(tempOpaque->opaque);
+                theContents->opaque(tempOpaque->opaque);
             }
 
-            TheContents->Rectangle(x-w2-1e6, y-h2-1e6, w+2e6, h+2e6);
-            TheContents->Fill();
-        TheContents->Pop();
+            theContents->rectangle(x-w2-1e6, y-h2-1e6, w+2e6, h+2e6);
+            theContents->fill();
+        theContents->pop();
     }
 
-    if(!Reusing){
-        Apertures.clear();
+    if(!reusing){
+        apertures.clear();
 
-        Negative = Layer->Negative;
+        negative = layer->negative;
 
-        Level = gerber.Levels;
-        while(Level){
-            if(!Level->Render()){
-                Level = Level->Next;
+        level = gerber.levels;
+        while(level){
+            if(!level->render()){
+                level = level->next;
                 continue;
             }
 
-            if(Level->CountX > 1 ||
-               Level->CountY > 1 ){
-                LevelName.assign(1, 'L');
-                LevelName.append(to_string(++LevelCount));
-                TempLevelStack        = new LEVEL_FORM;
-                TempLevelStack->Level = new pdfForm(LevelName.c_str(), UseCMYK);
-                TempLevelStack->Next  = LevelStack;
-                LevelStack            = TempLevelStack;
+            if(level->countX > 1 ||
+               level->countY > 1 ){
+                levelName.assign(1, 'L');
+                levelName.append(to_string(++levelCount));
+                tempLevelStack        = new LevelForm;
+                tempLevelStack->level = new pdf::Form(levelName.c_str(), useCMYK);
+                tempLevelStack->next  = levelStack;
+                levelStack            = tempLevelStack;
 
-                LevelStack->Level->BBox.Set(
-                    Level->Left,
-                    Level->Bottom,
-                    Level->Right,
-                    Level->Top
+                levelStack->level->bBox.set(
+                    level->left,
+                    level->bottom,
+                    level->right,
+                    level->top
                 );
 
-                LevelStack->Level->Resources.AddOpaque(Opaque);
-                Apertures.clear();
-                int Result = RenderLayer(LevelStack->Level, LevelStack->Level, Level);
-                if(Result) return Result;
+                levelStack->level->resources.addOpaque(opaque);
+                apertures.clear();
+                int result = renderLayer(levelStack->level, levelStack->level, level);
+                if(result) return result;
 
-                Layer->Form->Push();
+                layer->form->push();
 
                 int x, y;
-                for(y = 0; y < Level->CountY; y++){
-                    for(x = 0; x < Level->CountX; x++){
-                        Layer->Form->Form(LevelStack->Level);
-                        Layer->Form->Translate(Level->StepX, 0.0);
+                for(y = 0; y < level->countY; y++){
+                    for(x = 0; x < level->countX; x++){
+                        layer->form->form(levelStack->level);
+                        layer->form->translate(level->stepX, 0.0);
                     }
-                    Layer->Form->Translate(
-                        Level->StepX * -Level->CountX,
-                        Level->StepY);
+                    layer->form->translate(
+                        level->stepX * -level->countX,
+                        level->stepY);
                 }
 
-                Layer->Form->Pop();
+                layer->form->pop();
 
-                Layer->Form->Resources.AddForm(LevelStack->Level);
-                pdf         .AddIndirect      (LevelStack->Level);
+                layer->form->resources.addForm(levelStack->level);
+                pdf         .addIndirect      (levelStack->level);
 
-                LevelStack->Level->Deflate();
-                LevelStack->Level->Update();
+                levelStack->level->deflate();
+                levelStack->level->update();
 
             }else{
-                Layer->Form->Resources.AddOpaque(Opaque);
-                int Result = RenderLayer(Layer->Form, Layer->Form, Level);
-                if(Result) return Result;
+                layer->form->resources.addOpaque(opaque);
+                int result = renderLayer(layer->form, layer->form, level);
+                if(result) return result;
             }
 
-            Level = Level->Next;
+            level = level->next;
         }
-        Layer->Form->Update();
-        Layer->Form->Deflate();
-        pdf.AddIndirect(Layer->Form);
+        layer->form->update();
+        layer->form->deflate();
+        pdf.addIndirect(layer->form);
     }
-    ThePage->Resources.AddForm(Layer->Form);
-    ThePage->Update();
-    if(Dark.UseCMYK){
-        TheContents->StrokeColour(Dark.C, Dark.M, Dark.Y, Dark.K);
-        TheContents->FillColour  (Dark.C, Dark.M, Dark.Y, Dark.K);
+    thePage->resources.addForm(layer->form);
+    thePage->update();
+    if(dark.useCMYK){
+        theContents->strokeColour(dark.C, dark.M, dark.Y, dark.K);
+        theContents->fillColour  (dark.C, dark.M, dark.Y, dark.K);
     }else{
-        TheContents->StrokeColour(Dark.R, Dark.G, Dark.B);
-        TheContents->FillColour  (Dark.R, Dark.G, Dark.B);
+        theContents->strokeColour(dark.R, dark.G, dark.B);
+        theContents->fillColour  (dark.R, dark.G, dark.B);
     }
 
-    TheContents->Push();
-        if(Dark.A == 1.0){
-            TheContents->Opaque(Opaque);
+    theContents->push();
+        if(dark.A == 1.0){
+            theContents->opaque(opaque);
         }else{
-            OPAQUE_STACK* TempOpaque = new OPAQUE_STACK(Dark.A, OpaqueCount);
-            TempOpaque->Next = OpaqueStack;
-            OpaqueStack      = TempOpaque;
-            pdf.AddIndirect(TempOpaque->Opaque);
-            ThePage->Resources.AddOpaque(TempOpaque->Opaque);
-            TheContents->Opaque(TempOpaque->Opaque);
+            OpaqueStack* tempOpaque = new OpaqueStack(dark.A, opaqueCount);
+            tempOpaque->next = opaqueStack;
+            opaqueStack      = tempOpaque;
+            pdf.addIndirect(tempOpaque->opaque);
+            thePage->resources.addOpaque(tempOpaque->opaque);
+            theContents->opaque(tempOpaque->opaque);
         }
 
-        if(Mirror) TheContents->Scale(-1, 1);
-        TheContents->Form(Layer->Form);
-    TheContents->Pop();
+        if(mirror) theContents->scale(-1, 1);
+        theContents->form(layer->form);
+    theContents->pop();
 
-    ConvertStrokesToFills = false;
+    convertStrokesToFills = false;
 
     return 0;
 }
 //------------------------------------------------------------------------------
 
-void ENGINE::Finish(const char* OutputFileName){
-    PAGE* page;
+void Engine::finish(const char* outputFileName){
+    Page* thisPage;
 
-    double Left   =  1e100;
-    double Bottom =  1e100;
-    double Right  = -1e100;
-    double Top    = -1e100;
+    double left   =  1e100;
+    double bottom =  1e100;
+    double right  = -1e100;
+    double top    = -1e100;
 
     // Calculate the extents
-    page = Page;
-    while(page){
-        if(page->Page->MediaBox.Left  .Value < page->Page->MediaBox.Right.Value &&
-           page->Page->MediaBox.Bottom.Value < page->Page->MediaBox.Top  .Value ){
-            if(Left   > page->Page->MediaBox.Left  .Value)
-               Left   = page->Page->MediaBox.Left  .Value;
-            if(Bottom > page->Page->MediaBox.Bottom.Value)
-               Bottom = page->Page->MediaBox.Bottom.Value;
-            if(Right  < page->Page->MediaBox.Right .Value)
-               Right  = page->Page->MediaBox.Right .Value;
-            if(Top    < page->Page->MediaBox.Top   .Value)
-               Top    = page->Page->MediaBox.Top   .Value;
+    thisPage = page;
+    while(thisPage){
+        if(thisPage->page->mediaBox.left  .value < thisPage->page->mediaBox.right.value &&
+           thisPage->page->mediaBox.bottom.value < thisPage->page->mediaBox.top  .value ){
+            if(left   > thisPage->page->mediaBox.left  .value)
+               left   = thisPage->page->mediaBox.left  .value;
+            if(bottom > thisPage->page->mediaBox.bottom.value)
+               bottom = thisPage->page->mediaBox.bottom.value;
+            if(right  < thisPage->page->mediaBox.right .value)
+               right  = thisPage->page->mediaBox.right .value;
+            if(top    < thisPage->page->mediaBox.top   .value)
+               top    = thisPage->page->mediaBox.top   .value;
         }
-        page = page->Next;
+        thisPage = thisPage->next;
     }
 
-    page = Page;
-    while(page){
-        SetMediaBox(page, Left, Bottom, Right, Top);
-        page = page->Next;
+    thisPage = page;
+    while(thisPage){
+        setMediaBox(thisPage, left, bottom, right, top);
+        thisPage = thisPage->next;
     }
 
-    page = Page;
-    while(page){
-        if(page->Contents) page->Contents->Deflate();
-        page = page->Next;
+    thisPage = page;
+    while(thisPage){
+        if(thisPage->contents) thisPage->contents->deflate();
+        thisPage = thisPage->next;
     }
 
-    if(PageCount){
-        pdf.AddIndirect(&Pages);
-        pdf.AddIndirect(&Outlines);
+    if(pageCount){
+        pdf.addIndirect(&pages);
+        pdf.addIndirect(&outlines);
 
-        pdf.Catalogue.SetPages   (&Pages);
-        pdf.Catalogue.SetOutlines(&Outlines);
+        pdf.catalogue.setPages   (&pages);
+        pdf.catalogue.setOutlines(&outlines);
 
-        pdf.Author.Set("gerber2pdf");
+        pdf.author.set("gerber2pdf");
 
-        printf("\nInfo: Writing %s\n", OutputFileName);
-        pdf.WritePDF(OutputFileName);
+        printf("\nInfo: Writing %s\n", outputFileName);
+        pdf.writePDF(outputFileName);
 
     }else{
         printf("Info: No pages to write\n");

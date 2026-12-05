@@ -31,8 +31,8 @@ class Deflate{
 
         // Returns newly allocated memory with the resulting data.
         // Length holds the length of the input and return buffers
-        unsigned char* inflate(unsigned char* Buffer, unsigned* Length);
-        unsigned char* deflate(unsigned char* Buffer, unsigned* Length);
+        unsigned char* inflate(unsigned char* buffer, unsigned* length);
+        unsigned char* deflate(unsigned char* buffer, unsigned* length);
 };
 //------------------------------------------------------------------------------
 

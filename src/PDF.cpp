@@ -19,190 +19,191 @@
 //==============================================================================
 
 #include "PDF.h"
+using namespace pdf;
 //------------------------------------------------------------------------------
 
 PDF::PDF(){
-    First = Last = 0;
+    first = last = 0;
 
-    Info.Object = new pdfDictionary;
-    AddIndirect(&Info);
-    AddIndirect(&Catalogue);
+    info.object = new Dictionary;
+    addIndirect(&info);
+    addIndirect(&catalogue);
 }
 //------------------------------------------------------------------------------
 
 PDF::~PDF(){
-    delete Info.Object;
+    delete info.object;
 
-    while(First){
-        Last  = First;
-        First = First->Next;
-        delete Last;
+    while(first){
+        last  = first;
+        first = first->next;
+        delete last;
     }
 }
 //------------------------------------------------------------------------------
 
-void PDF::AddIndirect(pdfIndirect* Indirect){
-    Element* Temp = new Element;
+void PDF::addIndirect(Indirect* indirect){
+    Element* temp = new Element;
 
-    Temp->Object = Indirect;
-    Temp->Next   = 0;
+    temp->object = indirect;
+    temp->next   = 0;
 
-    if(First){
-        Temp->Object->Reference = Last->Object->Reference+1;
-        Last->Next = Temp;
+    if(first){
+        temp->object->reference = last->object->reference+1;
+        last->next = temp;
     }else{
-        Temp->Object->Reference = 1;
-        First = Temp;
+        temp->object->reference = 1;
+        first = temp;
     }
-    Last = Temp;
+    last = temp;
 }
 //------------------------------------------------------------------------------
 
-void PDF::AddType1Font(pdfType1Font* Font){
-    AddIndirect(  Font);
-    AddIndirect(&(Font->Widths));
-    AddIndirect(&(Font->FontDescriptor));
-    AddIndirect(&(Font->FontDescriptor.FontFile));
+void PDF::addType1Font(Type1Font* font){
+    addIndirect(  font);
+    addIndirect(&(font->widths));
+    addIndirect(&(font->fontDescriptor));
+    addIndirect(&(font->fontDescriptor.fontFile));
 }
 //------------------------------------------------------------------------------
 
-void PDF::AddType3Font(pdfType3Font* Font){
-    Font->SetWidths();
-    Font->SetEncoding();
+void PDF::addType3Font(Type3Font* font){
+    font->setWidths();
+    font->setEncoding();
 
-    AddIndirect(  Font);
-    AddIndirect(&(Font->Widths   ));
-    AddIndirect(&(Font->Encoding ));
-    AddIndirect(&(Font->CharProcs));
+    addIndirect(  font);
+    addIndirect(&(font->widths   ));
+    addIndirect(&(font->encoding ));
+    addIndirect(&(font->charProcs));
 }
 //------------------------------------------------------------------------------
 
-static void GetXRefEntry(char* Buffer, unsigned Offset, unsigned GN){
+static void getXRefEntry(char* buffer, unsigned offset, unsigned gn){
     int j;
     for(j = 9; j >= 0; j--){
-        Buffer[j] = (Offset % 10) + '0';
-        Offset   /= 10;
+        buffer[j] = (offset % 10) + '0';
+        offset   /= 10;
     }
     for(j = 15; j >= 11; j--){
-        Buffer[j] = (GN % 10) + '0';
-        GN       /= 10;
+        buffer[j] = (gn % 10) + '0';
+        gn       /= 10;
     }
 }
 //------------------------------------------------------------------------------
 
-void PDF::WritePDF(const char* FileName){
-    int            BufferLength = 20;
-    int            Length;
-    char*          Buffer = new char[20];
-    unsigned       FilePointer = 0;
-    Element*       Temp;
-    pdfNumber      Size;
-    pdfNumber      StartRef;
-    pdfDictionary  Trailer;
-    pdfDictionary* d = (pdfDictionary*)Info.Object;
+void PDF::writePDF(const char* fileName){
+    int            bufferLength = 20;
+    int            length;
+    char*          buffer = new char[20];
+    unsigned       filePointer = 0;
+    Element*       temp;
+    Number      size;
+    Number      startRef;
+    Dictionary  trailer;
+    Dictionary* d = (Dictionary*)info.object;
 
-    d->Clear();
-    pdfName Type;
-    Type.Set("Info");
-    if(!Type        .Empty()) d->AddEntry("Type"        , &Type);
-    if(!Title       .Empty()) d->AddEntry("Title"       , &Title);
-    if(!Author      .Empty()) d->AddEntry("Author"      , &Author);
-    if(!Subject     .Empty()) d->AddEntry("Subject"     , &Subject);
-    if(!Keywords    .Empty()) d->AddEntry("Keywords"    , &Keywords);
-    if(!Creator     .Empty()) d->AddEntry("Creator"     , &Creator);
-    if(!Producer    .Empty()) d->AddEntry("Producer"    , &Producer);
-    if(!CreationDate.Empty()) d->AddEntry("CreationDate", &CreationDate);
+    d->clear();
+    Name type;
+    type.set("Info");
+    if(!type        .empty()) d->addEntry("Type"        , &type);
+    if(!title       .empty()) d->addEntry("Title"       , &title);
+    if(!author      .empty()) d->addEntry("Author"      , &author);
+    if(!subject     .empty()) d->addEntry("Subject"     , &subject);
+    if(!keywords    .empty()) d->addEntry("Keywords"    , &keywords);
+    if(!creator     .empty()) d->addEntry("Creator"     , &creator);
+    if(!producer    .empty()) d->addEntry("Producer"    , &producer);
+    if(!creationDate.empty()) d->addEntry("CreationDate", &creationDate);
 
-    if(Last){
-        Size.Value = Last->Object->Reference+1;
+    if(last){
+        size.value = last->object->reference+1;
     }else{
-        Size.Value = 1;
+        size.value = 1;
     }
 
-    if(File.open(FileName, FileWrapper::Access::Create)){
+    if(file.open(fileName, FileWrapper::Access::Create)){
         // Header
-        FilePointer += File.write("%" PDF_Version "\n", 9);
-        FilePointer += File.write("%\x85\x9A\xF0\xC7\n", 6);
+        filePointer += file.write("%" PDF_Version "\n", 9);
+        filePointer += file.write("%\x85\x9A\xF0\xC7\n", 6);
 
         // Body
-        Temp = First;
-        while(Temp){
-            Temp->Offset = FilePointer;
-            Length = Temp->Object->GetBodyLength();
-            if(Length > BufferLength){
-                delete[] Buffer;
-                Buffer = new char[Length];
-                BufferLength = Length;
+        temp = first;
+        while(temp){
+            temp->offset = filePointer;
+            length = temp->object->getBodyLength();
+            if(length > bufferLength){
+                delete[] buffer;
+                buffer = new char[length];
+                bufferLength = length;
             }
-            Temp->Object->GetBody(Buffer);
-            FilePointer += File.write(Buffer, Length);
-            Temp = Temp->Next;
+            temp->object->getBody(buffer);
+            filePointer += file.write(buffer, length);
+            temp = temp->next;
         }
 
         //XRef
-        StartRef.Value = FilePointer;
-        FilePointer += File.write("xref\n", 5);
+        startRef.value = filePointer;
+        filePointer += file.write("xref\n", 5);
 
-        pdfNumber n;
-        n.Value = Last->Object->Reference+1;
-        FilePointer += File.write("0 ", 2);
-        Length = n.GetLength();
-        if(Length > BufferLength){
-            delete[] Buffer;
-            Buffer = new char[Length];
-            BufferLength = Length;
+        Number n;
+        n.value = last->object->reference+1;
+        filePointer += file.write("0 ", 2);
+        length = n.getLength();
+        if(length > bufferLength){
+            delete[] buffer;
+            buffer = new char[length];
+            bufferLength = length;
         }
-        n.GetOutput(Buffer);
-        FilePointer += File.write(Buffer, Length);
-        FilePointer += File.write("\n", 1);
+        n.getOutput(buffer);
+        filePointer += file.write(buffer, length);
+        filePointer += file.write("\n", 1);
 
-        Buffer[10] = ' ';
-        Buffer[16] = ' ';
-        Buffer[17] = 'f';
-        Buffer[18] = ' ';
-        Buffer[19] = '\n';
+        buffer[10] = ' ';
+        buffer[16] = ' ';
+        buffer[17] = 'f';
+        buffer[18] = ' ';
+        buffer[19] = '\n';
 
-        GetXRefEntry(Buffer, 0, 65535);
-        FilePointer += File.write(Buffer, 20);
+        getXRefEntry(buffer, 0, 65535);
+        filePointer += file.write(buffer, 20);
 
-        Buffer[17] = 'n';
-        Length = 20;
-        Temp = First;
-        while(Temp){
-            GetXRefEntry(Buffer, Temp->Offset, 0);
-            FilePointer += File.write(Buffer, 20);
-            Temp = Temp->Next;
+        buffer[17] = 'n';
+        length = 20;
+        temp = first;
+        while(temp){
+            getXRefEntry(buffer, temp->offset, 0);
+            filePointer += file.write(buffer, 20);
+            temp = temp->next;
         }
 
         // Trailer________________________________________
-                          Trailer.AddEntry("Size", &Size);
-                          Trailer.AddEntry("Root", &Catalogue);
-        if(d->GetCount()) Trailer.AddEntry("Info", &Info);
+                          trailer.addEntry("Size", &size);
+                          trailer.addEntry("Root", &catalogue);
+        if(d->getCount()) trailer.addEntry("Info", &info);
 
-        FilePointer += File.write("trailer\n", 8);
-        Length = Trailer.GetLength();
-        if(Length > BufferLength){
-            delete[] Buffer;
-            Buffer = new char[Length];
-            BufferLength = Length;
+        filePointer += file.write("trailer\n", 8);
+        length = trailer.getLength();
+        if(length > bufferLength){
+            delete[] buffer;
+            buffer = new char[length];
+            bufferLength = length;
         }
-        Trailer.GetOutput(Buffer);
-        FilePointer += File.write(Buffer, Length);
-        FilePointer += File.write("\nstartxref\n", 11);
-        Length = StartRef.GetLength();
-        if(Length > BufferLength){
-            delete[] Buffer;
-            Buffer = new char[Length];
-            BufferLength = Length;
+        trailer.getOutput(buffer);
+        filePointer += file.write(buffer, length);
+        filePointer += file.write("\nstartxref\n", 11);
+        length = startRef.getLength();
+        if(length > bufferLength){
+            delete[] buffer;
+            buffer = new char[length];
+            bufferLength = length;
         }
-        StartRef.GetOutput(Buffer);
-        FilePointer += File.write(Buffer, Length);
-        FilePointer += File.write("\n%%EOF\n", 7);
-        File.close();
+        startRef.getOutput(buffer);
+        filePointer += file.write(buffer, length);
+        filePointer += file.write("\n%%EOF\n", 7);
+        file.close();
     }else{
         error("%s", getErrorString(GetLastError()));
     }
 
-    delete[] Buffer;
+    delete[] buffer;
 }
 //------------------------------------------------------------------------------
