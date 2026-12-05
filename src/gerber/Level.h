@@ -36,30 +36,30 @@
 namespace gerber {
     class Level{
         private: // Standard private members and functions
-            Render* renderList; // Linked list of render commands
-            Render* lastRender; // Last render command used for easy additions
+            Render* render_list; // Linked list of render commands
+            Render* last_render; // Last render command used for easy additions
 
             void    add   (Render*  render );
-            Render* addNew(Command command);
+            Render* add_new(Command command);
 
             bool   path; // Busy with path definition
-            bool   outlineFill;
-            double pX, pY; // Previous point used for relative data
-            double fX, fY; // First point of polygon
+            bool   outline_fill;
+            double p_x, p_y; // Previous point used for relative data
+            double f_x, f_y; // First point of polygon
 
             double get_mm(double number);
 
-            double getAngle(
+            double get_angle(
                 double x1, double y1, // Start, relative to center
                 double x2, double y2  // End, relative to center
             );
 
-            void move (unsigned lineNumber);
+            void move (unsigned line_number);
             void line ();
             void arc  ();
             void flash();
 
-            Aperture* currentAperture;
+            Aperture* current_aperture;
         //----------------------------------------------------------------------
 
         private: // Specifically used by ConvertStrokesToFills()
@@ -68,29 +68,29 @@ namespace gerber {
                     bool closed = false; // true => closed; false => maybe closed
 
                 public:
-                    Render*  commandList = 0;
-                    Render*  lastCommand = 0;
-                    Segment* prev        = 0;
-                    Segment* next        = 0;
+                    Render*  command_list = 0;
+                    Render*  last_command = 0;
+                    Segment* prev         = 0;
+                    Segment* next         = 0;
 
                     void add     (Render* command);
-                    bool isClosed();
+                    bool is_closed();
                     void reverse ();
                     void isolate ();
             };
-            Segment* segmentList = 0;
-            Segment* lastSegment = 0;
+            Segment* segment_list = 0;
+            Segment* last_segment = 0;
 
-            Segment* findNeighbour(Segment* current);
+            Segment* find_neighbour(Segment* current);
 
-            void newSegment     ();
-            void extractSegments();
-            void joinSegments   ();
-            void addSegments    ();
+            void new_segment     ();
+            void extract_segments();
+            void join_segments   ();
+            void add_segments    ();
         //----------------------------------------------------------------------
 
         public: // Public interface
-            Level(Level* previousLevel, Unit units);
+            Level(Level* previous_level, Unit units);
            ~Level();
 
             Level* next;
@@ -102,10 +102,10 @@ namespace gerber {
             double top;
 
             // Step-and-Repeat
-            int    countX, countY;
-            double stepX , stepY;
+            int    count_x, count_y;
+            double step_x , step_y;
 
-            void setName(const char* name);
+            void set_name(const char* name);
 
             char* name; // null for default level
             bool  negative;
@@ -119,12 +119,12 @@ namespace gerber {
             Exposure      exposure;
             Interpolation interpolation;
 
-            void apertureSelect(Aperture* aperture, unsigned lineNumber);
+            void aperture_select(Aperture* aperture, unsigned line_number);
 
-            void outlineBegin(unsigned lineNumber);
-            void outlineEnd  (unsigned lineNumber);
+            void outline_begin(unsigned line_number);
+            void outline_end  (unsigned line_number);
 
-            void run(unsigned lineNumber);
+            void run(unsigned line_number);
 
             // Linked list of render commands
             // Memory freed automatically
@@ -132,7 +132,7 @@ namespace gerber {
 
             // Forms a single area out of the various line and arc segments in the
             // layer, typically used to obtain a solid board from an outline.
-            void convertStrokesToFills();
+            void convert_strokes_to_fills();
     };
 }
 //------------------------------------------------------------------------------

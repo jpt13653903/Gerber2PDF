@@ -39,46 +39,46 @@ class Gerber{
         char*    buffer;
         unsigned length;
         unsigned index;
-        unsigned lineNumber;
+        unsigned line_number;
 
-        gerber::Level* currentLevel;
-        gerber::Level* lastLevel;
-        int            levelsSize; // Buffer size
+        gerber::Level* current_level;
+        gerber::Level* last_level;
+        int            levels_size; // Buffer size
 
         void add(gerber::Level* level);
 
         // Tokens
-        void   whiteSpace   ();
-        bool   getInteger   (int*    integer);
-        bool   getFloat     (double* number);
-        bool   getCoordinate(double* number, int integer, int decimal);
-        bool   getString    (char*   string);
-        double get_mm       (double  number);
+        void   white_space   ();
+        bool   get_integer   (int*    integer);
+        bool   get_float     (double* number);
+        bool   get_coordinate(double* number, int integer, int decimal);
+        bool   get_string    (char*   string);
+        double get_mm        (double  number);
 
         // N Codes: Sequence numbers
-        bool nCode();
+        bool n_code();
 
         // G Codes: General functions
-        bool gCode();
+        bool g_code();
 
         // D Codes: Plot functions
-        bool dCode();
+        bool d_code();
 
         // M Codes: Miscellaneous functions
-        bool mCode(bool* endOfFile);
+        bool m_code(bool* end_of_file);
 
         // Parameters Variables and Structures:
         struct Format{
-            bool omitTrailingZeroes;
-            int  xInteger;
-            int  xDecimal;
-            int  yInteger;
-            int  yDecimal;
+            bool omit_trailing_zeroes;
+            int  x_integer;
+            int  x_decimal;
+            int  y_integer;
+            int  y_decimal;
         };
         Format format;
         bool   incremental;
-        double offsetA, offsetB;
-        double scaleA , scaleB;
+        double offset_a, offset_b;
+        double scale_a , scale_b;
 
         gerber::Unit units;
 
@@ -95,49 +95,49 @@ class Gerber{
         MacroItem* macros; //Macro Stack
 
         void           add      (gerber::Macro* macro);
-        gerber::Macro* findMacro(const char*    name);
+        gerber::Macro* find_macro(const char*   name);
 
-        bool startOfLevel;
+        bool start_of_level;
 
         // Directive Parameters
-        bool axisSelect     ();
-        bool formatStatement();
-        bool mirrorImage    ();
-        bool mode           ();
-        bool offset         ();
-        bool scaleFactor    ();
+        bool axis_select     ();
+        bool format_statement();
+        bool mirror_image    ();
+        bool mode            ();
+        bool offset          ();
+        bool scale_factor    ();
 
         // Unknown Parameters
         bool ic();
 
         // Image Parameters
-        bool imageJustify ();
-        bool imageName    ();
-        bool imageOffset  ();
-        bool imagePolarity();
-        bool imageRotation();
-        bool plotFilm     ();
+        bool image_justify ();
+        bool image_name    ();
+        bool image_offset  ();
+        bool image_polarity();
+        bool image_rotation();
+        bool plot_film     ();
 
         // Aperture Parameters
         bool add(gerber::Aperture* aperture);
 
-        bool apertureCircle   (int code);
-        bool apertureRectangle(int code);
-        bool apertureObround  (int code);
-        bool aperturePolygon  (int code);
-        bool apertureMacro    (int code, const char* name);
+        bool aperture_circle   (int code);
+        bool aperture_rectangle(int code);
+        bool aperture_obround  (int code);
+        bool aperture_polygon  (int code);
+        bool aperture_macro    (int code, const char* name);
 
-        bool apertureDefinition();
-        bool apertureMacro     ();
+        bool aperture_definition();
+        bool aperture_macro     ();
 
         // Level-Specific Parameters
-        bool knockout     ();
-        bool levelName    ();
-        bool levelPolarity();
-        bool stepAndRepeat();
+        bool knockout      ();
+        bool level_name    ();
+        bool level_polarity();
+        bool step_and_repeat();
 
         // Miscellaneous Parameters
-        bool includeFile();
+        bool include_file();
 
         // Attributes
         bool Attribute();
@@ -145,9 +145,9 @@ class Gerber{
         bool parameter(char delimiter);
 
         // Root of the parser
-        void setBBox();
+        void set_bbox();
 
-        bool getGerber();
+        bool get_gerber();
 
         void initialise();
         void cleanup   ();
@@ -168,7 +168,7 @@ class Gerber{
         double top;
 
         void clear();
-        bool loadGerber(const char* fileName);
+        bool load_gerber(const char* file_name);
 };
 //------------------------------------------------------------------------------
 

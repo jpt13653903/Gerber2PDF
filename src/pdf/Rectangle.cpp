@@ -30,12 +30,12 @@ Rectangle::Rectangle(){
 }
 //------------------------------------------------------------------------------
 
-void Rectangle::setA4(){
+void Rectangle::set_a4(){
     set_mm(0, 0, 210, 297);
 }
 //------------------------------------------------------------------------------
 
-void Rectangle::setA4Landscape(){
+void Rectangle::set_a4_landscape(){
     set_mm(0, 0, 297, 210);
 }
 //------------------------------------------------------------------------------
@@ -63,7 +63,7 @@ void Rectangle::set(
 }
 //------------------------------------------------------------------------------
 
-bool Rectangle::hasArea(){
+bool Rectangle::has_area(){
     if(fabs(right.value - left  .value) > 0.0 &&
           fabs(top  .value - bottom.value) > 0.0 ){
         return true;

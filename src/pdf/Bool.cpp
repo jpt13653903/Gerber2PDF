@@ -22,13 +22,13 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-int Bool::getLength(){
+int Bool::get_length(){
     if(value) return 4;
     return 5;
 }
 //------------------------------------------------------------------------------
 
-int Bool::getOutput(char* buffer){
+int Bool::get_output(char* buffer){
     if(value){
         buffer[0] = 't';
         buffer[1] = 'r';

@@ -26,8 +26,8 @@ PDF::PDF(){
     first = last = 0;
 
     info.object = new Dictionary;
-    addIndirect(&info);
-    addIndirect(&catalogue);
+    add_indirect(&info);
+    add_indirect(&catalogue);
 }
 //------------------------------------------------------------------------------
 
@@ -42,7 +42,7 @@ PDF::~PDF(){
 }
 //------------------------------------------------------------------------------
 
-void PDF::addIndirect(Indirect* indirect){
+void PDF::add_indirect(Indirect* indirect){
     Element* temp = new Element;
 
     temp->object = indirect;
@@ -59,26 +59,26 @@ void PDF::addIndirect(Indirect* indirect){
 }
 //------------------------------------------------------------------------------
 
-void PDF::addType1Font(Type1Font* font){
-    addIndirect(  font);
-    addIndirect(&(font->widths));
-    addIndirect(&(font->fontDescriptor));
-    addIndirect(&(font->fontDescriptor.fontFile));
+void PDF::add_type1_font(Type1Font* font){
+    add_indirect(  font);
+    add_indirect(&(font->widths));
+    add_indirect(&(font->font_descriptor));
+    add_indirect(&(font->font_descriptor.font_file));
 }
 //------------------------------------------------------------------------------
 
-void PDF::addType3Font(Type3Font* font){
-    font->setWidths();
-    font->setEncoding();
+void PDF::add_type3_font(Type3Font* font){
+    font->set_widths();
+    font->set_encoding();
 
-    addIndirect(  font);
-    addIndirect(&(font->widths   ));
-    addIndirect(&(font->encoding ));
-    addIndirect(&(font->charProcs));
+    add_indirect(  font);
+    add_indirect(&(font->widths   ));
+    add_indirect(&(font->encoding ));
+    add_indirect(&(font->char_procs));
 }
 //------------------------------------------------------------------------------
 
-static void getXRefEntry(char* buffer, unsigned offset, unsigned gn){
+static void get_x_ref_entry(char* buffer, unsigned offset, unsigned gn){
     int j;
     for(j = 9; j >= 0; j--){
         buffer[j] = (offset % 10) + '0';
@@ -91,28 +91,28 @@ static void getXRefEntry(char* buffer, unsigned offset, unsigned gn){
 }
 //------------------------------------------------------------------------------
 
-void PDF::writePDF(const char* fileName){
-    int            bufferLength = 20;
+void PDF::write_pdf(const char* file_name){
+    int            buffer_length = 20;
     int            length;
     char*          buffer = new char[20];
-    unsigned       filePointer = 0;
+    unsigned       file_pointer = 0;
     Element*       temp;
     Number      size;
-    Number      startRef;
+    Number      start_ref;
     Dictionary  trailer;
     Dictionary* d = (Dictionary*)info.object;
 
     d->clear();
     Name type;
     type.set("Info");
-    if(!type        .empty()) d->addEntry("Type"        , &type);
-    if(!title       .empty()) d->addEntry("Title"       , &title);
-    if(!author      .empty()) d->addEntry("Author"      , &author);
-    if(!subject     .empty()) d->addEntry("Subject"     , &subject);
-    if(!keywords    .empty()) d->addEntry("Keywords"    , &keywords);
-    if(!creator     .empty()) d->addEntry("Creator"     , &creator);
-    if(!producer    .empty()) d->addEntry("Producer"    , &producer);
-    if(!creationDate.empty()) d->addEntry("CreationDate", &creationDate);
+    if(!type        .empty()) d->add_entry("Type"        , &type);
+    if(!title       .empty()) d->add_entry("Title"       , &title);
+    if(!author      .empty()) d->add_entry("Author"      , &author);
+    if(!subject     .empty()) d->add_entry("Subject"     , &subject);
+    if(!keywords    .empty()) d->add_entry("Keywords"    , &keywords);
+    if(!creator     .empty()) d->add_entry("Creator"     , &creator);
+    if(!producer    .empty()) d->add_entry("Producer"    , &producer);
+    if(!creation_date.empty()) d->add_entry("CreationDate", &creation_date);
 
     if(last){
         size.value = last->object->reference+1;
@@ -120,42 +120,42 @@ void PDF::writePDF(const char* fileName){
         size.value = 1;
     }
 
-    if(file.open(fileName, FileWrapper::Access::Create)){
+    if(file.open(file_name, FileWrapper::Access::Create)){
         // Header
-        filePointer += file.write("%" PDF_Version "\n", 9);
-        filePointer += file.write("%\x85\x9A\xF0\xC7\n", 6);
+        file_pointer += file.write("%" PDF_Version "\n", 9);
+        file_pointer += file.write("%\x85\x9A\xF0\xC7\n", 6);
 
         // Body
         temp = first;
         while(temp){
-            temp->offset = filePointer;
-            length = temp->object->getBodyLength();
-            if(length > bufferLength){
+            temp->offset = file_pointer;
+            length = temp->object->get_body_length();
+            if(length > buffer_length){
                 delete[] buffer;
                 buffer = new char[length];
-                bufferLength = length;
+                buffer_length = length;
             }
-            temp->object->getBody(buffer);
-            filePointer += file.write(buffer, length);
+            temp->object->get_body(buffer);
+            file_pointer += file.write(buffer, length);
             temp = temp->next;
         }
 
         //XRef
-        startRef.value = filePointer;
-        filePointer += file.write("xref\n", 5);
+        start_ref.value = file_pointer;
+        file_pointer += file.write("xref\n", 5);
 
         Number n;
         n.value = last->object->reference+1;
-        filePointer += file.write("0 ", 2);
-        length = n.getLength();
-        if(length > bufferLength){
+        file_pointer += file.write("0 ", 2);
+        length = n.get_length();
+        if(length > buffer_length){
             delete[] buffer;
             buffer = new char[length];
-            bufferLength = length;
+            buffer_length = length;
         }
-        n.getOutput(buffer);
-        filePointer += file.write(buffer, length);
-        filePointer += file.write("\n", 1);
+        n.get_output(buffer);
+        file_pointer += file.write(buffer, length);
+        file_pointer += file.write("\n", 1);
 
         buffer[10] = ' ';
         buffer[16] = ' ';
@@ -163,42 +163,42 @@ void PDF::writePDF(const char* fileName){
         buffer[18] = ' ';
         buffer[19] = '\n';
 
-        getXRefEntry(buffer, 0, 65535);
-        filePointer += file.write(buffer, 20);
+        get_x_ref_entry(buffer, 0, 65535);
+        file_pointer += file.write(buffer, 20);
 
         buffer[17] = 'n';
         length = 20;
         temp = first;
         while(temp){
-            getXRefEntry(buffer, temp->offset, 0);
-            filePointer += file.write(buffer, 20);
+            get_x_ref_entry(buffer, temp->offset, 0);
+            file_pointer += file.write(buffer, 20);
             temp = temp->next;
         }
 
         // Trailer________________________________________
-                          trailer.addEntry("Size", &size);
-                          trailer.addEntry("Root", &catalogue);
-        if(d->getCount()) trailer.addEntry("Info", &info);
+                          trailer.add_entry("Size", &size);
+                          trailer.add_entry("Root", &catalogue);
+        if(d->get_count()) trailer.add_entry("Info", &info);
 
-        filePointer += file.write("trailer\n", 8);
-        length = trailer.getLength();
-        if(length > bufferLength){
+        file_pointer += file.write("trailer\n", 8);
+        length = trailer.get_length();
+        if(length > buffer_length){
             delete[] buffer;
             buffer = new char[length];
-            bufferLength = length;
+            buffer_length = length;
         }
-        trailer.getOutput(buffer);
-        filePointer += file.write(buffer, length);
-        filePointer += file.write("\nstartxref\n", 11);
-        length = startRef.getLength();
-        if(length > bufferLength){
+        trailer.get_output(buffer);
+        file_pointer += file.write(buffer, length);
+        file_pointer += file.write("\nstartxref\n", 11);
+        length = start_ref.get_length();
+        if(length > buffer_length){
             delete[] buffer;
             buffer = new char[length];
-            bufferLength = length;
+            buffer_length = length;
         }
-        startRef.getOutput(buffer);
-        filePointer += file.write(buffer, length);
-        filePointer += file.write("\n%%EOF\n", 7);
+        start_ref.get_output(buffer);
+        file_pointer += file.write(buffer, length);
+        file_pointer += file.write("\n%%EOF\n", 7);
         file.close();
     }else{
         error("%s", getErrorString(GetLastError()));

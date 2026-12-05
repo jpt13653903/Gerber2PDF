@@ -28,9 +28,9 @@ PNG::PNG(const char* name) : Image(name){
     predictor = 10;
     colours   = 3;
 
-    decodeParms.indent = 1;
+    decode_parms.indent = 1;
 
-    interpolateImage = false;
+    interpolate_image = false;
 
     update();
 }
@@ -38,30 +38,30 @@ PNG::PNG(const char* name) : Image(name){
 
 void PNG::update(){
     dictionary.clear();
-    dictionary.addEntry("Type"            , &type);
-    dictionary.addEntry("Subtype"         , &subtype);
-    dictionary.addEntry("Name"            , &name);
-    dictionary.addEntry("Width"           , &width);
-    dictionary.addEntry("Height"          , &height);
-    dictionary.addEntry("ColorSpace"      , &colourSpace);
-    dictionary.addEntry("BitsPerComponent", &bitsPerColour);
+    dictionary.add_entry("Type"            , &type);
+    dictionary.add_entry("Subtype"         , &subtype);
+    dictionary.add_entry("Name"            , &name);
+    dictionary.add_entry("Width"           , &width);
+    dictionary.add_entry("Height"          , &height);
+    dictionary.add_entry("ColorSpace"      , &colour_space);
+    dictionary.add_entry("BitsPerComponent", &bits_per_colour);
 
-    if(interpolateImage) dictionary.addEntry("Interpolate", &interpolate);
+    if(interpolate_image) dictionary.add_entry("Interpolate", &interpolate);
 
-    dictionary.addEntry("Length"          , &length);
-    dictionary.addEntry("Filter"          , &filter);
-    dictionary.addEntry("DecodeParms"     , &decodeParms);
+    dictionary.add_entry("Length"          , &length);
+    dictionary.add_entry("Filter"          , &filter);
+    dictionary.add_entry("DecodeParms"     , &decode_parms);
 
-    decodeParms.clear();
-    decodeParms.addEntry("Colors"          , &colours);
-    decodeParms.addEntry("Columns"         , &width);
-    decodeParms.addEntry("Predictor"       , &predictor);
-    decodeParms.addEntry("BitsPerComponent", &bitsPerColour);
+    decode_parms.clear();
+    decode_parms.add_entry("Colors"          , &colours);
+    decode_parms.add_entry("Columns"         , &width);
+    decode_parms.add_entry("Predictor"       , &predictor);
+    decode_parms.add_entry("BitsPerComponent", &bits_per_colour);
 }
 //------------------------------------------------------------------------------
 
-void PNG::setInterpolate(bool interpolate){
-    interpolateImage = interpolate;
+void PNG::set_interpolate(bool interpolate){
+    interpolate_image = interpolate;
     update();
 }
 //------------------------------------------------------------------------------
@@ -76,7 +76,7 @@ static bool equal(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-void PNG::removeAlpha(){
+void PNG::remove_alpha(){
     int x, y, j, q;
     int w = width .value;
     int h = height.value;
@@ -99,20 +99,20 @@ void PNG::removeAlpha(){
 void PNG::decode(const unsigned char* buffer, unsigned length){
     char     marker[5] = {0, 0, 0, 0, 0};
     unsigned index = 0;
-    unsigned sectionLength;
+    unsigned section_length;
 
-    int  bitDepth   = 0;
-    int  width      = 0;
-    int  height     = 0;
-    int  colourType = 0;
+    int  bit_depth   = 0;
+    int  width       = 0;
+    int  height      = 0;
+    int  colour_type = 0;
 
-    #define PaletteUsed (colourType & 0x1)
-    #define ColourUsed  (colourType & 0x2)
-    #define AlphaUsed   (colourType & 0x4)
+    #define PaletteUsed (colour_type & 0x1)
+    #define ColourUsed  (colour_type & 0x2)
+    #define AlphaUsed   (colour_type & 0x4)
 
-    int units    = 0;
-    int xDensity = 300;
-    int yDensity = 300;
+    int units     = 0;
+    int x_density = 300;
+    int y_density = 300;
 
     // Header 0x: 89 50 4E 47 0D 0A 1A 0A
     if(buffer[index++] != 137) return;
@@ -125,7 +125,7 @@ void PNG::decode(const unsigned char* buffer, unsigned length){
     if(buffer[index++] !=  10) return;
 
     while(index < length-8){
-        sectionLength = (buffer[index  ] << 24) |
+        section_length = (buffer[index  ] << 24) |
                         (buffer[index+1] << 16) |
                         (buffer[index+2] <<  8) |
                          buffer[index+3]; index += 4;
@@ -143,62 +143,62 @@ void PNG::decode(const unsigned char* buffer, unsigned length){
                          (buffer[index+1] << 16) |
                          (buffer[index+2] <<  8) |
                           buffer[index+3]; index += 4;
-            bitDepth   =  buffer[index++];
-            colourType =  buffer[index++];
+            bit_depth   =  buffer[index++];
+            colour_type =  buffer[index++];
             index++; // Compression Method
             index++; // Filter Method
             index++; // Interlace Method
 
         }else if(equal(marker, "pHYs")){
-            xDensity = (buffer[index  ] << 24) |
+            x_density = (buffer[index  ] << 24) |
                        (buffer[index+1] << 16) |
                        (buffer[index+2] <<  8) |
                         buffer[index+3]; index += 4;
-            yDensity = (buffer[index  ] << 24) |
+            y_density = (buffer[index  ] << 24) |
                        (buffer[index+1] << 16) |
                        (buffer[index+2] <<  8) |
                         buffer[index+3]; index += 4;
             units    =  buffer[index++];
 
         }else if(equal(marker, "IDAT")){
-            addBinary(buffer+index, sectionLength);
-            index += sectionLength;
+            add_binary(buffer+index, section_length);
+            index += section_length;
 
         }else if(equal(marker, "IEND")){
             break;
 
         }else{
-            index += sectionLength;
+            index += section_length;
         }
         index += 4; // The CRC
     }
 
     switch(units){
         case 1: // Meters
-            width_mm  = (double)width  / (double)xDensity * 1000.0;
-            height_mm = (double)height / (double)yDensity * 1000.0;
+            width_mm  = (double)width  / (double)x_density * 1000.0;
+            height_mm = (double)height / (double)y_density * 1000.0;
             break;
         case 0: // None
         default:
-            width_mm  = (double)width  / (double)xDensity * 25.4;
-            height_mm = (double)height / (double)yDensity * 25.4;
+            width_mm  = (double)width  / (double)x_density * 25.4;
+            height_mm = (double)height / (double)y_density * 25.4;
             break;
     }
 
-    bitsPerColour  = bitDepth;
+    bits_per_colour  = bit_depth;
     PNG::width  = width;
     PNG::height = height;
 
     if(ColourUsed) colours = 3;
     if(AlphaUsed){
         inflate();
-        removeAlpha();
+        remove_alpha();
         Deflate();
     }
 }
 //------------------------------------------------------------------------------
 
-bool PNG::loadFromFile(const char* filename){
+bool PNG::load_from_file(const char* filename){
     int   length;
     char* buffer;
     FileWrapper file;

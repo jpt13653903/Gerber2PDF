@@ -22,49 +22,49 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-Page::Page(bool useCMYK){
+Page::Page(bool use_cmyk){
     object = &dictionary;
     type.set("Page");
 
-    groupSubtype.set("Transparency");
-    if(useCMYK) groupColourSpace.set("DeviceCMYK");
-    else        groupColourSpace.set("DeviceRGB");
+    group_subtype.set("Transparency");
+    if(use_cmyk) group_colour_space.set("DeviceCMYK");
+    else         group_colour_space.set("DeviceRGB");
 
-    group.addEntry("S" , &groupSubtype);
-    group.addEntry("CS", &groupColourSpace);
-    group.oneLine = true;
+    group.add_entry("S" , &group_subtype);
+    group.add_entry("CS", &group_colour_space);
+    group.one_line = true;
 
-    parent          = 0;
-    contentsPointer = 0;
+    parent           = 0;
+    contents_pointer = 0;
     update();
 }
 //------------------------------------------------------------------------------
 
 void Page::update(){
     dictionary.clear();
-    dictionary.addEntry("Type", &type);
-                               dictionary.addEntry("Group"    , &group         );
-    if(parent                ) dictionary.addEntry("Parent"   , parent         );
-    if(annotations.getCount()) dictionary.addEntry("Annots"   , &annotations   );
-    if(mediaBox   .hasArea ()) dictionary.addEntry("MediaBox" , &mediaBox      );
-    if(contentsPointer       ) dictionary.addEntry("Contents" , contentsPointer);
-    if(resources  .getCount()) dictionary.addEntry("Resources", &resources     );
+    dictionary.add_entry("Type", &type);
+                               dictionary.add_entry("Group"      , &group         );
+    if(parent                ) dictionary.add_entry("Parent"     , parent         );
+    if(annotations.get_count()) dictionary.add_entry("Annots"    , &annotations   );
+    if(media_box   .has_area ()) dictionary.add_entry("MediaBox" , &media_box     );
+    if(contents_pointer       ) dictionary.add_entry("Contents"  , contents_pointer);
+    if(resources  .get_count()) dictionary.add_entry("Resources", &resources     );
 }
 //------------------------------------------------------------------------------
 
-void Page::addAnnotation(Annotation* annotation){
+void Page::add_annotation(Annotation* annotation){
     annotations.add(annotation);
 }
 //------------------------------------------------------------------------------
 
-void Page::setParent(Pages* parent){
+void Page::set_parent(Pages* parent){
     Page::parent = parent;
     update();
 }
 //------------------------------------------------------------------------------
 
 void Page::contents(Contents* contents){
-    contentsPointer = contents;
+    contents_pointer = contents;
     update();
 }
 //------------------------------------------------------------------------------

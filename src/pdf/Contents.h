@@ -52,21 +52,21 @@ namespace pdf {
             };
 
         private:
-            bool     useCMYK;
-            Font*    currentFont;
-            double   fontSize; // The current font size
-            double   X, Y;     // The current point when drawing lines
+            bool     use_cmyk;
+            Font*    current_font;
+            double   font_size; // The current font size
+            double   X, Y;      // The current point when drawing lines
 
             void cm(double a, double b, double c, double d, double e, double f,
                             bool append = true);
 
-            void rgb_to_CMYK(double  red , double  green  , double  blue,
+            void rgb_to_cmyk(double  red , double  green  , double  blue,
                              double& cyan, double& magenta, double& yellow, double& black);
-            void cmyk_to_RGB(double  cyan, double  magenta, double  yellow, double  black,
+            void cmyk_to_rgb(double  cyan, double  magenta, double  yellow, double  black,
                              double& red , double& green  , double& blue);
 
         public:
-            Contents(bool useCMYK = false);
+            Contents(bool use_cmyk = false);
 
             void push();
             void pop();
@@ -83,30 +83,30 @@ namespace pdf {
             void rotate      (double angle);
             void skew        (double alpha, double beta);
 
-            void lineWidth(double    width);
-            void lineCap  (CapStyle  style);
-            void lineJoin (JoinStyle style);
-            void lineStyle(double  on, double  off, double phase);
-            void lineStyle(double* on, double* off, int count, double phase);
+            void line_width(double    width);
+            void line_cap  (CapStyle  style);
+            void line_join (JoinStyle style);
+            void line_style(double  on, double  off, double phase);
+            void line_style(double* on, double* off, int count, double phase);
 
-            void strokeColour(double red , double green  , double blue);                 // [0.0, 1.0]
-            void strokeColour(double cyan, double magenta, double yellow, double black); // [0.0, 1.0]
-            void fillColour  (double red , double green  , double blue);                 // [0.0, 1.0]
-            void fillColour  (double cyan, double magenta, double yellow, double black); // [0.0, 1.0]
-            void opaque      (Opaque* opaque);
+            void stroke_colour(double red , double green  , double blue);                 // [0.0, 1.0]
+            void stroke_colour(double cyan, double magenta, double yellow, double black); // [0.0, 1.0]
+            void fill_colour  (double red , double green  , double blue);                 // [0.0, 1.0]
+            void fill_colour  (double cyan, double magenta, double yellow, double black); // [0.0, 1.0]
+            void opaque       (Opaque* opaque);
 
             // Use these to begin a line
             void rectangle(double x, double y, double w, double h);
             void circle   (double x, double y, double r); // < 4 ppm error (8x bezier)
             void ellipse  (double x, double y, double rx, double ry);
-            void beginLine(double x, double y);
+            void begin_line(double x, double y);
 
             // Use these to add line segments
-            void line  (double   x, double   y);
-            void arc   (double   x, double   y,  // Center; < 4 ppm error
-                                    double   a);             // Angle [deg], positive => CCW
-            void arcTo (double   x, double   y,  // Center; < 4 ppm error
-                                    double   a,              // Angle [deg], positive => CCW
+            void line  (double   x, double    y);
+            void arc   (double   x, double    y,  // Center; < 4 ppm error
+                                    double    a);             // Angle [deg], positive => CCW
+            void arc_to (double   x, double   y,  // Center; < 4 ppm error
+                                    double    a,             // Angle [deg], positive => CCW
                                     double  ex, double  ey); // End-point (forced)
             void bezier(double c1x, double c1y,  // Control point 1
                                     double c2x, double c2y,  // Control point 2
@@ -116,23 +116,23 @@ namespace pdf {
             // Use these to draw the line
             void stroke     ();
             void fill       ();
-            void fillEvenOdd();
-            void fillStroke ();
-            void clip       (); // Add to clipping path
+            void fill_even_odd();
+            void fill_stroke ();
+            void clip        (); // Add to clipping path
 
             // Use these to draw text
-            void beginText  ();
-            void textPos    (double x, double y);
-            void textPos_mm (double x, double y);
-            void lineSpacing(double spacing);
+            void begin_text  ();
+            void text_pos    (double x, double y);
+            void text_pos_mm (double x, double y);
+            void line_spacing(double spacing);
             void font       (Font* font, double size);
             void raise      (double raise);
             void text       (const char* text); // null-terminated
             void text       (const char* text, int length);
             void subscript  (const char* text);
             void superscript(const char* text);
-            void newLine    ();
-            void endText    ();
+            void new_line    ();
+            void end_text    ();
 
             // Use these to draw XObjects
             void form (Form*  form);

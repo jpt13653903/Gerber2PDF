@@ -33,32 +33,32 @@ Pages::Pages(){
 
 void Pages::update(){
     dictionary.clear();
-    dictionary.addEntry("Type", &type);
-    dictionary.addEntry("Kids", &children);
-    dictionary.addEntry("Count", &count);
+    dictionary.add_entry("Type", &type);
+    dictionary.add_entry("Kids", &children);
+    dictionary.add_entry("Count", &count);
 
-    if(parent              ) dictionary.addEntry("Parent"   ,  parent   );
-    if(mediaBox.hasArea  ()) dictionary.addEntry("MediaBox" , &mediaBox );
-    if(resources.getCount()) dictionary.addEntry("Resources", &resources);
+    if(parent              ) dictionary.add_entry("Parent"     ,  parent    );
+    if(media_box.has_area  ()) dictionary.add_entry("MediaBox" , &media_box );
+    if(resources.get_count()) dictionary.add_entry("Resources", &resources);
 }
 //------------------------------------------------------------------------------
 
-void Pages::setParent(Pages* parent){
+void Pages::set_parent(Pages* parent){
     Pages::parent = parent;
     update();
 }
 //------------------------------------------------------------------------------
 
-void Pages::addChild(Pages* child){
-    child->setParent(this);
+void Pages::add_child(Pages* child){
+    child->set_parent(this);
     count.value += child->count.value;
     children.add(child);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Pages::addChild(Page* page){
-    page->setParent(this);
+void Pages::add_child(Page* page){
+    page->set_parent(this);
     count.value++;
     children.add(page);
     update();

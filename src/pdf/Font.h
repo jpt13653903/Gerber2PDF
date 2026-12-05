@@ -52,14 +52,14 @@ namespace pdf {
             };
 
         private:
-            bool winANSI;
+            bool win_ansi;
 
         protected:
             Dictionary dictionary;
 
             Name type;
             Name subtype;
-            Name baseFont;
+            Name base_font;
             Name encoding;
 
             virtual void update();
@@ -72,8 +72,8 @@ namespace pdf {
             // Load an AFM file into the Metrics for kerning to work
             FontMetrics metrics;
 
-            void setFont   (StandardFont font);
-            void setWinANSI(); // Also calls Metrics.SetWinANSI
+            void set_font   (StandardFont font);
+            void set_win_ansi(); // Also calls Metrics.SetWinANSI
     };
 }
 //------------------------------------------------------------------------------

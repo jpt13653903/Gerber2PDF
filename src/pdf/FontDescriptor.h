@@ -35,22 +35,22 @@ namespace pdf {
             Dictionary dictionary;
 
             Name      type;
-            Name      fontName;
+            Name      font_name;
             Number    flags;
-            Rectangle fontBBox;
-            Number    italicAngle;
+            Rectangle font_bbox;
+            Number    italic_angle;
             Number    ascent;
             Number    descent;
-            Number    capHeight; // M Height
-            Number    xHeight;
-            Number    stemV;
+            Number    cap_height; // M Height
+            Number    x_height;
+            Number    stem_v;
 
         public:
             FontDescriptor();
 
-            FontFile fontFile;
+            FontFile font_file;
 
-            void loadMetrics(FontMetrics* metrics);
+            void load_metrics(FontMetrics* metrics);
     };
 }
 //------------------------------------------------------------------------------

@@ -42,27 +42,27 @@ namespace pdf {
             Name       type;
             Dictionary group;
             Pages*     parent;
-            Contents*  contentsPointer;
+            Contents*  contents_pointer;
             Array      annotations;
 
             // Components of Group
-            Name groupSubtype;
-            Name groupColourSpace;
+            Name group_subtype;
+            Name group_colour_space;
 
         public:
-            Page(bool useCMYK = false);
+            Page(bool use_cmyk = false);
 
             // Called by the parent upon adding this page as a child.
             // Do not call directly.
-            void setParent(Pages* parent);
+            void set_parent(Pages* parent);
 
             // Call Update after changing Mediabox or Resources for the first time
-            Rectangle mediaBox;
+            Rectangle media_box;
             Resources resources;
             void update();
 
             // Adds an annotation (such as a hyperlink)
-            void addAnnotation(Annotation* annotation);
+            void add_annotation(Annotation* annotation);
 
             // Leave this as external so that two or more pages can have the same contents
             // without duplicating the stream

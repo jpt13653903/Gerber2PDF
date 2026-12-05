@@ -44,23 +44,23 @@ struct Engine{
             A4,
             Letter
         };
-        PageSize pageSize     = PageSize::Tight;
-        PageSize nextPageSize = PageSize::Tight;
+        PageSize page_size      = PageSize::Tight;
+        PageSize next_page_size = PageSize::Tight;
 
         enum class PageOrientation{
             Auto = 0,
             Portrait,
             Landscape
         };
-        PageOrientation orientation     = PageOrientation::Auto;
-        PageOrientation nextOrientation = PageOrientation::Auto;
+        PageOrientation orientation      = PageOrientation::Auto;
+        PageOrientation next_orientation = PageOrientation::Auto;
 
-        bool mirror  = false;
-        bool combine = false;
-        bool newPage = true;
+        bool mirror   = false;
+        bool combine  = false;
+        bool new_page = true;
 
         struct Colour{
-            bool useCMYK = false;
+            bool use_cmyk = false;
             union{
                 struct{ double R, G, B; };
                 struct{ double C, M, Y, K; };
@@ -71,23 +71,23 @@ struct Engine{
             bool operator== (Colour& colour);
         } light, dark;
 
-        bool convertStrokesToFills = false;
-        bool scaleToFit            = false;
-        bool nextScaleToFit        = false;
-        bool useCMYK               = false;
-        bool nameIsFilename        = false;
+        bool convert_strokes_to_fills = false;
+        bool scale_to_fit             = false;
+        bool next_scale_to_fit        = false;
+        bool use_cmyk                 = false;
+        bool name_is_filename         = false;
     //--------------------------------------------------------------------------
 
     private: // Internal structures
-        int opaqueCount = 0;
+        int opaque_count = 0;
         struct OpaqueStack{
             pdf::Opaque* opaque;
             OpaqueStack* next;
 
-            OpaqueStack(double value, int& opaqueCount);
+            OpaqueStack(double value, int& opaque_count);
            ~OpaqueStack();
         };
-        OpaqueStack* opaqueStack = 0;
+        OpaqueStack* opaque_stack = 0;
 
         struct Aperture{
             pdf::Form* aperture;
@@ -104,7 +104,7 @@ struct Engine{
 
         struct Layer{
             char*      filename = 0;
-            bool       convertStrokesToFills = false;
+            bool       convert_strokes_to_fills = false;
             Colour     light;
             pdf::Form* form = 0;
             Layer*     next = 0;
@@ -122,12 +122,12 @@ struct Engine{
         struct Page{
             pdf::Page*      page;
             pdf::Contents*  contents;
-            PageSize        pageSize    = PageSize::Tight;
-            PageOrientation orientation = PageOrientation::Auto;
-            bool            scaleToFit  = false;
+            PageSize        page_size    = PageSize::Tight;
+            PageOrientation orientation  = PageOrientation::Auto;
+            bool            scale_to_fit = false;
             Page*           next;
 
-            Page(Page* next, bool useCMYK);
+            Page(Page* next, bool use_cmyk);
            ~Page();
         };
         Page* page = 0;
@@ -148,45 +148,45 @@ struct Engine{
         // Use an associative array because the Gerber apertures need not be contiguous
         typedef std::map<int, pdf::Form*> FormArray;
 
-        Aperture*  apertureStack   = 0;
-        int        apertureCount   = 0;
+        Aperture*  aperture_stack   = 0;
+        int        aperture_count   = 0;
         FormArray  apertures;
-        pdf::Form* currentAperture = 0;
+        pdf::Form* current_aperture = 0;
 
         pdf::Opaque* opaque;
 
-        bool   negative       = false;
-        bool   solidObround   = false;
-        bool   solidCircle    = false;
-        bool   solidRectangle = false;
-        bool   outlinePath    = false;
-        double lineWidth      = 0.0;
-        double rectW          = 0.0; // Also obround width
-        double rectH          = 0.0; // Also obround height
-        double rectX          = 0.0;
-        double rectY          = 0.0;
-        int    code           = 0;
+        bool   negative        = false;
+        bool   solid_obround   = false;
+        bool   solid_circle    = false;
+        bool   solid_rectangle = false;
+        bool   outline_path    = false;
+        double line_width      = 0.0;
+        double rect_w          = 0.0; // Also obround width
+        double rect_h          = 0.0; // Also obround height
+        double rect_x          = 0.0;
+        double rect_y          = 0.0;
+        int    code            = 0;
 
-        int     pageCount     = 0;
-        bool    thePageUsed   = false;
-        double  thePageLeft   =  1e100;
-        double  thePageBottom =  1e100;
-        double  thePageRight  = -1e100;
-        double  thePageTop    = -1e100;
+        int     page_count      = 0;
+        bool    the_page_used   = false;
+        double  the_page_left   =  1e100;
+        double  the_page_bottom =  1e100;
+        double  the_page_right  = -1e100;
+        double  the_page_top    = -1e100;
 
         // PDF Variables and Structures
         pdf::Pages    pages;    // Single level page tree
         pdf::Outlines outlines; // Single level outline tree
 
-        LevelForm* levelStack = 0;
-        int        levelCount = 0;
+        LevelForm* level_stack = 0;
+        int        level_count = 0;
 
-        pdf::Page*     thePage     = 0; // Page on which to combine outputs
-        pdf::Contents* theContents = 0; // Contents of ThePage
+        pdf::Page*     the_page     = 0; // Page on which to combine outputs
+        pdf::Contents* the_contents = 0; // Contents of ThePage
     //--------------------------------------------------------------------------
 
     private: // Functions
-        void drawAperture(
+        void draw_aperture(
             pdf::Contents*  contents,
             gerber::Render* render,
             double left,
@@ -194,28 +194,28 @@ struct Engine{
             double right,
             double top
         );
-        void drawRectLine(
+        void draw_rect_line(
             pdf::Contents* contents,
             double x1, double y1, // Start
             double x2, double y2, // End
             double w , double h   // Rect Width; Height
         );
-        int renderLayer(
+        int render_layer(
             pdf::Form*     form,
             pdf::Contents* contents,
             gerber::Level* level
         );
-        Layer* newLayer(
+        Layer* new_layer(
             const char* filename,
-            bool        convertStrokesToFills,
+            bool        convert_strokes_to_fills,
             Colour&     light
         );
-        Layer* findLayer(
+        Layer* find_layer(
             const char* filename,
-            bool        convertStrokesToFills,
+            bool        convert_strokes_to_fills,
             Colour&     light
         );
-        void setMediaBox(
+        void set_media_box(
             Page*  page,
             double left,  double bottom, double right, double top
         );
@@ -226,8 +226,8 @@ struct Engine{
        ~Engine();
 
         // Call Run for each Gerber file in the list, then call Finish once
-        int  run   (const char* fileName, const char* title);
-        void finish(const char* outputFileName);
+        int  run   (const char* file_name, const char* title);
+        void finish(const char* output_file_name);
 };
 //------------------------------------------------------------------------------
 

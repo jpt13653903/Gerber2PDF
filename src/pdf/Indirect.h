@@ -35,12 +35,12 @@ namespace pdf {
             Object* object;
 
             // This returns the reference, not the body
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
 
             // This returns the body
-            virtual int getBodyLength();
-            virtual int getBody      (char* buffer);
+            virtual int get_body_length();
+            virtual int get_body      (char* buffer);
     };
 }
 //------------------------------------------------------------------------------

@@ -48,7 +48,7 @@ namespace pdf {
             Outlines();
 
             // Build the tree bottom-up
-            void addChild(OutlineItems* child);
+            void add_child(OutlineItems* child);
     };
 }
 //------------------------------------------------------------------------------

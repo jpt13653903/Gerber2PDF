@@ -32,19 +32,19 @@ namespace pdf {
     class Form : public Contents{
         protected:
             Name       type;
-            Name       subType;
+            Name       sub_type;
             Dictionary group;
 
             // Components of Group
-            Name groupSubtype;
+            Name group_subtype;
 
         public:
-            Form(const char* name, bool useCMYK = false);
+            Form(const char* name, bool use_cmyk = false);
 
             // The "Name" field is deprecated, but still required as a member of this
             // class for resources loading purposes.
             Name      name;
-            Rectangle bBox;
+            Rectangle bbox;
 
             // Call Update after changing Resources for the first time
             Resources resources;

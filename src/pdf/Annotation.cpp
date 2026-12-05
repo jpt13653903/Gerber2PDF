@@ -29,8 +29,8 @@ Annotation::Annotation(){
 
 void Annotation::update(){
     clear();
-    addEntry("Type"   , &type);
-    addEntry("Subtype", &subtype);
-    addEntry("Rect"   , &rect);
+    add_entry("Type"   , &type);
+    add_entry("Subtype", &subtype);
+    add_entry("Rect"   , &rect);
 }
 //------------------------------------------------------------------------------

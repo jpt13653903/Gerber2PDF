@@ -23,19 +23,19 @@ using namespace pdf;
 //------------------------------------------------------------------------------
 
 Stream::Stream(){
-    object     = &dictionary;
-    length     = 0;
-    buffer     = new unsigned char[1];
-    bufferSize = 1;
+    object      = &dictionary;
+    length      = 0;
+    buffer      = new unsigned char[1];
+    buffer_size = 1;
     update();
 }
 //------------------------------------------------------------------------------
 
 void Stream::update(){
     dictionary.clear();
-    dictionary.addEntry("Length", &length);
+    dictionary.add_entry("Length", &length);
 
-    if(!filter.empty())  dictionary.addEntry("Filter", &filter);
+    if(!filter.empty())  dictionary.add_entry("Filter", &filter);
 }
 //------------------------------------------------------------------------------
 
@@ -48,8 +48,8 @@ void Stream::deflate(){
     buffer = zlib.deflate(temp, &L);
 
     delete[] temp;
-    bufferSize = L;
-    length     = L;
+    buffer_size = L;
+    length      = L;
 
     filter.set("FlateDecode");
     update();
@@ -64,23 +64,23 @@ void Stream::inflate(){
 
     buffer = zlib.inflate(temp, &L);
     delete[] temp;
-    bufferSize = L;
-    length     = L;
+    buffer_size = L;
+    length      = L;
 
     filter.set("");
     update();
 }
 //------------------------------------------------------------------------------
 
-void Stream::addBinary(const unsigned char* buffer, unsigned length){
+void Stream::add_binary(const unsigned char* buffer, unsigned length){
     unsigned       j, l;
     unsigned char* temp;
 
     l = Stream::length.value;
 
-    if(l + length > bufferSize){
-        while(l + length > bufferSize) bufferSize <<= 1;
-        temp = new unsigned char[bufferSize];
+    if(l + length > buffer_size){
+        while(l + length > buffer_size) buffer_size <<= 1;
+        temp = new unsigned char[buffer_size];
         for(j = 0; j < l; j++){
             temp[j] = Stream::buffer[j];
         }
@@ -96,16 +96,16 @@ void Stream::addBinary(const unsigned char* buffer, unsigned length){
 }
 //------------------------------------------------------------------------------
 
-void Stream::addLine(const char* line){
+void Stream::add_line(const char* line){
     int j, l;
     unsigned char* temp;
 
     for(l = 0; line[l]; l++);
     l += 1; // Linefeed
 
-    if(length.value + l > bufferSize){
-        while(length.value + l > bufferSize) bufferSize <<= 1;
-        temp = new unsigned char[bufferSize];
+    if(length.value + l > buffer_size){
+        while(length.value + l > buffer_size) buffer_size <<= 1;
+        temp = new unsigned char[buffer_size];
         for(j = 0; j < length.value; j++){
             temp[j] = buffer[j];
         }
@@ -123,16 +123,16 @@ void Stream::addLine(const char* line){
 }
 //------------------------------------------------------------------------------
 
-void Stream::addLineFront(const char* line){
+void Stream::add_line_front(const char* line){
     int j, l;
     unsigned char* temp;
 
     for(l = 0; line[l]; l++);
     l += 1; // Linefeed
 
-    if(length.value + l > bufferSize){
-        while(length.value + l > bufferSize) bufferSize <<= 1;
-        temp = new unsigned char[bufferSize];
+    if(length.value + l > buffer_size){
+        while(length.value + l > buffer_size) buffer_size <<= 1;
+        temp = new unsigned char[buffer_size];
         for(j = 0; j < length.value; j++){
             temp[j] = buffer[j];
         }
@@ -153,15 +153,15 @@ void Stream::addLineFront(const char* line){
 }
 //------------------------------------------------------------------------------
 
-int Stream::getBodyLength(){
+int Stream::get_body_length(){
     int r = 0;
 
     Number n;
     n = reference;
-    r += n.getLength();
+    r += n.get_length();
 
     r += 7; // " 0 obj\n"
-    r += dictionary.getLength();
+    r += dictionary.get_length();
     r += 8; // "\nstream\n"
     r += length.value;
     if(buffer[(int)length.value-1] != '\n') r += 1;
@@ -172,13 +172,13 @@ int Stream::getBodyLength(){
 }
 //------------------------------------------------------------------------------
 
-int Stream::getBody(char* buffer){
+int Stream::get_body(char* buffer){
     int j;
     int i = 0;
 
     Number n;
     n = reference;
-    i += n.getOutput(buffer);
+    i += n.get_output(buffer);
 
     buffer[i++] = ' ';
     buffer[i++] = '0';
@@ -188,7 +188,7 @@ int Stream::getBody(char* buffer){
     buffer[i++] = 'j';
     buffer[i++] = ' ';
 
-    i += dictionary.getOutput(buffer + i);
+    i += dictionary.get_output(buffer + i);
 
     buffer[i++] = '\n';
     buffer[i++] = 's';
@@ -229,7 +229,7 @@ int Stream::getBody(char* buffer){
 }
 //------------------------------------------------------------------------------
 
-int Stream::getSize(){
+int Stream::get_size(){
     return length.value;
 }
 //------------------------------------------------------------------------------

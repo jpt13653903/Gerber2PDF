@@ -22,22 +22,22 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-static unsigned theGlyphCount;
+static unsigned the_glyph_count;
 //------------------------------------------------------------------------------
 
 FontMetrics::FontMetrics(){
-    fontName   = 0;
+    font_name  = 0;
     metrics    = 0;
     characters = 0;
 
-    theGlyphCount = 0;
+    the_glyph_count = 0;
 }
 //------------------------------------------------------------------------------
 
 FontMetrics::~FontMetrics(){
-    if(fontName  ) delete[] fontName;
-    if(metrics   ) delete   metrics;
-    if(characters) delete[] characters;
+    if(font_name  ) delete[] font_name;
+    if(metrics    ) delete   metrics;
+    if(characters) delete[]  characters;
 }
 //------------------------------------------------------------------------------
 
@@ -184,7 +184,7 @@ void FontMetrics::restructure(Metric* container, Kerning* N){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::fixDoubleRed(Metric* container, Kerning* N){
+void FontMetrics::fix_double_red(Metric* container, Kerning* N){
     Kerning* P; // Parent
     Kerning* G; // Grandparent
     Kerning* U; // Uncle
@@ -204,7 +204,7 @@ void FontMetrics::fixDoubleRed(Metric* container, Kerning* N){
                         G->red = true;
                         P->red = false;
                         U->red = false;
-                        fixDoubleRed(container, G);
+                        fix_double_red(container, G);
                     }else{
                         restructure(container, N);
                     }
@@ -244,7 +244,7 @@ bool FontMetrics::insert(Metric* container, Kerning* Node){
                 }else{
                     Node->parent = temp;
                     temp->left = Node;
-                    fixDoubleRed(container, Node);
+                    fix_double_red(container, Node);
                     return true;
                 }
                 break;
@@ -255,7 +255,7 @@ bool FontMetrics::insert(Metric* container, Kerning* Node){
                 }else{
                     Node->parent = temp;
                     temp->right  = Node;
-                    fixDoubleRed(container, Node);
+                    fix_double_red(container, Node);
                     return true;
                 }
                 break;
@@ -286,7 +286,7 @@ FontMetrics::Metric::~Metric(){
     if(left   ) delete   left;
     if(right  ) delete   right;
 
-    theGlyphCount--;
+    the_glyph_count--;
 }
 //------------------------------------------------------------------------------
 
@@ -411,7 +411,7 @@ void FontMetrics::restructure(Metric* N){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::fixDoubleRed(Metric* N){
+void FontMetrics::fix_double_red(Metric* N){
     Metric* P; // Parent
     Metric* G; // Grandparent
     Metric* U; // Uncle
@@ -431,7 +431,7 @@ void FontMetrics::fixDoubleRed(Metric* N){
                         G->red = true;
                         P->red = false;
                         U->red = false;
-                        fixDoubleRed(G);
+                        fix_double_red(G);
                     }else{
                         restructure(N);
                     }
@@ -452,7 +452,7 @@ bool FontMetrics::insert(Metric* Node){
     if(!metrics){
         Node->red = false;
         metrics   = Node;
-        theGlyphCount++;
+        the_glyph_count++;
         return true;
     }
 
@@ -472,8 +472,8 @@ bool FontMetrics::insert(Metric* Node){
                 }else{
                     Node->parent = temp;
                     temp->left = Node;
-                    fixDoubleRed(Node);
-                    theGlyphCount++;
+                    fix_double_red(Node);
+                    the_glyph_count++;
                     return true;
                 }
                 break;
@@ -484,8 +484,8 @@ bool FontMetrics::insert(Metric* Node){
                 }else{
                     Node->parent = temp;
                     temp->right  = Node;
-                    fixDoubleRed(Node);
-                    theGlyphCount++;
+                    fix_double_red(Node);
+                    the_glyph_count++;
                     return true;
                 }
                 break;
@@ -498,7 +498,7 @@ bool FontMetrics::insert(Metric* Node){
 }
 //------------------------------------------------------------------------------
 
-FontMetrics::Metric* FontMetrics::findMetric(const char* name){
+FontMetrics::Metric* FontMetrics::find_metric(const char* name){
     int     c;
     Metric* temp;
 
@@ -533,12 +533,12 @@ int FontMetrics::compare(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::getFontMetrics(){
+bool FontMetrics::get_font_metrics(){
     int    j, l;
     char   string[0x1000];
     double d;
 
-    if(!parser->getKey(string)){
+    if(!parser->get_key(string)){
         printf("Error: Key expected\n");
         return false;
     }
@@ -547,58 +547,58 @@ bool FontMetrics::getFontMetrics(){
         return false;
     }
 
-    parser->getNumber(&d);
-    parser->getEndOfLine();
+    parser->get_number(&d);
+    parser->get_end_of_line();
 
-    while(parser->getKey(string)){
+    while(parser->get_key(string)){
         if(!compare(string, "EndFontMetrics")){
             return true;
 
         }else if(!compare(string, "FontName")){
-            if(!parser->getString(string)){
+            if(!parser->get_string(string)){
                 printf("Metrics Error: Font Name expected\n");
                 return false;
             }
             for(l = 0; string[l]; l++);
-            if(fontName) delete[] fontName;
-            fontName = new char[l+1];
+            if(font_name) delete[] font_name;
+            font_name = new char[l+1];
             for(j = 0; j < l; j++){
-                fontName[j] = string[j];
+                font_name[j] = string[j];
             }
-            fontName[j] = 0;
-            parser->getEndOfLine();
+            font_name[j] = 0;
+            parser->get_end_of_line();
 
         }else if(!compare(string, "FontBBox")){
-            if(!parser->getNumber(&d)){
+            if(!parser->get_number(&d)){
                 printf("Metrics Error: Number expected\n");
                 return false;
             }
             box.left   = d;
-            if(!parser->getNumber(&d)){
+            if(!parser->get_number(&d)){
                 printf("Metrics Error: Number expected\n");
                 return false;
             }
             box.bottom = d;
-            if(!parser->getNumber(&d)){
+            if(!parser->get_number(&d)){
                 printf("Metrics Error: Number expected\n");
                 return false;
             }
             box.right  = d;
-            if(!parser->getNumber(&d)){
+            if(!parser->get_number(&d)){
                 printf("Metrics Error: Number expected\n");
                 return false;
             }
             box.top    = d;
-            parser->getEndOfLine();
+            parser->get_end_of_line();
 
         }else if(!compare(string, "StartCharMetrics")){
-            if(!getCharMetrics()){
+            if(!get_char_metrics()){
                 printf("Metrics Error: Char Metrics Error\n");
                 return false;
             }
 
         }else if(!compare(string, "StartKernData")){
-            if(!getKernData()) return false;
+            if(!get_kern_data()) return false;
 
         }else{ // Ignore others
             if(!parser->ignore(string)) return false;
@@ -610,7 +610,7 @@ bool FontMetrics::getFontMetrics(){
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::getCharMetrics(){
+bool FontMetrics::get_char_metrics(){
     int     n;
     int     count;
     char    key [0x100];
@@ -619,9 +619,9 @@ bool FontMetrics::getCharMetrics(){
     Metric* temp;
     Metric* temp2;
 
-    parser->getWhiteSpace();
-    parser->getInteger   (&count);
-    parser->getEndOfLine ();
+    parser->get_white_space();
+    parser->get_integer     (&count);
+    parser->get_end_of_line ();
 
     if(!characters){
         characters = new Metric*[0x100];
@@ -631,27 +631,27 @@ bool FontMetrics::getCharMetrics(){
     }
 
     temp = new Metric;
-    while(parser->getKey(key)){
+    while(parser->get_key(key)){
         if(!compare(key, "EndCharMetrics")){
-            parser->getEndOfLine();
+            parser->get_end_of_line();
             delete temp;
             return true;
 
         }else if(!compare(key, "C")){
-            if(!parser->getInteger(&n)) return false;
+            if(!parser->get_integer(&n)) return false;
             temp->code = n;
 
         }else if(!compare(key, "CH")){
             unsigned n;
-            if(!parser->getHexInteger(&n)) return false;
+            if(!parser->get_hex_integer(&n)) return false;
             temp->code = n;
 
         }else if(!compare(key, "WX")){
-            if(!parser->getNumber(&d)) return false;
+            if(!parser->get_number(&d)) return false;
             temp->advance = d;
 
         }else if(!compare(key, "N")){
-            if(!parser->getName(name)) return false;
+            if(!parser->get_name(name)) return false;
             if(temp->name) delete[] temp->name;
             for(n = 0; name[n]; n++);
             temp->name = new char[n+1];
@@ -661,25 +661,25 @@ bool FontMetrics::getCharMetrics(){
             temp->name[n] = 0;
 
         }else if(!compare(key, "B")){
-            if(!parser->getNumber(&d)) return false;
+            if(!parser->get_number(&d)) return false;
             temp->box.left   = d;
-            if(!parser->getNumber(&d)) return false;
+            if(!parser->get_number(&d)) return false;
             temp->box.bottom = d;
-            if(!parser->getNumber(&d)) return false;
+            if(!parser->get_number(&d)) return false;
             temp->box.right  = d;
-            if(!parser->getNumber(&d)) return false;
+            if(!parser->get_number(&d)) return false;
             temp->box.top    = d;
         }
 
-        if(!parser->ignoreCharSection()) return false;
+        if(!parser->ignore_char_section()) return false;
 
-        if(parser->getEndOfLine()){
+        if(parser->get_end_of_line()){
             if(insert(temp)){
                 if(temp->code >= 0x00 && temp->code <= 0xFF){
                     characters[temp->code] = temp;
                 }
             }else{
-                temp2 = findMetric(temp->name);
+                temp2 = find_metric(temp->name);
                 if(temp2){
                     if(temp->code >= 0x00 && temp->code <= 0xFF){
                         characters[temp->code] = temp2;
@@ -695,18 +695,18 @@ bool FontMetrics::getCharMetrics(){
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::getKernData(){
+bool FontMetrics::get_kern_data(){
     char key[0x100];
 
-    if(!parser->getEndOfLine()) return false;
+    if(!parser->get_end_of_line()) return false;
 
-    while(parser->getKey(key)){
+    while(parser->get_key(key)){
         if(!compare(key, "EndKernData")){
-            parser->getEndOfLine();
+            parser->get_end_of_line();
             return true;
 
         }else if(!compare(key, "StartKernPairs")){
-            if(!getKernPairs()) return false;
+            if(!get_kern_pairs()) return false;
 
         }else{ // Ignore others
             if(!parser->ignore(key)) return false;
@@ -718,7 +718,7 @@ bool FontMetrics::getKernData(){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::addKerning(
+void FontMetrics::add_kerning(
     const char* name1,
     const char* name2,
     double      offset
@@ -727,7 +727,7 @@ void FontMetrics::addKerning(
     Kerning* temp;
     Metric*  metric;
 
-    metric = findMetric(name1);
+    metric = find_metric(name1);
     if(metric){
         temp = new Kerning;
         for(n = 0; name2[n]; n++);
@@ -751,40 +751,40 @@ void FontMetrics::addKerning(
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::getKernPairs(){
+bool FontMetrics::get_kern_pairs(){
     int      count;
     char     key  [0x100];
     char     name1[0x100];
     char     name2[0x100];
     double   d;
 
-    parser->getWhiteSpace();
-    parser->getInteger   (&count);
-    parser->getEndOfLine ();
+    parser->get_white_space();
+    parser->get_integer     (&count);
+    parser->get_end_of_line ();
 
-    while(parser->getKey(key)){
+    while(parser->get_key(key)){
         if(!compare(key, "EndKernPairs")){
-            parser->getEndOfLine();
+            parser->get_end_of_line();
             return true;
 
         }else if(!compare(key, "KPX")){
-            if(!parser->getName     (name1)){
+            if(!parser->get_name     (name1)){
                 printf("Kerning Error: Name expected\n");
                 return false;
             }
-            if(!parser->getName     (name2)){
+            if(!parser->get_name     (name2)){
                 printf("Kerning Error: Name expected\n");
                 return false;
             }
-            if(!parser->getNumber   (&d   )){
+            if(!parser->get_number   (&d   )){
                 printf("Kerning Error: Number expected\n");
                 return false;
             }
-            if(!parser->getEndOfLine(     )){
+            if(!parser->get_end_of_line(     )){
                 printf("Kerning Error: End-of-line expected\n");
                 return false;
             }
-            addKerning(name1, name2, d);
+            add_kerning(name1, name2, d);
 
         }else{
             if(!parser->ignore(key)) return false;
@@ -796,18 +796,18 @@ bool FontMetrics::getKernPairs(){
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::loadAFM(afm::Parser* parser){
+bool FontMetrics::load_afm(afm::Parser* parser){
     FontMetrics::parser = parser;
-    return getFontMetrics();
+    return get_font_metrics();
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::loadAFM(const char* fileName){
+bool FontMetrics::load_afm(const char* file_name){
     bool b;
 
-    if(theParser.open(fileName)){
-        b = loadAFM(&theParser);
-        theParser.close();
+    if(the_parser.open(file_name)){
+        b = load_afm(&the_parser);
+        the_parser.close();
         return b;
     }
 
@@ -815,10 +815,10 @@ bool FontMetrics::loadAFM(const char* fileName){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::setEncoding(int code, const char* name){
+void FontMetrics::set_encoding(int code, const char* name){
     int j;
 
-    Metric* temp = findMetric(name);
+    Metric* temp = find_metric(name);
 
     if(code >= 0x00 && code <= 0xFF){
         if(!characters){
@@ -837,310 +837,310 @@ void FontMetrics::setEncoding(int code, const char* name){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::setWinANSI(){
-    setEncoding(0000, "");
-    setEncoding(0001, "dotlessi");
-    setEncoding(0002, "caron");
-    setEncoding(0003, "");
-    setEncoding(0004, "");
-    setEncoding(0005, "");
-    setEncoding(0006, "");
-    setEncoding(0007, "");
+void FontMetrics::set_win_ansi(){
+    set_encoding(0000, "");
+    set_encoding(0001, "dotlessi");
+    set_encoding(0002, "caron");
+    set_encoding(0003, "");
+    set_encoding(0004, "");
+    set_encoding(0005, "");
+    set_encoding(0006, "");
+    set_encoding(0007, "");
 
-    setEncoding(0010, "");
-    setEncoding(0011, "");
-    setEncoding(0012, "");
-    setEncoding(0013, "");
-    setEncoding(0014, "");
-    setEncoding(0015, "");
-    setEncoding(0016, "");
-    setEncoding(0017, "");
+    set_encoding(0010, "");
+    set_encoding(0011, "");
+    set_encoding(0012, "");
+    set_encoding(0013, "");
+    set_encoding(0014, "");
+    set_encoding(0015, "");
+    set_encoding(0016, "");
+    set_encoding(0017, "");
 
-    setEncoding(0020, "");
-    setEncoding(0021, "");
-    setEncoding(0022, "");
-    setEncoding(0023, "");
-    setEncoding(0024, "");
-    setEncoding(0025, "");
-    setEncoding(0026, "");
-    setEncoding(0027, "");
+    set_encoding(0020, "");
+    set_encoding(0021, "");
+    set_encoding(0022, "");
+    set_encoding(0023, "");
+    set_encoding(0024, "");
+    set_encoding(0025, "");
+    set_encoding(0026, "");
+    set_encoding(0027, "");
 
-    setEncoding(0030, "");
-    setEncoding(0031, "");
-    setEncoding(0032, "");
-    setEncoding(0033, "");
-    setEncoding(0034, "");
-    setEncoding(0035, "");
-    setEncoding(0036, "");
-    setEncoding(0037, "");
+    set_encoding(0030, "");
+    set_encoding(0031, "");
+    set_encoding(0032, "");
+    set_encoding(0033, "");
+    set_encoding(0034, "");
+    set_encoding(0035, "");
+    set_encoding(0036, "");
+    set_encoding(0037, "");
 
-    setEncoding(0040, "space");
-    setEncoding(0041, "exclam");
-    setEncoding(0042, "quotedbl");
-    setEncoding(0043, "numbersign");
-    setEncoding(0044, "dollar");
-    setEncoding(0045, "percent");
-    setEncoding(0046, "ampersand");
-    setEncoding(0047, "quotesingle");
+    set_encoding(0040, "space");
+    set_encoding(0041, "exclam");
+    set_encoding(0042, "quotedbl");
+    set_encoding(0043, "numbersign");
+    set_encoding(0044, "dollar");
+    set_encoding(0045, "percent");
+    set_encoding(0046, "ampersand");
+    set_encoding(0047, "quotesingle");
 
-    setEncoding(0050, "parenleft");
-    setEncoding(0051, "parenright");
-    setEncoding(0052, "asterisk");
-    setEncoding(0053, "plus");
-    setEncoding(0054, "comma");
-    setEncoding(0055, "hyphen");
-    setEncoding(0056, "period");
-    setEncoding(0057, "slash");
+    set_encoding(0050, "parenleft");
+    set_encoding(0051, "parenright");
+    set_encoding(0052, "asterisk");
+    set_encoding(0053, "plus");
+    set_encoding(0054, "comma");
+    set_encoding(0055, "hyphen");
+    set_encoding(0056, "period");
+    set_encoding(0057, "slash");
 
-    setEncoding(0060, "zero");
-    setEncoding(0061, "one");
-    setEncoding(0062, "two");
-    setEncoding(0063, "three");
-    setEncoding(0064, "four");
-    setEncoding(0065, "five");
-    setEncoding(0066, "six");
-    setEncoding(0067, "seven");
+    set_encoding(0060, "zero");
+    set_encoding(0061, "one");
+    set_encoding(0062, "two");
+    set_encoding(0063, "three");
+    set_encoding(0064, "four");
+    set_encoding(0065, "five");
+    set_encoding(0066, "six");
+    set_encoding(0067, "seven");
 
-    setEncoding(0070, "eight");
-    setEncoding(0071, "nine");
-    setEncoding(0072, "colon");
-    setEncoding(0073, "semicolon");
-    setEncoding(0074, "less");
-    setEncoding(0075, "equal");
-    setEncoding(0076, "greater");
-    setEncoding(0077, "question");
+    set_encoding(0070, "eight");
+    set_encoding(0071, "nine");
+    set_encoding(0072, "colon");
+    set_encoding(0073, "semicolon");
+    set_encoding(0074, "less");
+    set_encoding(0075, "equal");
+    set_encoding(0076, "greater");
+    set_encoding(0077, "question");
 
-    setEncoding(0100, "at");
-    setEncoding(0101, "A");
-    setEncoding(0102, "B");
-    setEncoding(0103, "C");
-    setEncoding(0104, "D");
-    setEncoding(0105, "E");
-    setEncoding(0106, "F");
-    setEncoding(0107, "G");
+    set_encoding(0100, "at");
+    set_encoding(0101, "A");
+    set_encoding(0102, "B");
+    set_encoding(0103, "C");
+    set_encoding(0104, "D");
+    set_encoding(0105, "E");
+    set_encoding(0106, "F");
+    set_encoding(0107, "G");
 
-    setEncoding(0110, "H");
-    setEncoding(0111, "I");
-    setEncoding(0112, "J");
-    setEncoding(0113, "K");
-    setEncoding(0114, "L");
-    setEncoding(0115, "M");
-    setEncoding(0116, "N");
-    setEncoding(0117, "O");
+    set_encoding(0110, "H");
+    set_encoding(0111, "I");
+    set_encoding(0112, "J");
+    set_encoding(0113, "K");
+    set_encoding(0114, "L");
+    set_encoding(0115, "M");
+    set_encoding(0116, "N");
+    set_encoding(0117, "O");
 
-    setEncoding(0120, "P");
-    setEncoding(0121, "Q");
-    setEncoding(0122, "R");
-    setEncoding(0123, "S");
-    setEncoding(0124, "T");
-    setEncoding(0125, "U");
-    setEncoding(0126, "V");
-    setEncoding(0127, "W");
+    set_encoding(0120, "P");
+    set_encoding(0121, "Q");
+    set_encoding(0122, "R");
+    set_encoding(0123, "S");
+    set_encoding(0124, "T");
+    set_encoding(0125, "U");
+    set_encoding(0126, "V");
+    set_encoding(0127, "W");
 
-    setEncoding(0130, "X");
-    setEncoding(0131, "Y");
-    setEncoding(0132, "Z");
-    setEncoding(0133, "bracketleft");
-    setEncoding(0134, "backslash");
-    setEncoding(0135, "bracketright");
-    setEncoding(0136, "asciicircum");
-    setEncoding(0137, "underscore");
+    set_encoding(0130, "X");
+    set_encoding(0131, "Y");
+    set_encoding(0132, "Z");
+    set_encoding(0133, "bracketleft");
+    set_encoding(0134, "backslash");
+    set_encoding(0135, "bracketright");
+    set_encoding(0136, "asciicircum");
+    set_encoding(0137, "underscore");
 
-    setEncoding(0140, "grave");
-    setEncoding(0141, "a");
-    setEncoding(0142, "b");
-    setEncoding(0143, "c");
-    setEncoding(0144, "d");
-    setEncoding(0145, "e");
-    setEncoding(0146, "f");
-    setEncoding(0147, "g");
+    set_encoding(0140, "grave");
+    set_encoding(0141, "a");
+    set_encoding(0142, "b");
+    set_encoding(0143, "c");
+    set_encoding(0144, "d");
+    set_encoding(0145, "e");
+    set_encoding(0146, "f");
+    set_encoding(0147, "g");
 
-    setEncoding(0150, "h");
-    setEncoding(0151, "i");
-    setEncoding(0152, "j");
-    setEncoding(0153, "k");
-    setEncoding(0154, "l");
-    setEncoding(0155, "m");
-    setEncoding(0156, "n");
-    setEncoding(0157, "o");
+    set_encoding(0150, "h");
+    set_encoding(0151, "i");
+    set_encoding(0152, "j");
+    set_encoding(0153, "k");
+    set_encoding(0154, "l");
+    set_encoding(0155, "m");
+    set_encoding(0156, "n");
+    set_encoding(0157, "o");
 
-    setEncoding(0160, "p");
-    setEncoding(0161, "q");
-    setEncoding(0162, "r");
-    setEncoding(0163, "s");
-    setEncoding(0164, "t");
-    setEncoding(0165, "u");
-    setEncoding(0166, "v");
-    setEncoding(0167, "w");
+    set_encoding(0160, "p");
+    set_encoding(0161, "q");
+    set_encoding(0162, "r");
+    set_encoding(0163, "s");
+    set_encoding(0164, "t");
+    set_encoding(0165, "u");
+    set_encoding(0166, "v");
+    set_encoding(0167, "w");
 
-    setEncoding(0170, "x");
-    setEncoding(0171, "y");
-    setEncoding(0172, "z");
-    setEncoding(0173, "braceleft");
-    setEncoding(0174, "bar");
-    setEncoding(0175, "braceright");
-    setEncoding(0176, "asciitilde");
-    setEncoding(0177, "");
+    set_encoding(0170, "x");
+    set_encoding(0171, "y");
+    set_encoding(0172, "z");
+    set_encoding(0173, "braceleft");
+    set_encoding(0174, "bar");
+    set_encoding(0175, "braceright");
+    set_encoding(0176, "asciitilde");
+    set_encoding(0177, "");
 
-    setEncoding(0200, "Euro");
-    setEncoding(0201, "");
-    setEncoding(0202, "quotesinglbase");
-    setEncoding(0203, "florin");
-    setEncoding(0204, "quotedblbase");
-    setEncoding(0205, "ellipsis");
-    setEncoding(0206, "dagger");
-    setEncoding(0207, "daggerdbl");
+    set_encoding(0200, "Euro");
+    set_encoding(0201, "");
+    set_encoding(0202, "quotesinglbase");
+    set_encoding(0203, "florin");
+    set_encoding(0204, "quotedblbase");
+    set_encoding(0205, "ellipsis");
+    set_encoding(0206, "dagger");
+    set_encoding(0207, "daggerdbl");
 
-    setEncoding(0210, "circumflex");
-    setEncoding(0211, "perthousand");
-    setEncoding(0212, "Scaron");
-    setEncoding(0213, "guilsinglleft");
-    setEncoding(0214, "OE");
-    setEncoding(0215, "");
-    setEncoding(0216, "Zcaron");
-    setEncoding(0217, "");
+    set_encoding(0210, "circumflex");
+    set_encoding(0211, "perthousand");
+    set_encoding(0212, "Scaron");
+    set_encoding(0213, "guilsinglleft");
+    set_encoding(0214, "OE");
+    set_encoding(0215, "");
+    set_encoding(0216, "Zcaron");
+    set_encoding(0217, "");
 
-    setEncoding(0220, "");
-    setEncoding(0221, "quoteleft");
-    setEncoding(0222, "quoteright");
-    setEncoding(0223, "quotedblleft");
-    setEncoding(0224, "quotedblright");
-    setEncoding(0225, "bullet");
-    setEncoding(0226, "endash");
-    setEncoding(0227, "emdash");
+    set_encoding(0220, "");
+    set_encoding(0221, "quoteleft");
+    set_encoding(0222, "quoteright");
+    set_encoding(0223, "quotedblleft");
+    set_encoding(0224, "quotedblright");
+    set_encoding(0225, "bullet");
+    set_encoding(0226, "endash");
+    set_encoding(0227, "emdash");
 
-    setEncoding(0230, "tilde");
-    setEncoding(0231, "trademark");
-    setEncoding(0232, "scaron");
-    setEncoding(0233, "guilsinglright");
-    setEncoding(0234, "oe");
-    setEncoding(0235, "");
-    setEncoding(0236, "zcaron");
-    setEncoding(0237, "Ydieresis");
+    set_encoding(0230, "tilde");
+    set_encoding(0231, "trademark");
+    set_encoding(0232, "scaron");
+    set_encoding(0233, "guilsinglright");
+    set_encoding(0234, "oe");
+    set_encoding(0235, "");
+    set_encoding(0236, "zcaron");
+    set_encoding(0237, "Ydieresis");
 
-    setEncoding(0240, "");
-    setEncoding(0241, "exclamdown");
-    setEncoding(0242, "cent");
-    setEncoding(0243, "sterling");
-    setEncoding(0244, "currency");
-    setEncoding(0245, "yen");
-    setEncoding(0246, "brokenbar");
-    setEncoding(0247, "section");
+    set_encoding(0240, "");
+    set_encoding(0241, "exclamdown");
+    set_encoding(0242, "cent");
+    set_encoding(0243, "sterling");
+    set_encoding(0244, "currency");
+    set_encoding(0245, "yen");
+    set_encoding(0246, "brokenbar");
+    set_encoding(0247, "section");
 
-    setEncoding(0250, "dieresis");
-    setEncoding(0251, "copyright");
-    setEncoding(0252, "ordfeminine");
-    setEncoding(0253, "guillemotleft");
-    setEncoding(0254, "logicalnot");
-    setEncoding(0255, "");
-    setEncoding(0256, "registered");
-    setEncoding(0257, "macron");
+    set_encoding(0250, "dieresis");
+    set_encoding(0251, "copyright");
+    set_encoding(0252, "ordfeminine");
+    set_encoding(0253, "guillemotleft");
+    set_encoding(0254, "logicalnot");
+    set_encoding(0255, "");
+    set_encoding(0256, "registered");
+    set_encoding(0257, "macron");
 
-    setEncoding(0260, "degree");
-    setEncoding(0261, "plusminus");
-    setEncoding(0262, "twosuperior");
-    setEncoding(0263, "threesuperior");
-    setEncoding(0264, "acute");
-    setEncoding(0265, "mu");
-    setEncoding(0266, "paragraph");
-    setEncoding(0267, "periodcentered");
+    set_encoding(0260, "degree");
+    set_encoding(0261, "plusminus");
+    set_encoding(0262, "twosuperior");
+    set_encoding(0263, "threesuperior");
+    set_encoding(0264, "acute");
+    set_encoding(0265, "mu");
+    set_encoding(0266, "paragraph");
+    set_encoding(0267, "periodcentered");
 
-    setEncoding(0270, "cedilla");
-    setEncoding(0271, "onesuperior");
-    setEncoding(0272, "ordmasculine");
-    setEncoding(0273, "guillemotright");
-    setEncoding(0274, "onequarter");
-    setEncoding(0275, "onehalf");
-    setEncoding(0276, "threequarters");
-    setEncoding(0277, "questiondown");
+    set_encoding(0270, "cedilla");
+    set_encoding(0271, "onesuperior");
+    set_encoding(0272, "ordmasculine");
+    set_encoding(0273, "guillemotright");
+    set_encoding(0274, "onequarter");
+    set_encoding(0275, "onehalf");
+    set_encoding(0276, "threequarters");
+    set_encoding(0277, "questiondown");
 
-    setEncoding(0300, "Agrave");
-    setEncoding(0301, "Aacute");
-    setEncoding(0302, "Acircumflex");
-    setEncoding(0303, "Atilde");
-    setEncoding(0304, "Adieresis");
-    setEncoding(0305, "Aring");
-    setEncoding(0306, "AE");
-    setEncoding(0307, "Ccedilla");
+    set_encoding(0300, "Agrave");
+    set_encoding(0301, "Aacute");
+    set_encoding(0302, "Acircumflex");
+    set_encoding(0303, "Atilde");
+    set_encoding(0304, "Adieresis");
+    set_encoding(0305, "Aring");
+    set_encoding(0306, "AE");
+    set_encoding(0307, "Ccedilla");
 
-    setEncoding(0310, "Egrave");
-    setEncoding(0311, "Eacute");
-    setEncoding(0312, "Ecircumflex");
-    setEncoding(0313, "Edieresis");
-    setEncoding(0314, "Igrave");
-    setEncoding(0315, "Iacute");
-    setEncoding(0316, "Icircumflex");
-    setEncoding(0317, "Idieresis");
+    set_encoding(0310, "Egrave");
+    set_encoding(0311, "Eacute");
+    set_encoding(0312, "Ecircumflex");
+    set_encoding(0313, "Edieresis");
+    set_encoding(0314, "Igrave");
+    set_encoding(0315, "Iacute");
+    set_encoding(0316, "Icircumflex");
+    set_encoding(0317, "Idieresis");
 
-    setEncoding(0320, "Eth");
-    setEncoding(0321, "Ntilde");
-    setEncoding(0322, "Ograve");
-    setEncoding(0323, "Oacute");
-    setEncoding(0324, "Ocircumflex");
-    setEncoding(0325, "Otilde");
-    setEncoding(0326, "Odieresis");
-    setEncoding(0327, "multiply");
+    set_encoding(0320, "Eth");
+    set_encoding(0321, "Ntilde");
+    set_encoding(0322, "Ograve");
+    set_encoding(0323, "Oacute");
+    set_encoding(0324, "Ocircumflex");
+    set_encoding(0325, "Otilde");
+    set_encoding(0326, "Odieresis");
+    set_encoding(0327, "multiply");
 
-    setEncoding(0330, "Oslash");
-    setEncoding(0331, "Ugrave");
-    setEncoding(0332, "Uacute");
-    setEncoding(0333, "Ucircumflex");
-    setEncoding(0334, "Udieresis");
-    setEncoding(0335, "Yacute");
-    setEncoding(0336, "Thorn");
-    setEncoding(0337, "germandbls");
+    set_encoding(0330, "Oslash");
+    set_encoding(0331, "Ugrave");
+    set_encoding(0332, "Uacute");
+    set_encoding(0333, "Ucircumflex");
+    set_encoding(0334, "Udieresis");
+    set_encoding(0335, "Yacute");
+    set_encoding(0336, "Thorn");
+    set_encoding(0337, "germandbls");
 
-    setEncoding(0340, "agrave");
-    setEncoding(0341, "aacute");
-    setEncoding(0342, "acircumflex");
-    setEncoding(0343, "atilde");
-    setEncoding(0344, "adieresis");
-    setEncoding(0345, "aring");
-    setEncoding(0346, "ae");
-    setEncoding(0347, "ccedilla");
+    set_encoding(0340, "agrave");
+    set_encoding(0341, "aacute");
+    set_encoding(0342, "acircumflex");
+    set_encoding(0343, "atilde");
+    set_encoding(0344, "adieresis");
+    set_encoding(0345, "aring");
+    set_encoding(0346, "ae");
+    set_encoding(0347, "ccedilla");
 
-    setEncoding(0350, "egrave");
-    setEncoding(0351, "eacute");
-    setEncoding(0352, "ecircumflex");
-    setEncoding(0353, "edieresis");
-    setEncoding(0354, "igrave");
-    setEncoding(0355, "iacute");
-    setEncoding(0356, "icircumflex");
-    setEncoding(0357, "idieresis");
+    set_encoding(0350, "egrave");
+    set_encoding(0351, "eacute");
+    set_encoding(0352, "ecircumflex");
+    set_encoding(0353, "edieresis");
+    set_encoding(0354, "igrave");
+    set_encoding(0355, "iacute");
+    set_encoding(0356, "icircumflex");
+    set_encoding(0357, "idieresis");
 
-    setEncoding(0360, "eth");
-    setEncoding(0361, "ntilde");
-    setEncoding(0362, "ograve");
-    setEncoding(0363, "oacute");
-    setEncoding(0364, "ocircumflex");
-    setEncoding(0365, "otilde");
-    setEncoding(0366, "odieresis");
-    setEncoding(0367, "divide");
+    set_encoding(0360, "eth");
+    set_encoding(0361, "ntilde");
+    set_encoding(0362, "ograve");
+    set_encoding(0363, "oacute");
+    set_encoding(0364, "ocircumflex");
+    set_encoding(0365, "otilde");
+    set_encoding(0366, "odieresis");
+    set_encoding(0367, "divide");
 
-    setEncoding(0370, "oslash");
-    setEncoding(0371, "ugrave");
-    setEncoding(0372, "uacute");
-    setEncoding(0373, "ucircumflex");
-    setEncoding(0374, "udieresis");
-    setEncoding(0375, "yacute");
-    setEncoding(0376, "thorn");
-    setEncoding(0377, "ydieresis");
+    set_encoding(0370, "oslash");
+    set_encoding(0371, "ugrave");
+    set_encoding(0372, "uacute");
+    set_encoding(0373, "ucircumflex");
+    set_encoding(0374, "udieresis");
+    set_encoding(0375, "yacute");
+    set_encoding(0376, "thorn");
+    set_encoding(0377, "ydieresis");
 }
 //------------------------------------------------------------------------------
 
-bool FontMetrics::hasGlyph(char c){
+bool FontMetrics::has_glyph(char c){
     if(!characters) return false;
     return characters[(unsigned char)c];
 }
 //------------------------------------------------------------------------------
 
-unsigned glyphCount(){
-    return theGlyphCount;
+unsigned glyph_count(){
+    return the_glyph_count;
 }
 //------------------------------------------------------------------------------
 
 int FontMetrics::code(const char* name){
-    Metric* temp = findMetric(name);
+    Metric* temp = find_metric(name);
     if(temp) return temp->code;
     return -2;
 }
@@ -1244,7 +1244,7 @@ double FontMetrics::kerning(char c1, char c2){
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::getRect(
+void FontMetrics::get_rect(
     const char* string,
     double*     left,
     double*     bottom,
@@ -1254,11 +1254,11 @@ void FontMetrics::getRect(
     int j;
     for(j = 0; string[j]; j++);
 
-    getRect(string, j, left, bottom, right, top);
+    get_rect(string, j, left, bottom, right, top);
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::getRect(
+void FontMetrics::get_rect(
     const char* string,
     unsigned    length,
     double*     left,
@@ -1310,7 +1310,7 @@ void FontMetrics::getRect(
 }
 //------------------------------------------------------------------------------
 
-void FontMetrics::addMetric(
+void FontMetrics::add_metric(
     const char* name,
     double      left,
     double      bottom,
@@ -1336,7 +1336,7 @@ void FontMetrics::addMetric(
     temp->box.top    = top;
     temp->advance    = advance;
 
-    if(!theGlyphCount){ // This is the first glyph
+    if(!the_glyph_count){ // This is the first glyph
         box.left   =  1e12;
         box.bottom =  1e12;
         box.right  = -1e12;

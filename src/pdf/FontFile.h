@@ -36,13 +36,13 @@ namespace pdf {
             void update();
 
             bool starts(const char* s1, const char* s2); // does s1 start with s2?
-            void calculateLengths(char* buffer, int length);
+            void calculate_lengths(char* buffer, int length);
 
         public:
             FontFile();
 
             // Load a PFB file
-            bool loadPFB(const char* fileName);
+            bool load_pfb(const char* file_name);
     };
 }
 //------------------------------------------------------------------------------

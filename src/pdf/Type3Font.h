@@ -63,51 +63,51 @@
 namespace pdf {
     class Type3Font : public Font{
         private:
-            bool useCMYK;
+            bool use_cmyk;
 
-            Array  fontBBox;
+            Array  font_bbox;
             Number left;
             Number bottom;
             Number right;
             Number top;
 
-            Array  fontMatrix;
+            Array  font_matrix;
             Number zero;
             Number thousandth;
 
-            Dictionary charProcsDictionary;
+            Dictionary char_procs_dictionary;
 
-            Dictionary encodingDictionary;
-            Name       encodingType;
+            Dictionary encoding_dictionary;
+            Name       encoding_type;
             Array      differences;
-            Number*    differencesCode;
-            Name*      differencesName;
+            Number*    differences_code;
+            Name*      differences_name;
 
-            Number  firstChar;
-            Number  lastChar;
+            Number  first_char;
+            Number  last_char;
 
-            Array    widthsArray;
-            Number*  theWidths;
+            Array    widths_array;
+            Number*  the_widths;
 
             afm::Parser parser;
 
             int  compare(const char* s1, const char* s2);
 
-            Contents*  getGlyph ();
-            Contents** getGlyphs(unsigned* glyphCount);
+            Contents*  get_glyph ();
+            Contents** get_glyphs(unsigned* glyph_count);
 
-            Contents** getFontGlyphs(unsigned* glyphCount); // The root of the parser
+            Contents** get_font_glyphs(unsigned* glyph_count); // The root of the parser
 
         public:
-            Type3Font(const char* name, bool useCMYK = false);
+            Type3Font(const char* name, bool use_cmyk = false);
            ~Type3Font();
 
             // These are handled by PDF::AddType3Font and should not be used directly
             Indirect widths;
             Indirect encoding;
-            Indirect charProcs;
-            void     setWidths();
-            void     setEncoding(); // Assumes SetWidths has been called
+            Indirect char_procs;
+            void     set_widths();
+            void     set_encoding(); // Assumes SetWidths has been called
 
             // Call Update after changing Resources for the first time
             Resources resources;
@@ -116,7 +116,7 @@ namespace pdf {
             // Returns a pointer to the contents structure of the new glyph.  The user is
             // responsible for adding it to the pdf indirect list, drawing the glyph and
             // deleting it after use.
-            Contents* newGlyph(
+            Contents* new_glyph(
                 const char* name,
                 double      left,
                 double      bottom,
@@ -130,7 +130,7 @@ namespace pdf {
             // appended to the end of the file.  It is the user's responsibility to add
             // the glyphs to the pdf Indirect list and delete the memory afterwards. All
             // glyph streams are deflated.
-            Contents** loadT3F(const char* fileName, unsigned* glyphCount);
+            Contents** load_t3f(const char* file_name, unsigned* glyph_count);
     };
 }
 //------------------------------------------------------------------------------

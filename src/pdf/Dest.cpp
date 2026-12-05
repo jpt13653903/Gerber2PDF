@@ -32,7 +32,7 @@ void Dest::fit(Page* page){
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitB(Page* page){
+void Dest::fit_b(Page* page){
     Dest::page = page;
     style.set("FitB");
 
@@ -42,7 +42,7 @@ void Dest::fitB(Page* page){
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitH(Page* page, double top){
+void Dest::fit_h(Page* page, double top){
     Dest::page = page;
     style.set("FitH");
     number[0] = top;
@@ -54,7 +54,7 @@ void Dest::fitH(Page* page, double top){
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitV(Page* page, double left){
+void Dest::fit_v(Page* page, double left){
     Dest::page = page;
     style.set("FitV");
     number[0] = left;
@@ -65,7 +65,7 @@ void Dest::fitV(Page* page, double left){
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitBH(Page* page, double top){
+void Dest::fit_bh(Page* page, double top){
     Dest::page = page;
     style.set("FitBH");
     number[0] = top;
@@ -77,7 +77,7 @@ void Dest::fitBH(Page* page, double top){
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitBV(Page* page, double left){
+void Dest::fit_bv(Page* page, double left){
     Dest::page = page;
     style.set("FitBV");
     number[0] = left;
@@ -110,7 +110,7 @@ void Dest::xyz(
 }
 //------------------------------------------------------------------------------
 
-void Dest::fitR(
+void Dest::fit_r(
     Page* page,
     double   left,
     double   bottom,

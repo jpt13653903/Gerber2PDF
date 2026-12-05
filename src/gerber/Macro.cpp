@@ -26,22 +26,22 @@ using namespace gerber;
 //------------------------------------------------------------------------------
 
 Macro::Macro(){
-    name           = 0;
-    primitives     = 0;
-    primitivesLast = 0;
-    renderList     = 0;
-    renderLast     = 0;
-    modifiers      = 0;
-    inches         = true;
-    exposure       = true;
-    newModifiers   = false;
+    name            = 0;
+    primitives      = 0;
+    primitives_last = 0;
+    render_list     = 0;
+    render_last     = 0;
+    modifiers       = 0;
+    inches          = true;
+    exposure        = true;
+    new_modifiers   = false;
 }
 //------------------------------------------------------------------------------
 
 Macro::~Macro(){
-    if(name        ) delete   name;
-    if(primitives  ) delete   primitives;
-    if(newModifiers) delete[] modifiers;
+    if(name        ) delete    name;
+    if(primitives  ) delete    primitives;
+    if(new_modifiers) delete[] modifiers;
 }
 //------------------------------------------------------------------------------
 
@@ -61,17 +61,17 @@ Macro::OperatorItem::~OperatorItem(){
 //------------------------------------------------------------------------------
 
 Macro::PrimitiveItem::PrimitiveItem(){
-    primitive     = Primitive::EndOfFile;
-    modifier      = 0;
-    modifierCount = 0;
-    index         = 0;
-    next          = 0;
+    primitive      = Primitive::EndOfFile;
+    modifier       = 0;
+    modifier_count = 0;
+    index          = 0;
+    next           = 0;
 }
 //------------------------------------------------------------------------------
 
 Macro::PrimitiveItem::~PrimitiveItem(){
     int j;
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         if(modifier[j]) delete modifier[j];
     }
 
@@ -80,12 +80,12 @@ Macro::PrimitiveItem::~PrimitiveItem(){
 //------------------------------------------------------------------------------
 
 void Macro::add(Render* render){
-    if(renderList){
-        renderLast->next = render;
+    if(render_list){
+        render_last->next = render;
     }else{
-        renderList = render;
+        render_list = render;
     }
-    renderLast = render;
+    render_last = render;
 }
 //------------------------------------------------------------------------------
 
@@ -116,7 +116,7 @@ double Macro::evaluate(OperatorItem* root){
             return left / right;
 
         case Operator::Variable:
-            if(root->index > 0 && root->index <= modifierCount){
+            if(root->index > 0 && root->index <= modifier_count){
                 return modifiers[root->index-1];
             }else{
                 return 0.0;
@@ -137,12 +137,12 @@ double Macro::get_mm(double number){
 }
 //------------------------------------------------------------------------------
 
-void Macro::renderLine(
+void Macro::render_line(
     double x1, double y1,
     double x2, double y2,
     double x3, double y3,
     double x4, double y4,
-    double xR, double yR,
+    double x_r, double y_r,
     double A
 ){
     double r, a;
@@ -150,35 +150,35 @@ void Macro::renderLine(
     Render* render;
 
     // Translate to center
-    x1 -= xR;
-    y1 -= yR;
-    x2 -= xR;
-    y2 -= yR;
-    x3 -= xR;
-    y3 -= yR;
-    x4 -= xR;
-    y4 -= yR;
+    x1 -= x_r;
+    y1 -= y_r;
+    x2 -= x_r;
+    y2 -= y_r;
+    x3 -= x_r;
+    y3 -= y_r;
+    x4 -= x_r;
+    y4 -= y_r;
 
     // Rotate the corners
     r  = sqrt (y1*y1 + x1*x1);
     a  = atan2(y1    , x1   ) + A;
-    x1 = xR + r*cos(a);
-    y1 = yR + r*sin(a);
+    x1 = x_r + r*cos(a);
+    y1 = y_r + r*sin(a);
 
     r  = sqrt (y2*y2 + x2*x2);
     a  = atan2(y2    , x2   ) + A;
-    x2 = xR + r*cos(a);
-    y2 = yR + r*sin(a);
+    x2 = x_r + r*cos(a);
+    y2 = y_r + r*sin(a);
 
     r  = sqrt (y3*y3 + x3*x3);
     a  = atan2(y3    , x3   ) + A;
-    x3 = xR + r*cos(a);
-    y3 = yR + r*sin(a);
+    x3 = x_r + r*cos(a);
+    y3 = y_r + r*sin(a);
 
     r  = sqrt (y4*y4 + x4*x4);
     a  = atan2(y4    , x4   ) + A;
-    x4 = xR + r*cos(a);
-    y4 = yR + r*sin(a);
+    x4 = x_r + r*cos(a);
+    y4 = y_r + r*sin(a);
 
     // Draw the line
     render = new Render;
@@ -211,16 +211,16 @@ void Macro::renderLine(
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderCircle(PrimitiveItem* primitive){
+bool Macro::render_circle(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    const int modifierCount = 5;
+    const int modifier_count = 5;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -258,16 +258,16 @@ bool Macro::renderCircle(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderLineVector(PrimitiveItem* primitive){
+bool Macro::render_line_vector(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    const int modifierCount = 7;
+    const int modifier_count = 7;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -371,15 +371,15 @@ bool Macro::renderLineVector(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderLineCenter(PrimitiveItem* primitive){
+bool Macro::render_line_center(PrimitiveItem* primitive){
     int j;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -422,7 +422,7 @@ bool Macro::renderLineCenter(PrimitiveItem* primitive){
     x4 = x0 - w;
     y4 = y0 + h;
 
-    renderLine(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
+    render_line(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
 
     Render* render = new Render;
     if(exposure) render->command = Command::Fill;
@@ -433,15 +433,15 @@ bool Macro::renderLineCenter(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderLineLowerLeft(PrimitiveItem* primitive){
+bool Macro::render_line_lower_left(PrimitiveItem* primitive){
     int j;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -478,7 +478,7 @@ bool Macro::renderLineLowerLeft(PrimitiveItem* primitive){
     x4 = x1;
     y4 = y1 + h;
 
-    renderLine(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
+    render_line(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
 
     Render* render = new Render;
     if(exposure) render->command = Command::Fill;
@@ -489,15 +489,15 @@ bool Macro::renderLineLowerLeft(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderOutline(PrimitiveItem* primitive){
+bool Macro::render_outline(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    int modifierCount = primitive->modifierCount;
+    int modifier_count = primitive->modifier_count;
 
-    double* modifier = new double[modifierCount];
+    double* modifier = new double[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         modifier[j] = evaluate(primitive->modifier[j]);
     }
 
@@ -509,7 +509,7 @@ bool Macro::renderOutline(PrimitiveItem* primitive){
         exposure = !exposure;
     }
 
-    int     N = (modifierCount - 5.0) / 2.0 + 1.0; // Total number of points
+    int     N = (modifier_count - 5.0) / 2.0 + 1.0; // Total number of points
     double  A; // Rotation;
 
     double  r, a; // Temporary
@@ -595,16 +595,16 @@ bool Macro::renderOutline(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderPolygon(PrimitiveItem* primitive){
+bool Macro::render_polygon(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -676,16 +676,16 @@ bool Macro::renderPolygon(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderMoire(PrimitiveItem* primitive){
+bool Macro::render_moire(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    const int modifierCount = 9;
+    const int modifier_count = 9;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -762,7 +762,7 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
     x4 = -dx;
     y4 = +dy;
 
-    renderLine(
+    render_line(
         X+x1, Y+y1,
         X+x2, Y+y2,
         X+x3, Y+y3,
@@ -770,7 +770,7 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
         X   , Y   ,
         rotation
     );
-    renderLine(
+    render_line(
         X+x1, Y+y1,
         X+x2, Y+y2,
         X+x3, Y+y3,
@@ -787,16 +787,16 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderThermal(PrimitiveItem* primitive){
+bool Macro::render_thermal(PrimitiveItem* primitive){
     int j;
     Render* render;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
-    double modifier[modifierCount];
+    double modifier[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
-        if(j < primitive->modifierCount){
+    for(j = 0; j < modifier_count; j++){
+        if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
         }else{
             modifier[j] = 0.0;
@@ -895,27 +895,27 @@ bool Macro::renderThermal(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::renderAssignment(PrimitiveItem* primitive){
+bool Macro::render_assignment(PrimitiveItem* primitive){
     int     j, t;
     double* temp;
 
-    if(primitive->modifierCount < 1) return false;
+    if(primitive->modifier_count < 1) return false;
 
-    if(primitive->index > modifierCount){
-        t             = modifierCount;
-        modifierCount = primitive->index;
+    if(primitive->index > modifier_count){
+        t              = modifier_count;
+        modifier_count = primitive->index;
 
-        temp = new double[modifierCount];
+        temp = new double[modifier_count];
         for(j = 0; j < t; j++){
             temp[j] = modifiers[j];
         }
-        for(; j < modifierCount; j++){
+        for(; j < modifier_count; j++){
             temp[j] = 0.0;
         }
 
-        if(newModifiers) delete[] modifiers;
-        modifiers    = temp;
-        newModifiers = true;
+        if(new_modifiers) delete[] modifiers;
+        modifiers     = temp;
+        new_modifiers = true;
     }
 
     modifiers[primitive->index-1] = evaluate(primitive->modifier[0]);
@@ -924,56 +924,56 @@ bool Macro::renderAssignment(PrimitiveItem* primitive){
 }
 //------------------------------------------------------------------------------
 
-Render* Macro::render(double* modifiers, int modifierCount){
-    renderList = 0;
-    renderLast = 0;
+Render* Macro::render(double* modifiers, int modifier_count){
+    render_list = 0;
+    render_last = 0;
 
-    if(newModifiers) delete[] Macro::modifiers;
-    newModifiers = false;
+    if(new_modifiers) delete[] Macro::modifiers;
+    new_modifiers = false;
 
     exposure     = true;
 
-    Macro::modifiers     = modifiers;
-    Macro::modifierCount = modifierCount;
+    Macro::modifiers      = modifiers;
+    Macro::modifier_count = modifier_count;
 
     PrimitiveItem* primitive = primitives;
     while(primitive){
         switch(primitive->primitive){
             case Primitive::Circle:
-                if(!renderCircle(primitive)) return 0;
+                if(!render_circle(primitive)) return 0;
                 break;
 
             case Primitive::LineVector:
             case Primitive::LineVector2:
-                if(!renderLineVector(primitive)) return 0;
+                if(!render_line_vector(primitive)) return 0;
                 break;
 
             case Primitive::LineCenter:
-                if(!renderLineCenter(primitive)) return 0;
+                if(!render_line_center(primitive)) return 0;
                 break;
 
             case Primitive::LineLowerLeft:
-                if(!renderLineLowerLeft(primitive)) return 0;
+                if(!render_line_lower_left(primitive)) return 0;
                 break;
 
             case Primitive::Outline:
-                if(!renderOutline(primitive)) return 0;
+                if(!render_outline(primitive)) return 0;
                 break;
 
             case Primitive::Polygon:
-                if(!renderPolygon(primitive)) return 0;
+                if(!render_polygon(primitive)) return 0;
                 break;
 
             case Primitive::Moire:
-                if(!renderMoire(primitive)) return 0;
+                if(!render_moire(primitive)) return 0;
                 break;
 
             case Primitive::Thermal:
-                if(!renderThermal(primitive)) return 0;
+                if(!render_thermal(primitive)) return 0;
                 break;
 
             case Primitive::Assignment:
-                if(!renderAssignment(primitive)) return 0;
+                if(!render_assignment(primitive)) return 0;
                 break;
 
             default:
@@ -982,7 +982,7 @@ Render* Macro::render(double* modifiers, int modifierCount){
         primitive = primitive->next;
     }
 
-    return renderList;
+    return render_list;
 }
 //------------------------------------------------------------------------------
 
@@ -990,16 +990,16 @@ void Macro::add(PrimitiveItem* primitive){
     if(!primitive) return;
 
     if(primitives){
-        primitivesLast->next = primitive;
+        primitives_last->next = primitive;
     }else{
         primitives = primitive;
     }
 
-    primitivesLast = primitive;
+    primitives_last = primitive;
 }
 //------------------------------------------------------------------------------
 
-bool Macro::getFloat(double* number){
+bool Macro::get_float(double* number){
     int       integer = 0;
     bool      sign    = false;
     double    scale   = 0.1;
@@ -1081,7 +1081,7 @@ bool Macro::integer(int* integer){
 }
 //------------------------------------------------------------------------------
 
-void Macro::whiteSpace(){
+void Macro::white_space(){
     while(index < length){
         switch(buffer[index]){
             case ' ' :
@@ -1104,7 +1104,7 @@ Macro::OperatorItem* Macro::modifier(){
     OperatorItem* left;
     OperatorItem* root;
 
-    whiteSpace();
+    white_space();
 
     left = term();
     if(!left) return 0;
@@ -1144,7 +1144,7 @@ Macro::OperatorItem* Macro::term(){
     OperatorItem* left;
     OperatorItem* root;
 
-    whiteSpace();
+    white_space();
 
     left = factor();
     if(!left) return 0;
@@ -1185,15 +1185,15 @@ Macro::OperatorItem* Macro::factor(){
     double        d;
     OperatorItem* item;
 
-    whiteSpace();
+    white_space();
 
     if(index >= length) return 0;
     if(buffer[index] == '-'){
         negative = true;
-        index++; whiteSpace();
+        index++; white_space();
 
     }else if(buffer[index] == '+'){
-        index++; whiteSpace();
+        index++; white_space();
     }
 
     if(buffer[index] == '('){
@@ -1205,7 +1205,7 @@ Macro::OperatorItem* Macro::factor(){
             return 0;
         }
 
-        whiteSpace();
+        white_space();
 
         if(buffer[index] != ')'){
             printf("Error: ')' expected\n");
@@ -1218,7 +1218,7 @@ Macro::OperatorItem* Macro::factor(){
         item = variable();
         if(!item){
             d = 0.0; // Default in case the argument is optional
-            if(!getFloat(&d)){
+            if(!get_float(&d)){
                 printf("Error: Float expected\n");
                 return 0;
             }
@@ -1247,7 +1247,7 @@ Macro::OperatorItem* Macro::variable(){
     int           i;
     OperatorItem* item;
 
-    whiteSpace();
+    white_space();
 
     if(index >= length)      return 0;
     if(buffer[index] != '$') return 0;
@@ -1282,30 +1282,30 @@ bool Macro::circle(){
     int  j;
     bool b = true;
 
-    whiteSpace();
+    white_space();
 
-    const int modifierCount = 5;
+    const int modifier_count = 5;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Circle;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::Circle;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break; // It is legal to specify fewer modifiers than the maximum
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1314,36 +1314,36 @@ bool Macro::circle(){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::line_Vector(){
+bool Macro::line_vector(){
     PrimitiveItem* item;
 
     int  j;
     bool b = true;
 
-    whiteSpace();
+    white_space();
 
-    const int modifierCount = 7;
+    const int modifier_count = 7;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::LineVector;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::LineVector;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1352,36 +1352,36 @@ bool Macro::line_Vector(){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::line_Center(){
+bool Macro::line_center(){
     PrimitiveItem* item;
 
     int  j;
     bool b = true;
 
-    whiteSpace();
+    white_space();
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::LineCenter;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::LineCenter;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1390,36 +1390,36 @@ bool Macro::line_Center(){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::line_LowerLeft(){
+bool Macro::line_lower_left(){
     PrimitiveItem* item;
 
     int  j;
     bool b = true;
 
-    whiteSpace();
+    white_space();
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::LineLowerLeft;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::LineLowerLeft;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1434,44 +1434,44 @@ bool Macro::outline(){
     int  j;
     bool b = true;
 
-    int modifierCount;
+    int modifier_count;
     int exposure;
     int N;
 
-    whiteSpace();
+    white_space();
 
     if(index >= length)      return false;
     if(buffer[index] != ',') return false;
     index++;
 
-    whiteSpace();
+    white_space();
 
     if(!integer(&exposure)){
         printf("Error: Integer exposure expected\n");
         return false;
     }
 
-    whiteSpace();
+    white_space();
 
     if(index >= length)      return false;
     if(buffer[index] != ',') return false;
     index++;
 
-    whiteSpace();
+    white_space();
 
     if(!integer(&N)){
         printf("Error: Integer number of outline points expected\n");
         return false;
     }
 
-    modifierCount = 5 + 2*N;
+    modifier_count = 5 + 2*N;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Outline;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::Outline;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
@@ -1483,17 +1483,17 @@ bool Macro::outline(){
     item->modifier[1]->operation = Operator::Literal;
     item->modifier[1]->value     = N;
 
-    whiteSpace();
+    white_space();
 
     j = 2;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1508,28 +1508,28 @@ bool Macro::polygon(){
     int  j;
     bool b = true;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Polygon;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::Polygon;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1544,28 +1544,28 @@ bool Macro::moire(){
     int  j;
     bool b = true;
 
-    const int modifierCount = 9;
+    const int modifier_count = 9;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Moire;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::Moire;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1580,28 +1580,28 @@ bool Macro::thermal(){
     int  j;
     bool b = true;
 
-    const int modifierCount = 6;
+    const int modifier_count = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Thermal;
-    item->modifierCount = modifierCount;
-    item->modifier      = new OperatorItem*[modifierCount];
+    item->primitive      = Primitive::Thermal;
+    item->modifier_count = modifier_count;
+    item->modifier       = new OperatorItem*[modifier_count];
 
-    for(j = 0; j < modifierCount; j++){
+    for(j = 0; j < modifier_count; j++){
         item->modifier[j] = 0;
     }
 
-    whiteSpace();
+    white_space();
 
     j = 0;
-    while(b && index < length && j < modifierCount){
+    while(b && index < length && j < modifier_count){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
         }else{
             break;
         }
-        whiteSpace();
+        white_space();
     }
 
     add(item);
@@ -1613,29 +1613,29 @@ bool Macro::thermal(){
 bool Macro::assignment(){
     PrimitiveItem* item;
 
-    int varIndex;
+    int var_index;
 
-    if(!integer(&varIndex)) return false;
+    if(!integer(&var_index)) return false;
 
-    whiteSpace();
+    white_space();
 
     if(index > length)       return false;
     if(buffer[index] != '=') return false;
     index++;
 
     item = new PrimitiveItem;
-    item->primitive     = Primitive::Assignment;
-    item->modifierCount = 1;
-    item->modifier      = new OperatorItem*[1];
-    item->modifier[0]   = modifier();
-    item->index         = varIndex;
+    item->primitive      = Primitive::Assignment;
+    item->modifier_count = 1;
+    item->modifier       = new OperatorItem*[1];
+    item->modifier[0]    = modifier();
+    item->index          = var_index;
 
     if(!item->modifier[0]){
         delete item;
         return false;
     }
 
-    whiteSpace();
+    white_space();
 
     add(item);
 
@@ -1646,7 +1646,7 @@ bool Macro::assignment(){
 bool Macro::primitive(){
     int identifier;
 
-    whiteSpace();
+    white_space();
 
     if(index >= length) return false;
 
@@ -1669,13 +1669,13 @@ bool Macro::primitive(){
 
         case Primitive::LineVector:
         case Primitive::LineVector2:
-            return line_Vector();
+            return line_vector();
 
         case Primitive::LineCenter:
-            return line_Center();
+            return line_center();
 
         case Primitive::LineLowerLeft:
-            return line_LowerLeft();
+            return line_lower_left();
 
         case Primitive::EndOfFile:
             return true;
@@ -1705,25 +1705,25 @@ bool Macro::primitive(){
 }
 //------------------------------------------------------------------------------
 
-bool Macro::loadMacro(const char* buffer, unsigned length, bool inches){
+bool Macro::load_macro(const char* buffer, unsigned length, bool inches){
     Macro::buffer = buffer;
     Macro::length = length;
     Macro::inches = inches;
     Macro::index  = 0;
 
     if(!primitive())         return false;
-    whiteSpace();
+    white_space();
     if(index >= length)      return false;
     if(buffer[index] != '*') return false;
     index++;
-    whiteSpace();
+    white_space();
 
     while(primitive()){
-        whiteSpace();
+        white_space();
         if(index >= length)      return false;
         if(buffer[index] != '*') return false;
         index++;
-        whiteSpace();
+        white_space();
     }
 
     return index == length;

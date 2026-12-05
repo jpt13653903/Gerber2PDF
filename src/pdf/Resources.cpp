@@ -25,40 +25,40 @@ using namespace pdf;
 
 Resources::Resources(){
     indent = 1;
-    extGState.oneLine = true;
-    xObjects .oneLine = true;
-    fonts    .oneLine = true;
+    ext_gstate.one_line = true;
+    x_objects .one_line = true;
+    fonts     .one_line = true;
 }
 //------------------------------------------------------------------------------
 
 void Resources::update(){
     clear();
-    if(fonts    .getCount()) addEntry("Font"     , &fonts);
-    if(xObjects .getCount()) addEntry("XObject"  , &xObjects);
-    if(extGState.getCount()) addEntry("ExtGState", &extGState);
+    if(fonts     .get_count()) add_entry("Font"     , &fonts);
+    if(x_objects .get_count()) add_entry("XObject"  , &x_objects);
+    if(ext_gstate.get_count()) add_entry("ExtGState", &ext_gstate);
 }
 //------------------------------------------------------------------------------
 
-void Resources::addFont(Font* font){
-    fonts.addEntry(font->name.get(), font);
+void Resources::add_font(Font* font){
+    fonts.add_entry(font->name.get(), font);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Resources::addForm(Form* form){
-    xObjects.addEntry(form->name.get(), form);
+void Resources::add_form(Form* form){
+    x_objects.add_entry(form->name.get(), form);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Resources::addImage(Image* image){
-    xObjects.addEntry(image->name.get(), image);
+void Resources::add_image(Image* image){
+    x_objects.add_entry(image->name.get(), image);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Resources::addOpaque(Opaque* opaque){
-    extGState.addEntry(opaque->name.get(), opaque);
+void Resources::add_opaque(Opaque* opaque){
+    ext_gstate.add_entry(opaque->name.get(), opaque);
     update();
 }
 //------------------------------------------------------------------------------

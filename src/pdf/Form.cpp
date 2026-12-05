@@ -22,14 +22,14 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-Form::Form(const char* name, bool useCMYK): Contents(useCMYK){
+Form::Form(const char* name, bool use_cmyk): Contents(use_cmyk){
     type   .set("XObject");
-    subType.set("Form");
+    sub_type.set("Form");
 
-    groupSubtype.set("Transparency");
+    group_subtype.set("Transparency");
 
-    group.addEntry("S", &groupSubtype);
-    group.oneLine = true;
+    group.add_entry("S", &group_subtype);
+    group.one_line = true;
 
     Form::name.set(name);
 
@@ -39,13 +39,13 @@ Form::Form(const char* name, bool useCMYK): Contents(useCMYK){
 
 void Form::update(){
     dictionary.clear();
-    dictionary.addEntry("Type"   , &type);
-    dictionary.addEntry("Subtype", &subType);
-    dictionary.addEntry("BBox"   , &bBox);
-    dictionary.addEntry("Group"  , &group);
-    dictionary.addEntry("Length" , &length);
+    dictionary.add_entry("Type"   , &type);
+    dictionary.add_entry("Subtype", &sub_type);
+    dictionary.add_entry("BBox"   , &bbox);
+    dictionary.add_entry("Group"  , &group);
+    dictionary.add_entry("Length" , &length);
 
-    if(!filter   .empty   ()) dictionary.addEntry("Filter"   , &filter);
-    if( resources.getCount()) dictionary.addEntry("Resources", &resources);
+    if(!filter   .empty   ()) dictionary.add_entry("Filter"   , &filter);
+    if( resources.get_count()) dictionary.add_entry("Resources", &resources);
 }
 //------------------------------------------------------------------------------

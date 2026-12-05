@@ -34,10 +34,10 @@ Parser::~Parser(){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::open(const char* fileName){
+bool Parser::open(const char* file_name){
     bool b;
 
-    if(file.open(fileName, FileWrapper::Access::Read)){
+    if(file.open(file_name, FileWrapper::Access::Read)){
         index  = 0;
         length = file.getSize();
         buffer = new char[length];
@@ -76,8 +76,8 @@ int Parser::compare(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getEndOfLine(){
-    getWhiteSpace();
+bool Parser::get_end_of_line(){
+    get_white_space();
 
     if(index < length && buffer[index] == '\n'){
         index++;
@@ -93,7 +93,7 @@ bool Parser::getEndOfLine(){
 }
 //------------------------------------------------------------------------------
 
-void Parser::getWhiteSpace(){
+void Parser::get_white_space(){
     while(index < length){
         if(
             buffer[index] != ' ' &&
@@ -104,7 +104,7 @@ void Parser::getWhiteSpace(){
 }
 //------------------------------------------------------------------------------
 
-char* Parser::getLine(){
+char* Parser::get_line(){
     unsigned j    = 0;
     unsigned f    = index;
     char*    line = 0;
@@ -117,13 +117,13 @@ char* Parser::getLine(){
     }
     line[j] = 0;
 
-    getEndOfLine();
+    get_end_of_line();
 
     return line;
 }
 //------------------------------------------------------------------------------
 
-bool Parser::findEnd(char* key){
+bool Parser::find_end(char* key){
     int  j;
     char string[0x100];
 
@@ -136,9 +136,9 @@ bool Parser::findEnd(char* key){
     }
     key[j-2] = 0;
 
-    while(getKey(string)){
+    while(get_key(string)){
         if(!compare(string, key)){
-            getEndOfLine();
+            get_end_of_line();
             return true;
         }
         while(index < length && buffer[index] != '\n') index++;
@@ -149,11 +149,11 @@ bool Parser::findEnd(char* key){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getKey(char* key){
+bool Parser::get_key(char* key){
     int      j = 0;
     unsigned i = index;
 
-    while(getEndOfLine());
+    while(get_end_of_line());
 
     while(index < length){
         switch(buffer[index]){
@@ -176,11 +176,11 @@ bool Parser::getKey(char* key){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getString(char* string){
+bool Parser::get_string(char* string){
     int      j = 0;
     unsigned i = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     while(index < length){
         switch(buffer[index]){
@@ -201,11 +201,11 @@ bool Parser::getString(char* string){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getName(char* name){
+bool Parser::get_name(char* name){
     int      j = 0;
     unsigned i = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     while(index < length){
         switch(buffer[index]){
@@ -228,14 +228,14 @@ bool Parser::getName(char* name){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getNumber(double* number){
+bool Parser::get_number(double* number){
     bool     negative = false;
     double   integer  = 0.0;
     double   fraction = 0.0;
     double   scale    = 0.1;
     unsigned i        = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     if(index < length && buffer[index] == '-'){
         index++;
@@ -279,11 +279,11 @@ bool Parser::getNumber(double* number){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getHexInteger(unsigned* integer){
+bool Parser::get_hex_integer(unsigned* integer){
     unsigned t = 0;
     unsigned i = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     if(index > length) return false;
     if(buffer[index] != '<') return false;
@@ -322,12 +322,12 @@ bool Parser::getHexInteger(unsigned* integer){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getInteger(int* integer){
+bool Parser::get_integer(int* integer){
     bool     negative = false;
     int      t        = 0;
     unsigned i        = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     if(index < length && buffer[index] == '-'){
         index++;
@@ -338,7 +338,7 @@ bool Parser::getInteger(int* integer){
 
     if(buffer[index] == '<'){
         unsigned u;
-        if(!getHexInteger(&u)) return false;
+        if(!get_hex_integer(&u)) return false;
         *integer = u;
         return true;
     }
@@ -360,10 +360,10 @@ bool Parser::getInteger(int* integer){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::getBoolean(bool* boolean){
+bool Parser::get_boolean(bool* boolean){
     unsigned i = index;
 
-    getWhiteSpace();
+    get_white_space();
 
     if(index < length-3       &&
        buffer[index  ] == 't' &&
@@ -396,7 +396,7 @@ bool Parser::ignore(char* key){
     key[5] = 0;
     if(!compare(key, "Start")){
         key[5] = c;
-        if(!findEnd(key)) return false;
+        if(!find_end(key)) return false;
     }else{
         while(index < length && buffer[index] != '\n') index++;
         index++;
@@ -406,7 +406,7 @@ bool Parser::ignore(char* key){
 }
 //------------------------------------------------------------------------------
 
-bool Parser::ignoreCharSection(){
+bool Parser::ignore_char_section(){
     while(index < length){
         if(buffer[index] == ';'){
             index++;

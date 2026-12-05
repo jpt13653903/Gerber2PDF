@@ -95,7 +95,7 @@ namespace gerber {
             struct PrimitiveItem{
                 Primitive      primitive;
                 OperatorItem** modifier; // Modifier Tree for each modifier in the array
-                int            modifierCount;
+                int            modifier_count;
                 int            index;    // Used for assignment primitives
 
                 PrimitiveItem* next;
@@ -104,37 +104,37 @@ namespace gerber {
                ~PrimitiveItem();
             };
             PrimitiveItem* primitives;
-            PrimitiveItem* primitivesLast;
+            PrimitiveItem* primitives_last;
             void add(PrimitiveItem* primitive);
 
-            Render* renderList;
-            Render* renderLast;
+            Render* render_list;
+            Render* render_last;
             void add(Render* render);
 
             double evaluate(OperatorItem* root);
 
-            void renderLine(
+            void render_line(
                 double x1, double y1,
                 double x2, double y2,
                 double x3, double y3,
                 double x4, double y4,
-                double xR, double yR, // Rotation Center
+                double x_r, double y_r, // Rotation Center
                 double A
             );
 
-            bool renderCircle       (PrimitiveItem* primitive);
-            bool renderLineVector   (PrimitiveItem* primitive);
-            bool renderLineCenter   (PrimitiveItem* primitive);
-            bool renderLineLowerLeft(PrimitiveItem* primitive);
-            bool renderOutline      (PrimitiveItem* primitive);
-            bool renderPolygon      (PrimitiveItem* primitive);
-            bool renderMoire        (PrimitiveItem* primitive);
-            bool renderThermal      (PrimitiveItem* primitive);
-            bool renderAssignment   (PrimitiveItem* primitive);
+            bool render_circle        (PrimitiveItem* primitive);
+            bool render_line_vector   (PrimitiveItem* primitive);
+            bool render_line_center   (PrimitiveItem* primitive);
+            bool render_line_lower_left(PrimitiveItem* primitive);
+            bool render_outline      (PrimitiveItem* primitive);
+            bool render_polygon      (PrimitiveItem* primitive);
+            bool render_moire        (PrimitiveItem* primitive);
+            bool render_thermal      (PrimitiveItem* primitive);
+            bool render_assignment   (PrimitiveItem* primitive);
 
             double* modifiers;
-            int     modifierCount;
-            bool    newModifiers;
+            int     modifier_count;
+            bool    new_modifiers;
             bool    exposure;
 
             const char* buffer;
@@ -144,9 +144,9 @@ namespace gerber {
 
             double get_mm(double number);
 
-            bool getFloat  (double* number);
-            bool integer   (int*    integer);
-            void whiteSpace();
+            bool get_float  (double* number);
+            bool integer    (int*    integer);
+            void white_space();
 
             OperatorItem* modifier  ();
             OperatorItem* term      ();
@@ -156,9 +156,9 @@ namespace gerber {
             bool primitive     ();
             bool comment       ();
             bool circle        ();
-            bool line_Vector   ();
-            bool line_Center   ();
-            bool line_LowerLeft();
+            bool line_vector   ();
+            bool line_center   ();
+            bool line_lower_left();
             bool outline       ();
             bool polygon       ();
             bool moire         ();
@@ -173,9 +173,9 @@ namespace gerber {
 
             // Modifiers is a null-terminated array
             // Returns a new list of render commands => The user must free the memory
-            Render* render(double* modifiers, int modifierCount);
+            Render* render(double* modifiers, int modifier_count);
 
-            bool loadMacro(const char* buffer, unsigned length, bool inches);
+            bool load_macro(const char* buffer, unsigned length, bool inches);
     };
 }
 //------------------------------------------------------------------------------

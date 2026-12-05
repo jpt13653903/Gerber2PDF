@@ -40,14 +40,14 @@ Outlines::Outlines(){
 
 void Outlines::update(){
     dictionary.clear();
-    dictionary.addEntry("Type" , &type);
+    dictionary.add_entry("Type" , &type);
 
-    if(last ) dictionary.addEntry("Last" ,  last);
-    if(first) dictionary.addEntry("First",  first);
+    if(last ) dictionary.add_entry("Last" ,  last);
+    if(first) dictionary.add_entry("First",  first);
 }
 //------------------------------------------------------------------------------
 
-void Outlines::addChild(OutlineItems* child){
+void Outlines::add_child(OutlineItems* child){
     child->parent = this;
 
     if(last){

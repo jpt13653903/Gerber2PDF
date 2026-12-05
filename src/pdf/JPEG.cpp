@@ -31,28 +31,28 @@ JPEG::JPEG(const char* name) : Image(name){
 
 void JPEG::update(){
     dictionary.clear();
-    dictionary.addEntry("Type"            , &type);
-    dictionary.addEntry("Subtype"         , &subtype);
-    dictionary.addEntry("Name"            , &name);
-    dictionary.addEntry("Width"           , &width);
-    dictionary.addEntry("Height"          , &height);
-    dictionary.addEntry("ColorSpace"      , &colourSpace);
-    dictionary.addEntry("BitsPerComponent", &bitsPerColour);
-    dictionary.addEntry("Interpolate"     , &interpolate);
-    dictionary.addEntry("Length"          , &length);
-    dictionary.addEntry("Filter"          , &filter);
+    dictionary.add_entry("Type"            , &type);
+    dictionary.add_entry("Subtype"         , &subtype);
+    dictionary.add_entry("Name"            , &name);
+    dictionary.add_entry("Width"           , &width);
+    dictionary.add_entry("Height"          , &height);
+    dictionary.add_entry("ColorSpace"      , &colour_space);
+    dictionary.add_entry("BitsPerComponent", &bits_per_colour);
+    dictionary.add_entry("Interpolate"     , &interpolate);
+    dictionary.add_entry("Length"          , &length);
+    dictionary.add_entry("Filter"          , &filter);
 }
 //------------------------------------------------------------------------------
 
-void JPEG::getSizes(const unsigned char* buffer, unsigned length){
-    int      sectionLength;
+void JPEG::get_sizes(const unsigned char* buffer, unsigned length){
+    int      section_length;
     int      marker;
     int      tasks = 0;
     unsigned index = 0;
 
-    int units    = 0;
-    int xDensity = 0;
-    int yDensity = 0;
+    int units     = 0;
+    int x_density = 0;
+    int y_density = 0;
 
     int precision = 0;
     int width     = 0;
@@ -61,7 +61,7 @@ void JPEG::getSizes(const unsigned char* buffer, unsigned length){
     while(index < length-4 && tasks < 3){
         if(buffer[index++] != 0xFF) return;
         marker = buffer[index++];
-        sectionLength = (buffer[index  ] << 8) +
+        section_length = (buffer[index  ] << 8) +
                          buffer[index+1];
         switch(marker){
             case 0xD8: // Start of image
@@ -74,14 +74,14 @@ void JPEG::getSizes(const unsigned char* buffer, unsigned length){
                       buffer[index+4] == 'I' &&
                       buffer[index+5] == 'F' &&
                       buffer[index+6] == 0   ){
-                    units    =  buffer[index+ 9];
-                    xDensity = (buffer[index+10] << 8) |
+                    units     =  buffer[index+ 9];
+                    x_density = (buffer[index+10] << 8) |
                                 buffer[index+11];
-                    yDensity = (buffer[index+12] << 8) |
+                    y_density = (buffer[index+12] << 8) |
                                 buffer[index+13];
                     tasks++;
                 }
-                index += sectionLength;
+                index += section_length;
                 break;
 
             case 0xC0:
@@ -96,36 +96,36 @@ void JPEG::getSizes(const unsigned char* buffer, unsigned length){
                              buffer[index+4];
                 width     = (buffer[index+5] << 8) |
                              buffer[index+6];
-                index += sectionLength;
+                index += section_length;
                 tasks ++;
                 break;
 
             default:
-                index += sectionLength;
+                index += section_length;
                 break;
         }
     }
 
     switch(units){
         case 2: // cm
-            width_mm  = (double)width  / (double)xDensity * 10.0;
-            height_mm = (double)height / (double)yDensity * 10.0;
+            width_mm  = (double)width  / (double)x_density * 10.0;
+            height_mm = (double)height / (double)y_density * 10.0;
             break;
         case 0: // None
         case 1: // Inches
         default:
-            width_mm  = (double)width  / (double)xDensity * 25.4;
-            height_mm = (double)height / (double)yDensity * 25.4;
+            width_mm  = (double)width  / (double)x_density * 25.4;
+            height_mm = (double)height / (double)y_density * 25.4;
             break;
     }
 
-    bitsPerColour   = precision;
+    bits_per_colour   = precision;
     JPEG::width  = width;
     JPEG::height = height;
 }
 //------------------------------------------------------------------------------
 
-bool JPEG::loadFromFile(const char* filename){
+bool JPEG::load_from_file(const char* filename){
     int   length;
     char* buffer;
     FileWrapper file;
@@ -134,8 +134,8 @@ bool JPEG::loadFromFile(const char* filename){
         length = file.getSize();
         buffer = new char[length];
         file.read(buffer, length);
-        addBinary((unsigned char*)buffer, length);
-        getSizes ((unsigned char*)buffer, length);
+        add_binary((unsigned char*)buffer, length);
+        get_sizes ((unsigned char*)buffer, length);
         file.close();
         delete[] buffer;
         return true;

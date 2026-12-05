@@ -53,7 +53,7 @@ namespace pdf {
             };
             struct Metric;
             void restructure (Metric* container, Kerning* N);
-            void fixDoubleRed(Metric* container, Kerning* N);
+            void fix_double_red(Metric* container, Kerning* N);
             bool insert      (Metric* container, Kerning* Node);
 
             struct Metric{
@@ -71,56 +71,56 @@ namespace pdf {
                 Metric();
                ~Metric();
             };
-            void    restructure (Metric*     N);
-            void    fixDoubleRed(Metric*     N);
-            bool    insert      (Metric*     Node);
-            Metric* findMetric  (const char* name);
+            void    restructure (Metric*      N);
+            void    fix_double_red(Metric*    N);
+            bool    insert       (Metric*     Node);
+            Metric* find_metric  (const char* name);
 
             Metric*  metrics;    // Red-Black tree (sorted by name)
             Metric** characters; // Array; Index to the items in the tree
 
-            afm::Parser  theParser;
+            afm::Parser  the_parser;
             afm::Parser* parser;
 
             int  compare(const char* s1, const char* s2);
 
-            bool getFontMetrics(); // The root of the parser
+            bool get_font_metrics(); // The root of the parser
 
-            bool getCharMetrics();
+            bool get_char_metrics();
 
-            bool getKernData ();
-            bool getKernPairs();
+            bool get_kern_data ();
+            bool get_kern_pairs();
 
         public:
             FontMetrics();
            ~FontMetrics();
 
             // Used by Type3Font to load the metrics, do not use directly
-            bool loadAFM(afm::Parser* parser);
+            bool load_afm(afm::Parser* parser);
 
             // Loads the metrics from an AFM file
-            bool loadAFM(const char* fileName);
+            bool load_afm(const char* file_name);
 
             // Changes the encoding to Windows ANSI
             // Call after loading the metrics
-            void setWinANSI();
+            void set_win_ansi();
 
-            char* fontName;
+            char* font_name;
             BOX   box;
 
-            void addMetric(
-                const char* name,
-                double      left,
-                double      bottom,
-                double      right,
-                double      top,
-                double      advance
+            void add_metric(
+                const char*  name,
+                double       left,
+                double       bottom,
+                double       right,
+                double       top,
+                double       advance
             );
-            void addKerning (const char* name1, const char* name2, double offset);
-            void setEncoding(int code, const char* name);
+            void add_kerning (const char* name1, const char* name2, double offset);
+            void set_encoding(int code, const char* name);
 
-            bool     hasGlyph(char c);
-            unsigned glyphCount();
+            bool     has_glyph(char c);
+            unsigned glyph_count();
 
             // Returns the code of the named character
             //  -1 => Glyph has no code
@@ -137,14 +137,14 @@ namespace pdf {
             double advance(char c);
             double kerning(char c1, char c2);
 
-            void getRect(
+            void get_rect(
                 const char* string,
                 double*     left,
                 double*     bottom,
                 double*     right,
                 double*     top
             );
-            void getRect(
+            void get_rect(
                 const char* string,
                 unsigned    length,
                 double*     left,

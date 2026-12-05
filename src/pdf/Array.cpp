@@ -63,18 +63,18 @@ void Array::add(Object* object){
 }
 //------------------------------------------------------------------------------
 
-int Array::getCount(){
+int Array::get_count(){
     return count;
 }
 //------------------------------------------------------------------------------
 
-int Array::getLength(){
+int Array::get_length(){
     int r = 2;
     Element* temp = first;
 
     while(temp){
         if(r > 2) r++; // No space before the first element
-        r += temp->object->getLength();
+        r += temp->object->get_length();
         temp = temp->next;
     }
 
@@ -82,14 +82,14 @@ int Array::getLength(){
 }
 //------------------------------------------------------------------------------
 
-int Array::getOutput(char* buffer){
+int Array::get_output(char* buffer){
     int      i    = 0;
     Element* temp = first;
 
     buffer[i++] = '[';
     while(temp){
         if(i > 1) buffer[i++] = ' ';
-        i   += temp->object->getOutput(buffer + i);
+        i   += temp->object->get_output(buffer + i);
         temp = temp->next;
     }
     buffer[i++] = ']';

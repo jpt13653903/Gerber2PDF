@@ -31,12 +31,12 @@ namespace pdf {
     class JPEG : public Image{
         private:
             void update();
-            void getSizes(const unsigned char* buffer, unsigned length);
+            void get_sizes(const unsigned char* buffer, unsigned length);
 
         public:
             JPEG(const char* name);
 
-            bool loadFromFile(const char* filename);
+            bool load_from_file(const char* filename);
     };
 }
 //------------------------------------------------------------------------------

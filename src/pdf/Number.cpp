@@ -42,7 +42,7 @@ static int mod10(double f){
 }
 //------------------------------------------------------------------------------
 
-int Number::getLength(){
+int Number::get_length(){
     int    r = 0;
     int    d;
     double scale;
@@ -81,7 +81,7 @@ int Number::getLength(){
         i = floor(i / 10.0);
     }
 
-    integerPart = r;
+    integer_part = r;
 
     bool b = false;
     if(f > 0.0){
@@ -100,7 +100,7 @@ int Number::getLength(){
 }
 //------------------------------------------------------------------------------
 
-int Number::getOutput(char* buffer){
+int Number::get_output(char* buffer){
     int    l;
     int    d;
     double scale;
@@ -116,7 +116,7 @@ int Number::getOutput(char* buffer){
         return 1;
     }
 
-    l  = getLength();
+    l  = get_length();
 
     val = value;
     if(val < 0){
@@ -140,7 +140,7 @@ int Number::getOutput(char* buffer){
         f = round(f - scale);
     }
 
-    j = integerPart-1;
+    j = integer_part-1;
     if(i == 0.0) buffer[j] = '0';
     while(i >= 1.0){
         buffer[j] = mod10(i) + '0';
@@ -151,7 +151,7 @@ int Number::getOutput(char* buffer){
     bool b = false;
     j = l-1;
     if(f > 0.0){
-        buffer[integerPart] = '.';
+        buffer[integer_part] = '.';
         while(d){
             if(b || (mod10(f) > 0)){
                 buffer[j] = mod10(f) + '0';

@@ -44,14 +44,14 @@ namespace pdf {
                 int minute = 0,
                 int second = 0
             );
-            void setUnicode(const char* string); // UTF-8
+            void set_unicode(const char* string); // UTF-8
 
             String(); // Initialise the memory to a 1-length array with null value
            ~String(); // Delete the memory
 
             bool empty();
-            int  getLength();
-            int  getOutput(char* buffer);
+            int  get_length();
+            int  get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

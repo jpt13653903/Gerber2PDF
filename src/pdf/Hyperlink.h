@@ -41,7 +41,7 @@ namespace pdf {
             Number zero; // The number Zero, used in Border
 
             // Members of Action
-            Name   uriSubtype;
+            Name   uri_subtype;
             String uri;
 
             virtual void update();
@@ -49,20 +49,20 @@ namespace pdf {
         public:
             Hyperlink();
 
-            Number borderWidth;
+            Number border_width;
 
             // All length units are in mm
-            void destFit  (Page* page);
-            void destFitB (Page* page);
-            void destFitH (Page* page, double top );
-            void destFitV (Page* page, double left);
-            void destFitBH(Page* page, double top );
-            void destFitBV(Page* page, double left);
-            void destXYZ  (Page* page, double left , double top, double zoom);
-            void destFitR (Page* page, double left , double bottom,
+            void dest_fit   (Page* page);
+            void dest_fit_b (Page* page);
+            void dest_fit_h (Page* page, double top );
+            void dest_fit_v (Page* page, double left);
+            void dest_fit_bh(Page* page, double top );
+            void dest_fit_bv(Page* page, double left);
+            void dest_xyz   (Page* page, double left , double top, double zoom);
+            void dest_fit_r (Page* page, double left , double bottom,
                                                                         double right, double top);
 
-            void destURI(const char* uri); // External Web Link
+            void dest_uri(const char* uri); // External Web Link
     };
 }
 //------------------------------------------------------------------------------

@@ -88,24 +88,24 @@ void String::set(
 }
 //------------------------------------------------------------------------------
 
-void String::setUnicode(const char* string){
-    bool hasUnicode = false;
+void String::set_unicode(const char* string){
+    bool has_unicode = false;
 
     u16string utf16 = utfConverter.toUtf16(string);
 
-    std::string utf16_BE;
+    std::string utf16_be;
 
-    utf16_BE.append(1, (char)((uint8_t)254));
-    utf16_BE.append(1, (char)((uint8_t)255));
+    utf16_be.append(1, (char)((uint8_t)254));
+    utf16_be.append(1, (char)((uint8_t)255));
 
     for(int n = 0; utf16[n]; n++){
-        if(utf16[n] >= 0x80) hasUnicode = true;
-        utf16_BE.append(1, (char)((uint8_t)(utf16[n] >> 8   )));
-        utf16_BE.append(1, (char)((uint8_t)(utf16[n] &  0xFF)));
+        if(utf16[n] >= 0x80) has_unicode = true;
+        utf16_be.append(1, (char)((uint8_t)(utf16[n] >> 8   )));
+        utf16_be.append(1, (char)((uint8_t)(utf16[n] &  0xFF)));
     }
 
-    if(hasUnicode) set(utf16_BE.c_str(), utf16_BE.length());
-    else           set(string);
+    if(has_unicode) set(utf16_be.c_str(), utf16_be.length());
+    else            set(string);
 }
 //------------------------------------------------------------------------------
 
@@ -115,12 +115,12 @@ bool String::empty(){
 //------------------------------------------------------------------------------
 
 
-int String::getLength(){
+int String::get_length(){
     return value.length() + 2;
 }
 //------------------------------------------------------------------------------
 
-int String::getOutput(char* buffer){
+int String::get_output(char* buffer){
     unsigned n;
 
     buffer[0] = '(';

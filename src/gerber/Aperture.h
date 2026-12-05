@@ -46,28 +46,28 @@ namespace gerber {
 
             Type type;
 
-            Render* renderList;
-            Render* lastRender;
+            Render* render_list;
+            Render* last_render;
 
             void add(Render* render);
 
-            void renderHole();
-            void renderObround();
-            void renderCircle();
-            void renderPolygon();
-            void renderRectangle();
+            void render_hole();
+            void render_obround();
+            void render_circle();
+            void render_polygon();
+            void render_rectangle();
 
-            void renderAperture();
+            void render_aperture();
 
             // Standard Aperture (not Custom) modifiers
-            double dimensionX; // Also used for outside diameter of circles
-            double dimensionY;
-            double holeX; // For no hole, make this negative
-            double holeY; // For a round hole make this negative
+            double dimension_x; // Also used for outside diameter of circles
+            double dimension_y;
+            double hole_x; // For no hole, make this negative
+            double hole_y; // For a round hole make this negative
 
             // Regular Polygon additional modifiers
-            int    sideCount; // Number of sides
-            double rotation;  // Degrees of rotaion (rotate the whole thing CCW)
+            int    side_count; // Number of sides
+            double rotation;   // Degrees of rotaion (rotate the whole thing CCW)
 
         public:
             Aperture();
@@ -88,18 +88,18 @@ namespace gerber {
             void polygon  (double w, int    n, double a); // Width; Side count; Rotation
 
             // Holes
-            void holeCircle   (double d);
-            void holeRectangle(double w, double h);
+            void hole_circle   (double d);
+            void hole_rectangle(double w, double h);
 
             // ApertureMacro: Modifiers is a null-terminated array
             // The user must free Macro
             // Modifiers is copied, so the original can be reused for something else
-            void useMacro(Macro* macro, double* modifiers, int modifierCount);
+            void use_macro(Macro* macro, double* modifiers, int modifier_count);
 
             // Used to determine if it is a basic shape or not
-            bool solidObround();
-            bool solidCircle();
-            bool solidRectangle();
+            bool solid_obround();
+            bool solid_circle();
+            bool solid_rectangle();
 
             // Linked list of render commands
             // Memory freed automatically

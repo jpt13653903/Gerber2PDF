@@ -36,14 +36,14 @@ namespace pdf {
             Number number[4];
 
         public:
-            void fit  (Page* page);
-            void fitB (Page* page);
-            void fitH (Page* page, double top );
-            void fitV (Page* page, double left);
-            void fitBH(Page* page, double top );
-            void fitBV(Page* page, double left);
-            void xyz  (Page* page, double left , double top, double zoom);
-            void fitR (Page* page, double left , double bottom,
+            void fit   (Page* page);
+            void fit_b (Page* page);
+            void fit_h (Page* page, double top );
+            void fit_v (Page* page, double left);
+            void fit_bh(Page* page, double top );
+            void fit_bv(Page* page, double left);
+            void xyz   (Page* page, double left , double top, double zoom);
+            void fit_r (Page* page, double left , double bottom,
                                    double right, double top);
     };
 }

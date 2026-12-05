@@ -40,12 +40,12 @@ namespace pdf {
         public: // Functions
             Rectangle();
 
-            void setA4();
-            void setA4Landscape();
+            void set_a4();
+            void set_a4_landscape();
             void set_mm(double left, double bottom, double right, double top);
             void set   (double left, double bottom, double right, double top);
 
-            bool hasArea();
+            bool has_area();
     };
 }
 //------------------------------------------------------------------------------

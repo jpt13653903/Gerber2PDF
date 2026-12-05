@@ -23,10 +23,10 @@ using namespace pdf;
 //------------------------------------------------------------------------------
 
 Dictionary::Dictionary(){
-    first   = last = 0;
-    count   = 0;
-    oneLine = false;
-    indent  = 0;
+    first    = last = 0;
+    count    = 0;
+    one_line = false;
+    indent   = 0;
 }
 //------------------------------------------------------------------------------
 
@@ -46,7 +46,7 @@ void Dictionary::clear(){
 }
 //------------------------------------------------------------------------------
 
-void Dictionary::addEntry(const char* property, Object* value){
+void Dictionary::add_entry(const char* property, Object* value){
     // Search for duplicates
     Element* temp = first;
     while(temp){
@@ -72,34 +72,34 @@ void Dictionary::addEntry(const char* property, Object* value){
 }
 //------------------------------------------------------------------------------
 
-int Dictionary::getCount(){
+int Dictionary::get_count(){
     return count;
 }
 //------------------------------------------------------------------------------
 
-int Dictionary::getLength(){
+int Dictionary::get_length(){
     int      r    = 2;
     Element* temp = first;
 
     while(temp){
-        if(oneLine || temp->property.equal("Subtype")){
+        if(one_line || temp->property.equal("Subtype")){
             if(r > 2) r++; // Space between entries
         }else{
             r += indent+2; // Newline and indent
         }
-        r += temp->property.getLength();
+        r += temp->property.get_length();
         r ++; // Space
-        r += temp->value  ->getLength();
+        r += temp->value  ->get_length();
         temp = temp->next;
     }
-    if(!oneLine) r += indent+1; // Newline and Indent
+    if(!one_line) r += indent+1; // Newline and Indent
     r += 2;
 
     return r;
 }
 //------------------------------------------------------------------------------
 
-int Dictionary::getOutput(char* buffer){
+int Dictionary::get_output(char* buffer){
     int      j;
     int      i    = 0;
     Element* temp = first;
@@ -108,19 +108,19 @@ int Dictionary::getOutput(char* buffer){
     buffer[i++] = '<';
 
     while(temp){
-        if(oneLine || temp->property.equal("Subtype")){
+        if(one_line || temp->property.equal("Subtype")){
             if(i > 2) buffer[i++] = ' ';
         }else{
             buffer[i++] = '\n';
             for(j = 0; j <= indent; j++) buffer[i++] = ' ';
         }
-        i   += temp->property.getOutput(buffer + i);
+        i   += temp->property.get_output(buffer + i);
         buffer[i++] = ' ';
-        i   += temp->value->getOutput(buffer + i);
+        i   += temp->value->get_output(buffer + i);
         temp = temp->next;
     }
 
-    if(!oneLine){
+    if(!one_line){
         buffer[i++] = '\n';
         for(j = 0; j < indent; j++) buffer[i++] = ' ';
     }

@@ -43,10 +43,10 @@ namespace pdf {
 
             void clear   ();
             void add     (Object* object);
-            int  getCount();
+            int  get_count();
 
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

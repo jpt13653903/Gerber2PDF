@@ -33,8 +33,8 @@ namespace pdf {
         private:
             Dictionary dictionary;
 
-            Number currentStrokeAlpha;
-            Number currentFillAlpha;
+            Number current_stroke_alpha;
+            Number current_fill_alpha;
 
         public:
             Name name; // Do not use the name directly

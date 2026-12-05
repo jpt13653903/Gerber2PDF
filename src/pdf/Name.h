@@ -41,8 +41,8 @@ namespace pdf {
             bool equal     (const char* string); // Compares directly (no sanitisation)
             bool equivalent(const char* string); // Compares with sanitisation
 
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

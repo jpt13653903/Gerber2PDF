@@ -28,23 +28,23 @@ using namespace pdf;
 #define pi 3.141592653589793238463
 //------------------------------------------------------------------------------
 
-Contents::Contents(bool useCMYK){
-    this->useCMYK = useCMYK;
+Contents::Contents(bool use_cmyk){
+    this->use_cmyk = use_cmyk;
 
-    currentFont = 0;
-    fontSize    = 0;
+    current_font = 0;
+    font_size    = 0;
 
     X = Y = 0;
 }
 //------------------------------------------------------------------------------
 
 void Contents::push(){
-    addLine("q");
+    add_line("q");
 }
 //------------------------------------------------------------------------------
 
 void Contents::pop(){
-    addLine("Q");
+    add_line("Q");
 }
 //------------------------------------------------------------------------------
 
@@ -52,17 +52,17 @@ void Contents::opaque(Opaque* opaque){
     int l;
     char* buffer;
 
-    l = opaque->name.getLength();
+    l = opaque->name.get_length();
     buffer = new char[l+4];
 
-    l = opaque->name.getOutput(buffer);
+    l = opaque->name.get_output(buffer);
 
     buffer[l++] = ' ';
     buffer[l++] = 'g';
     buffer[l++] = 's';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
@@ -85,33 +85,33 @@ void Contents::cm(
     ne = e;
     nf = f;
 
-    l = na.getLength() + 1 +
-        nb.getLength() + 1 +
-        nc.getLength() + 1 +
-        nd.getLength() + 1 +
-        ne.getLength() + 1 +
-        nf.getLength();
+    l = na.get_length() + 1 +
+        nb.get_length() + 1 +
+        nc.get_length() + 1 +
+        nd.get_length() + 1 +
+        ne.get_length() + 1 +
+        nf.get_length();
     buffer = new char[l+4];
 
-    l  = na.getOutput(buffer);
+    l  = na.get_output(buffer);
     buffer[l++] = ' ';
-    l += nb.getOutput(buffer+l);
+    l += nb.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += nc.getOutput(buffer+l);
+    l += nc.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += nd.getOutput(buffer+l);
+    l += nd.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += ne.getOutput(buffer+l);
+    l += ne.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += nf.getOutput(buffer+l);
+    l += nf.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'c';
     buffer[l++] = 'm';
     buffer[l++] = 0;
 
-    if(append) addLine     (buffer);
-    else       addLineFront(buffer);
+    if(append) add_line     (buffer);
+    else       add_line_front(buffer);
 
     delete[] buffer;
 }
@@ -168,70 +168,70 @@ void Contents::skew(double alpha, double beta){
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineWidth(double width){
+void Contents::line_width(double width){
     int l;
     Number n;
     char* buffer;
 
     n = width;
 
-    l = n.getLength();
+    l = n.get_length();
     buffer = new char[l+3];
 
-    n.getOutput(buffer);
+    n.get_output(buffer);
     buffer[l++] = ' ';
     buffer[l++] = 'w';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineCap(CapStyle style){
+void Contents::line_cap(CapStyle style){
     int l;
     Number n;
     char* buffer;
 
     n = (int)style;
 
-    l = n.getLength();
+    l = n.get_length();
     buffer = new char[l+3];
 
-    n.getOutput(buffer);
+    n.get_output(buffer);
     buffer[l++] = ' ';
     buffer[l++] = 'J';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineJoin(JoinStyle style){
+void Contents::line_join(JoinStyle style){
     int l;
     Number n;
     char* buffer;
 
     n = (int)style;
 
-    l = n.getLength();
+    l = n.get_length();
     buffer = new char[l+3];
 
-    n.getOutput(buffer);
+    n.get_output(buffer);
     buffer[l++] = ' ';
     buffer[l++] = 'j';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineStyle(double on, double off, double phase){
+void Contents::line_style(double on, double off, double phase){
     int l;
     Number a, b, c;
     char* buffer;
@@ -240,29 +240,29 @@ void Contents::lineStyle(double on, double off, double phase){
     b = off;
     c = phase;
 
-    l = 1 + a.getLength() + 1 + b.getLength() + 2 + c.getLength();
+    l = 1 + a.get_length() + 1 + b.get_length() + 2 + c.get_length();
     buffer = new char[l+3];
 
     l = 0;
     buffer[l++] = '[';
-    l += a.getOutput(buffer+l);
+    l += a.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
     buffer[l++] = ']';
     buffer[l++] = ' ';
-    l += c.getOutput(buffer+l);
+    l += c.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'd';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineStyle(double* on, double* off, int count, double phase){
+void Contents::line_style(double* on, double* off, int count, double phase){
     int        j, l;
     Number* n;
     char*      buffer;
@@ -272,35 +272,35 @@ void Contents::lineStyle(double* on, double* off, int count, double phase){
     l = 1;
     for(j = 0; j < count; j++){
         n[j*2] = on[j];
-        l += n[j*2].getLength();
+        l += n[j*2].get_length();
         l++;
         n[j*2+1] = off[j];
-        l += n[j*2+1].getLength();
+        l += n[j*2+1].get_length();
         l++;
     }
     n[j*2] = phase;
     l++;
-    l += n[j*2].getLength();
+    l += n[j*2].get_length();
 
     buffer = new char[l+3];
 
     l = 0;
     buffer[l++] = '[';
     for(j = 0; j < count; j++){
-        l += n[j*2].getOutput(buffer+l);
+        l += n[j*2].get_output(buffer+l);
         buffer[l++] = ' ';
-        l += n[j*2+1].getOutput(buffer+l);
+        l += n[j*2+1].get_output(buffer+l);
         if(j < count-1) buffer[l++] = ' ';
     }
     buffer[l++] = ']';
     buffer[l++] = ' ';
-    l += n[j*2].getOutput(buffer+l);
+    l += n[j*2].get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'd';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
     delete[] n;
@@ -308,7 +308,7 @@ void Contents::lineStyle(double* on, double* off, int count, double phase){
 //------------------------------------------------------------------------------
 
 // https://www.101computing.net/cmyk-to-rgb-conversion-algorithm/
-void Contents::rgb_to_CMYK(
+void Contents::rgb_to_cmyk(
     double  red , double  green  , double  blue,
     double& cyan, double& magenta, double& yellow, double& black
 ){
@@ -331,7 +331,7 @@ void Contents::rgb_to_CMYK(
 //------------------------------------------------------------------------------
 
 // https://www.101computing.net/cmyk-to-rgb-conversion-algorithm/
-void Contents::cmyk_to_RGB(
+void Contents::cmyk_to_rgb(
     double  cyan, double  magenta, double  yellow, double  black,
     double& red , double& green  , double& blue
 ){
@@ -347,11 +347,11 @@ void Contents::cmyk_to_RGB(
 }
 //------------------------------------------------------------------------------
 
-void Contents::strokeColour(double red, double green, double blue){
-    if(useCMYK){
+void Contents::stroke_colour(double red, double green, double blue){
+    if(use_cmyk){
         double c, m, y, k;
-        rgb_to_CMYK(red, green, blue, c, m, y, k);
-        strokeColour(c, m, y, k);
+        rgb_to_cmyk(red, green, blue, c, m, y, k);
+        stroke_colour(c, m, y, k);
         return;
     }
 
@@ -363,31 +363,31 @@ void Contents::strokeColour(double red, double green, double blue){
     g = green;
     b = blue;
 
-    l = r.getLength() + 1 + g.getLength() + 1 + b.getLength();
+    l = r.get_length() + 1 + g.get_length() + 1 + b.get_length();
     buffer = new char[l+4];
 
-    l  = r.getOutput(buffer);
+    l  = r.get_output(buffer);
     buffer[l++] = ' ';
-    l += g.getOutput(buffer+l);
+    l += g.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'R';
     buffer[l++] = 'G';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::strokeColour(double cyan, double magenta, double yellow, double black){
-    if(!useCMYK){
+void Contents::stroke_colour(double cyan, double magenta, double yellow, double black){
+    if(!use_cmyk){
         double r, g, b;
-        cmyk_to_RGB(cyan, magenta, yellow, black, r, g, b);
-        strokeColour(r, g, b);
+        cmyk_to_rgb(cyan, magenta, yellow, black, r, g, b);
+        stroke_colour(r, g, b);
         return;
     }
 
@@ -400,32 +400,32 @@ void Contents::strokeColour(double cyan, double magenta, double yellow, double b
     y = yellow;
     k = black;
 
-    l = c.getLength() + 1 + m.getLength() + 1 + y.getLength() + 1 + k.getLength();
+    l = c.get_length() + 1 + m.get_length() + 1 + y.get_length() + 1 + k.get_length();
     buffer = new char[l+3];
 
-    l  = c.getOutput(buffer);
+    l  = c.get_output(buffer);
     buffer[l++] = ' ';
-    l += m.getOutput(buffer+l);
+    l += m.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += y.getOutput(buffer+l);
+    l += y.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += k.getOutput(buffer+l);
+    l += k.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'K';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::fillColour(double red, double green, double blue){
-    if(useCMYK){
+void Contents::fill_colour(double red, double green, double blue){
+    if(use_cmyk){
         double c, m, y, k;
-        rgb_to_CMYK(red, green, blue, c, m, y, k);
-        fillColour(c, m, y, k);
+        rgb_to_cmyk(red, green, blue, c, m, y, k);
+        fill_colour(c, m, y, k);
         return;
     }
 
@@ -437,31 +437,31 @@ void Contents::fillColour(double red, double green, double blue){
     g = green;
     b = blue;
 
-    l = r.getLength() + 1 + g.getLength() + 1 + b.getLength();
+    l = r.get_length() + 1 + g.get_length() + 1 + b.get_length();
     buffer = new char[l+4];
 
-    l  = r.getOutput(buffer);
+    l  = r.get_output(buffer);
     buffer[l++] = ' ';
-    l += g.getOutput(buffer+l);
+    l += g.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'r';
     buffer[l++] = 'g';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::fillColour(double cyan, double magenta, double yellow, double black){
-    if(!useCMYK){
+void Contents::fill_colour(double cyan, double magenta, double yellow, double black){
+    if(!use_cmyk){
         double r, g, b;
-        cmyk_to_RGB(cyan, magenta, yellow, black, r, g, b);
-        fillColour(r, g, b);
+        cmyk_to_rgb(cyan, magenta, yellow, black, r, g, b);
+        fill_colour(r, g, b);
         return;
     }
 
@@ -474,29 +474,29 @@ void Contents::fillColour(double cyan, double magenta, double yellow, double bla
     y = yellow;
     k = black;
 
-    l = c.getLength() + 1 + m.getLength() + 1 + y.getLength() + 1 + k.getLength();
+    l = c.get_length() + 1 + m.get_length() + 1 + y.get_length() + 1 + k.get_length();
     buffer = new char[l+3];
 
-    l  = c.getOutput(buffer);
+    l  = c.get_output(buffer);
     buffer[l++] = ' ';
-    l += m.getOutput(buffer+l);
+    l += m.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += y.getOutput(buffer+l);
+    l += y.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += k.getOutput(buffer+l);
+    l += k.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'k';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
 // Finds the bezier control points for a best fit to an arc centered at (0, 0)
-void findControlPoints(
+void find_control_points(
     double  x1, double  y1, // Start point
     double  a ,             // Angle
     double* x2, double* y2, // Control point 1
@@ -586,26 +586,26 @@ void Contents::rectangle(double x, double y, double w, double h){
     c = w;
     d = h;
 
-    l = a.getLength() + 1 +
-        b.getLength() + 1 +
-        c.getLength() + 1 +
-        d.getLength() ;
+    l = a.get_length() + 1 +
+        b.get_length() + 1 +
+        c.get_length() + 1 +
+        d.get_length() ;
     buffer = new char[l+4];
 
-    l  = a.getOutput(buffer);
+    l  = a.get_output(buffer);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += c.getOutput(buffer+l);
+    l += c.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += d.getOutput(buffer+l);
+    l += d.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'r';
     buffer[l++] = 'e';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     X = x;
     Y = y;
@@ -615,7 +615,7 @@ void Contents::rectangle(double x, double y, double w, double h){
 //------------------------------------------------------------------------------
 
 void Contents::circle(double x, double y, double r){
-    beginLine(x+r, y     );
+    begin_line(x+r, y     );
     arc      (x  , y, 360);
 }
 //------------------------------------------------------------------------------
@@ -625,25 +625,25 @@ void Contents::ellipse(double x, double y, double rx, double ry){
     double x2, y2; // Bezier Control 2
     double x3, y3; // End
 
-    beginLine(x+rx, y);
+    begin_line(x+rx, y);
 
-    findControlPoints(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
     bezier(x+x1, y+y1/rx*ry, x+x2, y+y2/rx*ry, x+x3, y+y3/rx*ry);
     Y = y+y3;
 
-    findControlPoints(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
     bezier(x+x1, y+y1/rx*ry, x+x2, y+y2/rx*ry, x+x3, y+y3/rx*ry);
 
-    findControlPoints(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
     bezier(x+x1, y+y1/rx*ry, x+x2, y+y2/rx*ry, x+x3, y+y3/rx*ry);
     Y = y+y3;
 
-    findControlPoints(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, 90, &x1, &y1, &x2, &y2, &x3, &y3);
     bezier(x+x1, y+y1/rx*ry, x+x2, y+y2/rx*ry, x+x3, y+y3/rx*ry);
 }
 //------------------------------------------------------------------------------
 
-void Contents::beginLine(double x, double y){
+void Contents::begin_line(double x, double y){
     int l;
     Number a, b;
     char* buffer;
@@ -651,18 +651,18 @@ void Contents::beginLine(double x, double y){
     a = x;
     b = y;
 
-    l = a.getLength() + 1 + b.getLength();
+    l = a.get_length() + 1 + b.get_length();
     buffer = new char[l+3];
 
-    l  = a.getOutput(buffer);
+    l  = a.get_output(buffer);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'm';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     X = x;
     Y = y;
@@ -679,18 +679,18 @@ void Contents::line(double x, double y){
     a = x;
     b = y;
 
-    l = a.getLength() + 1 + b.getLength();
+    l = a.get_length() + 1 + b.get_length();
     buffer = new char[l+3];
 
-    l  = a.getOutput(buffer);
+    l  = a.get_output(buffer);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'l';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     X = x;
     Y = y;
@@ -713,13 +713,13 @@ void Contents::arc(double x, double y, double a){
         return;
     }
 
-    findControlPoints(X-x, Y-y, a, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, a, &x1, &y1, &x2, &y2, &x3, &y3);
 
     bezier(x+x1, y+y1, x+x2, y+y2, x+x3, y+y3);
 }
 //------------------------------------------------------------------------------
 
-void Contents::arcTo(double x, double y, double a, double ex, double ey){
+void Contents::arc_to(double x, double y, double a, double ex, double ey){
     double x1, y1; // Bezier Control 1
     double x2, y2; // Bezier Control 2
     double x3, y3; // End
@@ -729,11 +729,11 @@ void Contents::arcTo(double x, double y, double a, double ex, double ey){
     if(fabs(a) > 45.001){ // Slightly large so that the circle has 4 segments
         a /= 2.0;
         arc  (x, y, a);
-        arcTo(x, y, a, ex, ey);
+        arc_to(x, y, a, ex, ey);
         return;
     }
 
-    findControlPoints(X-x, Y-y, a, &x1, &y1, &x2, &y2, &x3, &y3);
+    find_control_points(X-x, Y-y, a, &x1, &y1, &x2, &y2, &x3, &y3);
 
     static bool once = false;
     if(!once){
@@ -762,31 +762,31 @@ void Contents::bezier(
     e =   x;
     f =   y;
 
-    l = a.getLength() + 1 +
-        b.getLength() + 1 +
-        c.getLength() + 1 +
-        d.getLength() + 1 +
-        e.getLength() + 1 +
-        f.getLength() ;
+    l = a.get_length() + 1 +
+        b.get_length() + 1 +
+        c.get_length() + 1 +
+        d.get_length() + 1 +
+        e.get_length() + 1 +
+        f.get_length() ;
     buffer = new char[l+3];
 
-    l  = a.getOutput(buffer);
+    l  = a.get_output(buffer);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += c.getOutput(buffer+l);
+    l += c.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += d.getOutput(buffer+l);
+    l += d.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += e.getOutput(buffer+l);
+    l += e.get_output(buffer+l);
     buffer[l++] = ' ';
-    l += f.getOutput(buffer+l);
+    l += f.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'c';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     X = x;
     Y = y;
@@ -796,37 +796,37 @@ void Contents::bezier(
 //------------------------------------------------------------------------------
 
 void Contents::close(){
-    addLine("h");
+    add_line("h");
 }
 //------------------------------------------------------------------------------
 
 void Contents::stroke(){
-    addLine("S");
+    add_line("S");
 }
 //------------------------------------------------------------------------------
 
 void Contents::fill(){
-    addLine("f");
+    add_line("f");
 }
 //------------------------------------------------------------------------------
 
-void Contents::fillEvenOdd(){
-    addLine("f*");
+void Contents::fill_even_odd(){
+    add_line("f*");
 }
 //------------------------------------------------------------------------------
 
-void Contents::fillStroke(){
-    addLine("B");
+void Contents::fill_stroke(){
+    add_line("B");
 }
 //------------------------------------------------------------------------------
 
 void Contents::clip(){
-    addLine("W* n");
+    add_line("W* n");
 }
 //------------------------------------------------------------------------------
 
-void Contents::beginText(){
-    addLine("BT");
+void Contents::begin_text(){
+    add_line("BT");
 }
 //------------------------------------------------------------------------------
 
@@ -836,24 +836,24 @@ void Contents::font(Font* font, double size){
 
     Number number;
 
-    currentFont = font;
-    fontSize    = size;
+    current_font = font;
+    font_size    = size;
 
     number = size;
 
-    l = font->name.getLength() + 1 + number.getLength();
+    l = font->name.get_length() + 1 + number.get_length();
     buffer = new char[l+4];
 
-    l  = font->name.getOutput(buffer);
+    l  = font->name.get_output(buffer);
     buffer[l++] = ' ';
-    l += number.getOutput(buffer+l);
+    l += number.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'T';
     buffer[l++] = 'f';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
@@ -867,28 +867,28 @@ void Contents::raise(double raise){
 
     number = raise;
 
-    l = number.getLength();
+    l = number.get_length();
     buffer = new char[l+4];
 
-    l = number.getOutput(buffer);
+    l = number.get_output(buffer);
 
     buffer[l++] = ' ';
     buffer[l++] = 'T';
     buffer[l++] = 's';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::textPos_mm(double x, double y){
-    textPos(x/25.4*72, y/25.4*72);
+void Contents::text_pos_mm(double x, double y){
+    text_pos(x/25.4*72, y/25.4*72);
 }
 //------------------------------------------------------------------------------
 
-void Contents::textPos(double x, double y){
+void Contents::text_pos(double x, double y){
     int   l;
     char* buffer;
 
@@ -897,25 +897,25 @@ void Contents::textPos(double x, double y){
     a = x;
     b = y;
 
-    l = a.getLength() + 1 + b.getLength();
+    l = a.get_length() + 1 + b.get_length();
     buffer = new char[l+4];
 
-    l  = a.getOutput(buffer);
+    l  = a.get_output(buffer);
     buffer[l++] = ' ';
-    l += b.getOutput(buffer+l);
+    l += b.get_output(buffer+l);
 
     buffer[l++] = ' ';
     buffer[l++] = 'T';
     buffer[l++] = 'd';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
-void Contents::lineSpacing(double spacing){
+void Contents::line_spacing(double spacing){
     int   l;
     char* buffer;
 
@@ -923,17 +923,17 @@ void Contents::lineSpacing(double spacing){
 
     number = spacing;
 
-    l = number.getLength();
+    l = number.get_length();
     buffer = new char[l+4];
 
-    l = number.getOutput(buffer);
+    l = number.get_output(buffer);
 
     buffer[l++] = ' ';
     buffer[l++] = 'T';
     buffer[l++] = 'L';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
@@ -956,7 +956,7 @@ void Contents::text(const char* text, int length){
     Number number;
 
     for(j = 1; j < length; j++){
-        if(currentFont->metrics.kerning(text[j-1], text[j]) != 0.0){
+        if(current_font->metrics.kerning(text[j-1], text[j]) != 0.0){
             kerning = true;
             break;
         }
@@ -964,7 +964,7 @@ void Contents::text(const char* text, int length){
 
     string.set(text, length);
 
-    l = string.getLength();
+    l = string.get_length();
     buffer = new char[l*10];
 
     if(kerning){
@@ -972,17 +972,17 @@ void Contents::text(const char* text, int length){
         buffer[l++] = '[';
         j = 0;
         for(q = 1; q < length; q++){
-            offset = currentFont->metrics.kerning(text[q-1], text[q]);
+            offset = current_font->metrics.kerning(text[q-1], text[q]);
             if(offset != 0.0){
                 string.set(text+j, q-j);
                 number = -offset;
-                l += string.getOutput(buffer + l);
-                l += number.getOutput(buffer + l);
+                l += string.get_output(buffer + l);
+                l += number.get_output(buffer + l);
                 j = q;
             }
         }
         string.set(text+j, q-j);
-        l += string.getOutput(buffer + l);
+        l += string.get_output(buffer + l);
         buffer[l++] = ']';
         buffer[l++] = ' ';
         buffer[l++] = 'T';
@@ -990,54 +990,54 @@ void Contents::text(const char* text, int length){
         buffer[l++] = 0;
 
     }else{ // No kerning
-        l = string.getOutput(buffer);
+        l = string.get_output(buffer);
         buffer[l++] = ' ';
         buffer[l++] = 'T';
         buffer[l++] = 'j';
         buffer[l++] = 0;
     }
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
 //------------------------------------------------------------------------------
 
 void Contents::subscript(const char* text){
-    if(!currentFont) return;
+    if(!current_font) return;
 
-    int prevSize = fontSize;
+    int prev_size = font_size;
 
-    font(currentFont, fontSize*0.7);
-    raise(-1.5/7.0*fontSize);
+    font(current_font, font_size*0.7);
+    raise(-1.5/7.0*font_size);
     Contents::text(text);
     raise(0);
 
-    font(currentFont, prevSize);
+    font(current_font, prev_size);
 }
 //------------------------------------------------------------------------------
 
 void Contents::superscript(const char* text){
-    if(!currentFont) return;
+    if(!current_font) return;
 
-    int prevSize = fontSize;
+    int prev_size = font_size;
 
-    font(currentFont, fontSize*0.7);
-    raise(0.52*fontSize);
+    font(current_font, font_size*0.7);
+    raise(0.52*font_size);
     Contents::text(text);
     raise(0);
 
-    font(currentFont, prevSize);
+    font(current_font, prev_size);
 }
 //------------------------------------------------------------------------------
 
-void Contents::newLine(){
-    addLine("T*");
+void Contents::new_line(){
+    add_line("T*");
 }
 //------------------------------------------------------------------------------
 
-void Contents::endText(){
-    addLine("ET");
+void Contents::end_text(){
+    add_line("ET");
 }
 //------------------------------------------------------------------------------
 
@@ -1045,16 +1045,16 @@ void Contents::form(Form* form){
     int l;
     char* buffer;
 
-    l = form->name.getLength();
+    l = form->name.get_length();
     buffer = new char[l+4];
 
-    form->name.getOutput(buffer);
+    form->name.get_output(buffer);
     buffer[l++] = ' ';
     buffer[l++] = 'D';
     buffer[l++] = 'o';
     buffer[l++] = 0;
 
-    addLine(buffer);
+    add_line(buffer);
 
     delete[] buffer;
 }
@@ -1067,16 +1067,16 @@ void Contents::image(Image* image, double scale){
     push();
         Contents::scale(image->width_mm*scale, image->height_mm*scale);
 
-        l = image->name.getLength();
+        l = image->name.get_length();
         buffer = new char[l+4];
 
-        image->name.getOutput(buffer);
+        image->name.get_output(buffer);
         buffer[l++] = ' ';
         buffer[l++] = 'D';
         buffer[l++] = 'o';
         buffer[l++] = 0;
 
-        addLine(buffer);
+        add_line(buffer);
     pop();
 
     delete[] buffer;

@@ -28,8 +28,8 @@ Catalogue::Catalogue(){
     pages    = 0;
     outlines = 0;
 
-    setPageLayout(PageLayout::SinglePage);
-    setPageMode  (PageMode::UseOutlines);
+    set_page_layout(PageLayout::SinglePage);
+    set_page_mode  (PageMode::UseOutlines);
 
     update();
 }
@@ -38,80 +38,80 @@ Catalogue::Catalogue(){
 void Catalogue::update(){
     dictionary.clear();
 
-                  dictionary.addEntry("Type"      , &type      );
-    if(pages   ){ dictionary.addEntry("Pages"     ,  pages     ); }
-    if(outlines){ dictionary.addEntry("Outlines"  ,  outlines  ); }
-                  dictionary.addEntry("PageMode"  , &pageMode  );
-                  dictionary.addEntry("PageLayout", &pageLayout);
+                  dictionary.add_entry("Type"      , &type       );
+    if(pages   ){ dictionary.add_entry("Pages"     ,  pages      ); }
+    if(outlines){ dictionary.add_entry("Outlines"  ,  outlines   ); }
+                  dictionary.add_entry("PageMode"  , &page_mode  );
+                  dictionary.add_entry("PageLayout", &page_layout);
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setPages(Pages* pages){
+void Catalogue::set_pages(Pages* pages){
     Catalogue::pages = pages;
     update();
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setOutlines(Outlines* outlines){
+void Catalogue::set_outlines(Outlines* outlines){
     Catalogue::outlines = outlines;
     update();
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setPageLayout(PageLayout layout){
+void Catalogue::set_page_layout(PageLayout layout){
     switch(layout){
         case PageLayout::SinglePage:
-            pageLayout.set("SinglePage");
+            page_layout.set("SinglePage");
             break;
 
         case PageLayout::OneColumn:
-            pageLayout.set("OneColumn");
+            page_layout.set("OneColumn");
             break;
 
         case PageLayout::TwoColumnLeft:
-            pageLayout.set("TwoColumnLeft");
+            page_layout.set("TwoColumnLeft");
             break;
 
         case PageLayout::TwoColumnRight:
-            pageLayout.set("TwoColumnRight");
+            page_layout.set("TwoColumnRight");
             break;
 
         case PageLayout::TwoPageLeft:
-            pageLayout.set("TwoPageLeft");
+            page_layout.set("TwoPageLeft");
             break;
 
         case PageLayout::TwoPageRight:
-            pageLayout.set("TwoPageRight");
+            page_layout.set("TwoPageRight");
             break;
 
         default:
-            pageLayout.set("SinglePage");
+            page_layout.set("SinglePage");
             break;
 
     };
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setPageMode(PageMode mode){
+void Catalogue::set_page_mode(PageMode mode){
     switch(mode){
         case PageMode::UseNone:
-            pageMode.set("UseNone");
+            page_mode.set("UseNone");
             break;
 
         case PageMode::UseOutlines:
-            pageMode.set("UseOutlines");
+            page_mode.set("UseOutlines");
             break;
 
         case PageMode::UseThumbs:
-            pageMode.set("UseThumbs");
+            page_mode.set("UseThumbs");
             break;
 
         case PageMode::FullScreen:
-            pageMode.set("FullScreen");
+            page_mode.set("FullScreen");
             break;
 
         default:
-            pageMode.set("UseNone");
+            page_mode.set("UseNone");
             break;
     }
 }

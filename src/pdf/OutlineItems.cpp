@@ -23,9 +23,9 @@ using namespace pdf;
 //------------------------------------------------------------------------------
 
 OutlineItems::OutlineItems(){
-    colourArray.add(&red);
-    colourArray.add(&green);
-    colourArray.add(&blue);
+    colour_array.add(&red);
+    colour_array.add(&green);
+    colour_array.add(&blue);
 
     update();
 }
@@ -38,17 +38,17 @@ void OutlineItems::update(){
 
     if(red      .value != 0.0 ||
        green    .value != 0.0 ||
-       blue     .value != 0.0 ) dictionary.addEntry("C", &colourArray);
-    if(fontFlags.value != 0.0 ) dictionary.addEntry("F", &fontFlags);
+       blue     .value != 0.0 ) dictionary.add_entry("C", &colour_array);
+    if(font_flags.value != 0.0 ) dictionary.add_entry("F", &font_flags);
 
-    if(dest .getCount()){ dictionary.addEntry("Dest"  , &dest  ); }
-    if(prev            ){ dictionary.addEntry("Prev"  ,  prev  ); }
-    if(next            ){ dictionary.addEntry("Next"  ,  next  ); }
-    if(last            ){ dictionary.addEntry("Last"  ,  last  ); }
-    if(first           ){ dictionary.addEntry("First" ,  first ); }
-                                                dictionary.addEntry("Title" , &title );
-    if(count.value != 0){ dictionary.addEntry("Count" , &count ); }
-    if(parent          ){ dictionary.addEntry("Parent",  parent); }
+    if(dest .get_count()){ dictionary.add_entry("Dest" , &dest  ); }
+    if(prev            ){ dictionary.add_entry("Prev"  ,  prev  ); }
+    if(next            ){ dictionary.add_entry("Next"  ,  next  ); }
+    if(last            ){ dictionary.add_entry("Last"  ,  last  ); }
+    if(first           ){ dictionary.add_entry("First" ,  first ); }
+                                                dictionary.add_entry("Title" , &title );
+    if(count.value != 0){ dictionary.add_entry("Count" , &count ); }
+    if(parent          ){ dictionary.add_entry("Parent",  parent); }
 }
 //------------------------------------------------------------------------------
 
@@ -62,60 +62,60 @@ void OutlineItems::colour(double red, double green, double blue){
 //------------------------------------------------------------------------------
 
 void OutlineItems::italic(){
-    int f     = fontFlags.value;
+    int f     = font_flags.value;
     f        |= 1;
-    fontFlags = f;
+    font_flags = f;
 
     update();
 }
 //------------------------------------------------------------------------------
 
 void OutlineItems::bold(){
-    int f     = fontFlags.value;
+    int f     = font_flags.value;
     f        |= 2;
-    fontFlags = f;
+    font_flags = f;
 
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFit(Page* page){
+void OutlineItems::dest_fit(Page* page){
     dest.fit(page);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitB(Page* page){
-    dest.fitB(page);
+void OutlineItems::dest_fit_b(Page* page){
+    dest.fit_b(page);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitH(Page* page, double top){
-    dest.fitH(page, top);
+void OutlineItems::dest_fit_h(Page* page, double top){
+    dest.fit_h(page, top);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitV(Page* page, double left){
-    dest.fitV(page, left);
+void OutlineItems::dest_fit_v(Page* page, double left){
+    dest.fit_v(page, left);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitBH(Page* page, double top){
-    dest.fitBH(page, top);
+void OutlineItems::dest_fit_bh(Page* page, double top){
+    dest.fit_bh(page, top);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitBV(Page* page, double left){
-    dest.fitBV(page, left);
+void OutlineItems::dest_fit_bv(Page* page, double left){
+    dest.fit_bv(page, left);
     update();
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destXYZ(
+void OutlineItems::dest_xyz(
     Page* page,
     double   left,
     double   top,
@@ -126,14 +126,14 @@ void OutlineItems::destXYZ(
 }
 //------------------------------------------------------------------------------
 
-void OutlineItems::destFitR(
+void OutlineItems::dest_fit_r(
     Page* page,
     double   left,
     double   bottom,
     double   right,
     double   top
 ){
-    dest.fitR(page, left, bottom, right, top);
+    dest.fit_r(page, left, bottom, right, top);
     update();
 }
 //------------------------------------------------------------------------------

@@ -69,20 +69,20 @@ class PDF{
         pdf::String keywords;
         pdf::String creator;
         pdf::String producer;
-        pdf::String creationDate;
+        pdf::String creation_date;
 
         pdf::Catalogue catalogue;
 
         // Adds an indirect object to the object list
-        void addIndirect(pdf::Indirect* indirect);
+        void add_indirect(pdf::Indirect* indirect);
 
         // Use this to add all the components of the Type1 font to the Indirect list
-        void addType1Font(pdf::Type1Font* font);
+        void add_type1_font(pdf::Type1Font* font);
 
         // Define the font in full before calling this function
-        void addType3Font(pdf::Type3Font* font);
+        void add_type3_font(pdf::Type3Font* font);
 
-        void writePDF    (const char * fileName);
+        void write_pdf    (const char * file_name);
 };
 //------------------------------------------------------------------------------
 

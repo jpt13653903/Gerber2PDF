@@ -31,8 +31,8 @@ namespace pdf {
                      Object();
             virtual ~Object();
 
-            virtual int getLength(); // Returns the minimum length of the buffer.
-            virtual int getOutput(char*  buffer); // Returns the string of it's contents.
+            virtual int get_length(); // Returns the minimum length of the buffer.
+            virtual int get_output(char*  buffer); // Returns the string of it's contents.
     };
 }
 //------------------------------------------------------------------------------

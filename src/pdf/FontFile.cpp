@@ -29,13 +29,13 @@ FontFile::FontFile(){
 
 void FontFile::update(){
     dictionary.clear();
-    dictionary.addEntry("Length" , &length );
+    dictionary.add_entry("Length" , &length );
 
-    if(!filter.empty()) dictionary.addEntry("Filter", &filter);
+    if(!filter.empty()) dictionary.add_entry("Filter", &filter);
 
-    dictionary.addEntry("Length1", &length1);
-    dictionary.addEntry("Length2", &length2);
-    dictionary.addEntry("Length3", &length3);
+    dictionary.add_entry("Length1", &length1);
+    dictionary.add_entry("Length2", &length2);
+    dictionary.add_entry("Length3", &length3);
 }
 //------------------------------------------------------------------------------
 
@@ -48,7 +48,7 @@ bool FontFile::starts(const char* s1, const char* s2){
 }
 //------------------------------------------------------------------------------
 
-void FontFile::calculateLengths(char* buffer, int length){
+void FontFile::calculate_lengths(char* buffer, int length){
     // Length1: length in bytes of the clear-text portion
     // Length2: length in bytes of the encrypted portion
     // Length3: length in bytes of the fixed-content portion
@@ -74,18 +74,18 @@ void FontFile::calculateLengths(char* buffer, int length){
 }
 //------------------------------------------------------------------------------
 
-bool FontFile::loadPFB(const char* fileName){
+bool FontFile::load_pfb(const char* file_name){
     int   length;
     char* buffer;
     FileWrapper file;
 
-    if(file.open(fileName, FileWrapper::Access::Read)){
+    if(file.open(file_name, FileWrapper::Access::Read)){
         length = file.getSize();
         buffer = new char[length];
         file.read(buffer, length);
-        addBinary((unsigned char*)buffer, length);
+        add_binary((unsigned char*)buffer, length);
         file.close();
-        calculateLengths(buffer, length);
+        calculate_lengths(buffer, length);
         delete[] buffer;
         return true;
 

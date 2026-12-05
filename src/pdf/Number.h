@@ -32,7 +32,7 @@
 namespace pdf {
     class Number : public Object{
         private:
-            int integerPart;
+            int integer_part;
 
         public:
             Number();
@@ -41,8 +41,8 @@ namespace pdf {
 
             double value;
 
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

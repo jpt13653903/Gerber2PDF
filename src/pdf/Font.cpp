@@ -25,7 +25,7 @@ using namespace pdf;
 Font::Font(const char* name){
     object = &dictionary;
 
-    winANSI = false;
+    win_ansi = false;
 
     type    .set("Font");
     subtype .set("Type1");
@@ -33,71 +33,71 @@ Font::Font(const char* name){
 
     Font::name.set(name);
 
-    setFont(StandardFont::TimesRoman);
+    set_font(StandardFont::TimesRoman);
 }
 //------------------------------------------------------------------------------
 
 void Font::update(){
     dictionary.clear();
-    dictionary.addEntry("Type"    , &type);
-    dictionary.addEntry("Subtype" , &subtype);
-    dictionary.addEntry("BaseFont", &baseFont);
+    dictionary.add_entry("Type"    , &type);
+    dictionary.add_entry("Subtype" , &subtype);
+    dictionary.add_entry("BaseFont", &base_font);
 
-    if(winANSI) dictionary.addEntry("Encoding", &encoding);
+    if(win_ansi) dictionary.add_entry("Encoding", &encoding);
 }
 //------------------------------------------------------------------------------
 
-void Font::setFont(StandardFont font){
+void Font::set_font(StandardFont font){
     switch(font){
         case StandardFont::TimesRoman:
-            baseFont.set("Times-Roman");
+            base_font.set("Times-Roman");
             break;
         case StandardFont::TimesBold:
-            baseFont.set("Times-Bold");
+            base_font.set("Times-Bold");
             break;
         case StandardFont::TimesItalic:
-            baseFont.set("Times-Italic");
+            base_font.set("Times-Italic");
             break;
         case StandardFont::TimesBoldItalic:
-            baseFont.set("Times-BoldItalic");
+            base_font.set("Times-BoldItalic");
             break;
 
         case StandardFont::Helvetica:
-            baseFont.set("Helvetica");
+            base_font.set("Helvetica");
             break;
         case StandardFont::HelveticaBold:
-            baseFont.set("Helvetica-Bold");
+            base_font.set("Helvetica-Bold");
             break;
         case StandardFont::HelveticaOblique:
-            baseFont.set("Helvetica-Oblique");
+            base_font.set("Helvetica-Oblique");
             break;
         case StandardFont::HelveticaBoldOblique:
-            baseFont.set("Helvetica-BoldOblique");
+            base_font.set("Helvetica-BoldOblique");
             break;
 
         case StandardFont::Courier:
-            baseFont.set("Courier");
+            base_font.set("Courier");
             break;
         case StandardFont::CourierBold:
-            baseFont.set("Courier-Bold");
+            base_font.set("Courier-Bold");
             break;
         case StandardFont::CourierOblique:
-            baseFont.set("Courier-Oblique");
+            base_font.set("Courier-Oblique");
             break;
         case StandardFont::CourierBoldOblique:
-            baseFont.set("Courier-BoldOblique");
+            base_font.set("Courier-BoldOblique");
             break;
 
         case StandardFont::Symbol:
-            baseFont.set("Symbol");
-            winANSI = false;
+            base_font.set("Symbol");
+            win_ansi = false;
             break;
         case StandardFont::ZapfDingbats:
-            baseFont.set("ZapfDingbats");
-            winANSI = false;
+            base_font.set("ZapfDingbats");
+            win_ansi = false;
             break;
         default:
-            baseFont.set("Times-Roman");
+            base_font.set("Times-Roman");
             break;
     }
 
@@ -105,9 +105,9 @@ void Font::setFont(StandardFont font){
 }
 //------------------------------------------------------------------------------
 
-void Font::setWinANSI(){
-    winANSI = true;
-    metrics.setWinANSI();
+void Font::set_win_ansi(){
+    win_ansi = true;
+    metrics.set_win_ansi();
     update();
 }
 //------------------------------------------------------------------------------

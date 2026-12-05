@@ -28,35 +28,35 @@ FontDescriptor::FontDescriptor(){
 
     object = &dictionary;
 
-    dictionary.addEntry("Type"       , &type);
-    dictionary.addEntry("Flags"      , &flags);
-    dictionary.addEntry("StemV"      , &stemV);
-    dictionary.addEntry("Ascent"     , &ascent);
-    dictionary.addEntry("Descent"    , &descent);
-    dictionary.addEntry("XHeight"    , &xHeight);
-    dictionary.addEntry("FontName"   , &fontName);
-    dictionary.addEntry("FontBBox"   , &fontBBox);
-    dictionary.addEntry("FontFile"   , &fontFile);
-    dictionary.addEntry("CapHeight"  , &capHeight);
-    dictionary.addEntry("ItalicAngle", &italicAngle);
+    dictionary.add_entry("Type"       , &type);
+    dictionary.add_entry("Flags"      , &flags);
+    dictionary.add_entry("StemV"      , &stem_v);
+    dictionary.add_entry("Ascent"     , &ascent);
+    dictionary.add_entry("Descent"    , &descent);
+    dictionary.add_entry("XHeight"    , &x_height);
+    dictionary.add_entry("FontName"   , &font_name);
+    dictionary.add_entry("FontBBox"   , &font_bbox);
+    dictionary.add_entry("FontFile"   , &font_file);
+    dictionary.add_entry("CapHeight"  , &cap_height);
+    dictionary.add_entry("ItalicAngle", &italic_angle);
 }
 //------------------------------------------------------------------------------
 
-void FontDescriptor::loadMetrics(FontMetrics* metrics){
+void FontDescriptor::load_metrics(FontMetrics* metrics){
     if(!metrics) return;
 
-    fontName.set(metrics->fontName);
+    font_name.set(metrics->font_name);
 
-    fontBBox.set(
+    font_bbox.set(
         metrics->box.left,
         metrics->box.bottom,
         metrics->box.right,
         metrics->box.top
     );
 
-    ascent    = metrics->box.top;
-    descent   = metrics->box.bottom;
-    capHeight = metrics->height('M');
-    xHeight   = metrics->height('x');
+    ascent     = metrics->box.top;
+    descent    = metrics->box.bottom;
+    cap_height = metrics->height('M');
+    x_height   = metrics->height('x');
 }
 //------------------------------------------------------------------------------

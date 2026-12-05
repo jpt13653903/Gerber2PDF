@@ -30,21 +30,21 @@
 namespace pdf {
     class PNG : public Image {
         private:
-            Dictionary decodeParms;
+            Dictionary decode_parms;
             Number     predictor;
             Number     colours;
-            bool       interpolateImage;
+            bool       interpolate_image;
 
             void update();
-            void removeAlpha();
+            void remove_alpha();
             void decode(const unsigned char* buffer, unsigned length);
 
         public:
             PNG(const char* name);
 
-            void setInterpolate(bool interpolate);
+            void set_interpolate(bool interpolate);
 
-            bool loadFromFile(const char* filename);
+            bool load_from_file(const char* filename);
     };
 }
 //------------------------------------------------------------------------------

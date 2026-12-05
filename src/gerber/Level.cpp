@@ -25,55 +25,55 @@ using namespace gerber;
 #define pi 3.141592653589793238463
 //------------------------------------------------------------------------------
 
-Level::Level(Level* previousLevel, Unit units){
-    name       = 0;
-    renderList = 0;
-    lastRender = 0;
-    next       = 0;
+Level::Level(Level* previous_level, Unit units){
+    name        = 0;
+    render_list = 0;
+    last_render = 0;
+    next        = 0;
 
-    currentAperture = 0;
+    current_aperture = 0;
 
     left   =  1e3;
     bottom =  1e3;
     right  = -1e3;
     top    = -1e3;
 
-    countX = countY = 1;
-    stepX  = stepY  = 0.0;
+    count_x = count_y = 1;
+    step_x  = step_y  = 0.0;
 
     path          = false;
     negative      = false;
     relative      = false;
     incremental   = false;
     multiquadrant = false;
-    outlineFill   = false;
+    outline_fill  = false;
 
-    fX = fY = pX = pY = X = Y = I = J = 0.0;
+    f_x = f_y = p_x = p_y = X = Y = I = J = 0.0;
 
     this->units   = units;
     exposure      = Exposure::Off;
     interpolation = Interpolation::Linear;
 
-    if(previousLevel){
-        setName(previousLevel->name);
+    if(previous_level){
+        set_name(previous_level->name);
 
-        exposure        = previousLevel->exposure;
-        currentAperture = previousLevel->currentAperture;
+        exposure         = previous_level->exposure;
+        current_aperture = previous_level->current_aperture;
 
-        multiquadrant = previousLevel->multiquadrant;
-        interpolation = previousLevel->interpolation;
-        pX            = previousLevel->pX;
-        pY            = previousLevel->pY;
-         X            = previousLevel-> X;
-         Y            = previousLevel-> Y;
+        multiquadrant = previous_level->multiquadrant;
+        interpolation = previous_level->interpolation;
+        p_x           = previous_level->p_x;
+        p_y           = previous_level->p_y;
+         X            = previous_level-> X;
+         Y            = previous_level-> Y;
 
-        countX = previousLevel->countX;
-        countY = previousLevel->countY;
-        stepX  = previousLevel->stepX;
-        stepY  = previousLevel->stepY;
+        count_x = previous_level->count_x;
+        count_y = previous_level->count_y;
+        step_x  = previous_level->step_x;
+        step_y  = previous_level->step_y;
 
-        negative = previousLevel->negative;
-        path     = previousLevel->path;
+        negative = previous_level->negative;
+        path     = previous_level->path;
     }
 }
 //------------------------------------------------------------------------------
@@ -83,9 +83,9 @@ Level::~Level(){
 
     if(next) delete next;
 
-    while(renderList){
-        temp       = renderList;
-        renderList = renderList->next;
+    while(render_list){
+        temp        = render_list;
+        render_list = render_list->next;
         delete temp;
     }
 
@@ -93,7 +93,7 @@ Level::~Level(){
 }
 //------------------------------------------------------------------------------
 
-void Level::setName(const char* name){
+void Level::set_name(const char* name){
     int j;
 
     if(this->name) delete this->name;
@@ -120,14 +120,14 @@ double Level::get_mm(double number){
 void Level::add(Render* render){
     render->next = 0;
 
-    if(renderList) lastRender->next = render;
-    else           renderList       = render;
+    if(render_list) last_render->next = render;
+    else            render_list       = render;
 
-    lastRender = render;
+    last_render = render;
 }
 //------------------------------------------------------------------------------
 
-Render* Level::addNew(Command command){
+Render* Level::add_new(Command command){
     Render* temp = new Render;
     temp->command = command;
     add(temp);
@@ -135,35 +135,35 @@ Render* Level::addNew(Command command){
 }
 //------------------------------------------------------------------------------
 
-void Level::move(unsigned lineNumber){
+void Level::move(unsigned line_number){
     Render* temp;
 
     if(path){
-        if(outlineFill){
-            if(fX != pX || fY != pY){
+        if(outline_fill){
+            if(f_x != p_x || f_y != p_y){
                 if(warnings) printf(
                     "Line %d - Warning: Deprecated feature: Open contours\n",
-                    lineNumber
+                    line_number
                 );
-                addNew(Command::Close);
+                add_new(Command::Close);
             }
-            temp = addNew(Command::Fill);
-            temp->end.X = pX;
-            temp->end.Y = pY;
+            temp = add_new(Command::Fill);
+            temp->end.X = p_x;
+            temp->end.Y = p_y;
 
         }else{
-            temp = addNew(Command::Stroke);
-            temp->end.X = pX;
-            temp->end.Y = pY;
+            temp = add_new(Command::Stroke);
+            temp->end.X = p_x;
+            temp->end.Y = p_y;
         }
     }
 
     path = false;
 
-    fX = get_mm(X);
-    fY = get_mm(Y);
-    pX = fX;
-    pY = fY;
+    f_x = get_mm(X);
+    f_y = get_mm(Y);
+    p_x = f_x;
+    p_y = f_y;
 }
 //------------------------------------------------------------------------------
 
@@ -173,16 +173,16 @@ void Level::line(){
     double l, b, r, t;
 
     if(!path){
-        l = pX;
-        b = pY;
-        r = pX;
-        t = pY;
+        l = p_x;
+        b = p_y;
+        r = p_x;
+        t = p_y;
 
-        if(currentAperture && !outlineFill){
-            l += currentAperture->left;
-            b += currentAperture->bottom;
-            r += currentAperture->right;
-            t += currentAperture->top;
+        if(current_aperture && !outline_fill){
+            l += current_aperture->left;
+            b += current_aperture->bottom;
+            r += current_aperture->right;
+            t += current_aperture->top;
         }
 
         if(left   > l) left   = l;
@@ -190,39 +190,39 @@ void Level::line(){
         if(right  < r) right  = r;
         if(top    < t) top    = t;
 
-        temp = addNew(Command::BeginLine);
-        temp->end.X = temp->X = pX;
-        temp->end.Y = temp->Y = pY;
+        temp = add_new(Command::BeginLine);
+        temp->end.X = temp->X = p_x;
+        temp->end.Y = temp->Y = p_y;
 
     }else{
         if(
-            pX == get_mm(X) && pY == get_mm(Y) &&
-            I  == 0.0       && J  == 0.0
+            p_x == get_mm(X) && p_y == get_mm(Y) &&
+            I   == 0.0       && J   == 0.0
         ) return;
     }
     path = true;
 
     switch(interpolation){
         case Interpolation::Linear:
-            temp = addNew(Command::Line);
+            temp = add_new(Command::Line);
             temp->end.X = temp->X = get_mm(X);
             temp->end.Y = temp->Y = get_mm(Y);
             break;
 
         case Interpolation::Linear10X:
-            temp = addNew(Command::Line);
+            temp = add_new(Command::Line);
             temp->end.X = temp->X = get_mm(X)*10.0;
             temp->end.Y = temp->Y = get_mm(Y)*10.0;
             break;
 
         case Interpolation::Linear0_1X:
-            temp = addNew(Command::Line);
+            temp = add_new(Command::Line);
             temp->end.X = temp->X = get_mm(X)*0.1;
             temp->end.Y = temp->Y = get_mm(Y)*0.1;
             break;
 
         case Interpolation::Linear0_01X:
-            temp = addNew(Command::Line);
+            temp = add_new(Command::Line);
             temp->end.X = temp->X = get_mm(X)*0.01;
             temp->end.Y = temp->Y = get_mm(Y)*0.01;
             break;
@@ -236,19 +236,19 @@ void Level::line(){
             break;
     }
 
-    pX = get_mm(X);
-    pY = get_mm(Y);
+    p_x = get_mm(X);
+    p_y = get_mm(Y);
 
-    l = pX;
-    b = pY;
-    r = pX;
-    t = pY;
+    l = p_x;
+    b = p_y;
+    r = p_x;
+    t = p_y;
 
-    if(currentAperture && !outlineFill){
-        l += currentAperture->left;
-        b += currentAperture->bottom;
-        r += currentAperture->right;
-        t += currentAperture->top;
+    if(current_aperture && !outline_fill){
+        l += current_aperture->left;
+        b += current_aperture->bottom;
+        r += current_aperture->right;
+        t += current_aperture->top;
     }
 
     if(left   > l) left   = l;
@@ -258,7 +258,7 @@ void Level::line(){
 }
 //------------------------------------------------------------------------------
 
-double Level::getAngle(
+double Level::get_angle(
     double x1, double y1, // Start, relative to center
     double x2, double y2  // End, relative to center
 ){
@@ -296,17 +296,17 @@ void Level::arc(){
     Render* temp;
 
     if(multiquadrant){
-        x3 = pX + get_mm(I);
-        y3 = pY + get_mm(J);
+        x3 = p_x + get_mm(I);
+        y3 = p_y + get_mm(J);
 
-        x1 = pX - x3;
-        y1 = pY - y3;
+        x1 = p_x - x3;
+        y1 = p_y - y3;
         x2 = get_mm(X) - x3;
         y2 = get_mm(Y) - y3;
 
     }else{
         int    t, T;
-        double i[4], j[4], error, minError;
+        double i[4], j[4], error, min_error;
 
         i[0] = get_mm(I); j[0] = get_mm(J);
         i[1] = -i[0]    ; j[1] =  j[0];
@@ -315,17 +315,17 @@ void Level::arc(){
 
         // Find the best match for the centre coordinates
         // by minimising the error function.
-        T = 0; minError = 1.0 / 0.0;
+        T = 0; min_error = 1.0 / 0.0;
         for(t = 0; t < 4; t++){
-            x3 = pX + i[t];
-            y3 = pY + j[t];
+            x3 = p_x + i[t];
+            y3 = p_y + j[t];
 
-            x1 = pX - x3;
-            y1 = pY - y3;
+            x1 = p_x - x3;
+            y1 = p_y - y3;
             x2 = get_mm(X) - x3;
             y2 = get_mm(Y) - y3;
 
-            a = getAngle(x1, y1, x2, y2);
+            a = get_angle(x1, y1, x2, y2);
             if(interpolation == Interpolation::ClockwiseCircular){
                 if(a > 0.0) continue;
             }else{ // CCW
@@ -333,28 +333,28 @@ void Level::arc(){
             }
 
             error = fabs((x1*x1 + y1*y1) - (x2*x2 + y2*y2));
-            if(error < minError){
-                T        = t;
-                minError = error;
+            if(error < min_error){
+                T         = t;
+                min_error = error;
             }
         }
-        x3 = pX + i[T];
-        y3 = pY + j[T];
+        x3 = p_x + i[T];
+        y3 = p_y + j[T];
 
-        x1 = pX - x3;
-        y1 = pY - y3;
+        x1 = p_x - x3;
+        y1 = p_y - y3;
         x2 = get_mm(X) - x3;
         y2 = get_mm(Y) - y3;
     }
 
-    a = getAngle(x1, y1, x2, y2);
+    a = get_angle(x1, y1, x2, y2);
 
-    temp = addNew(Command::Arc);
+    temp = add_new(Command::Arc);
     temp->X = x3;
     temp->Y = y3;
     temp->A = a;
-    temp->end.X = pX = get_mm(X);
-    temp->end.Y = pY = get_mm(Y);
+    temp->end.X = p_x = get_mm(X);
+    temp->end.Y = p_y = get_mm(Y);
 
     // Calculate bounding box
     int    j;
@@ -377,11 +377,11 @@ void Level::arc(){
         d += dd;
     }
 
-    if(currentAperture && !outlineFill){
-        l += currentAperture->left;
-        b += currentAperture->bottom;
-        r += currentAperture->right;
-        t += currentAperture->top;
+    if(current_aperture && !outline_fill){
+        l += current_aperture->left;
+        b += current_aperture->bottom;
+        r += current_aperture->right;
+        t += current_aperture->top;
     }
 
     if(left   > l) left   = l;
@@ -402,15 +402,15 @@ void Level::flash(){
     // pX = Get_mm(X);
     // pY = Get_mm(Y);
 
-    temp = addNew(Command::Flash);
-    temp->X = pX;
-    temp->Y = pY;
+    temp = add_new(Command::Flash);
+    temp->X = p_x;
+    temp->Y = p_y;
 
-    if(currentAperture){
-        l = pX + currentAperture->left;
-        b = pY + currentAperture->bottom;
-        r = pX + currentAperture->right;
-        t = pY + currentAperture->top;
+    if(current_aperture){
+        l = p_x + current_aperture->left;
+        b = p_y + current_aperture->bottom;
+        r = p_x + current_aperture->right;
+        t = p_y + current_aperture->top;
 
         if(left   > l) left   = l;
         if(bottom > b) bottom = b;
@@ -420,50 +420,50 @@ void Level::flash(){
 }
 //------------------------------------------------------------------------------
 
-void Level::apertureSelect(Aperture* aperture, unsigned lineNumber){
+void Level::aperture_select(Aperture* aperture, unsigned line_number){
     Render* temp;
 
     exposure = Exposure::Off;
-    move(lineNumber);
+    move(line_number);
 
-    temp = addNew(Command::ApertureSelect);
-    temp->aperture  = aperture;
-    currentAperture = aperture;
+    temp = add_new(Command::ApertureSelect);
+    temp->aperture   = aperture;
+    current_aperture = aperture;
 }
 //------------------------------------------------------------------------------
 
-void Level::outlineBegin(unsigned lineNumber){
+void Level::outline_begin(unsigned line_number){
     exposure = Exposure::Off;
-    move(lineNumber);
+    move(line_number);
 
-    addNew(Command::BeginOutline);
+    add_new(Command::BeginOutline);
 
-    outlineFill = true;
+    outline_fill = true;
 }
 //------------------------------------------------------------------------------
 
-void Level::outlineEnd(unsigned lineNumber){
+void Level::outline_end(unsigned line_number){
     exposure = Exposure::Off;
-    move(lineNumber);
+    move(line_number);
 
-    addNew(Command::EndOutline);
+    add_new(Command::EndOutline);
 
-    outlineFill = false;
+    outline_fill = false;
 }
 //------------------------------------------------------------------------------
 
-void Level::run(unsigned lineNumber){
+void Level::run(unsigned line_number){
     switch(exposure){
         case Exposure::On:
             line();
             break;
 
         case Exposure::Off:
-            move(lineNumber);
+            move(line_number);
             break;
 
         case Exposure::Flash:
-            move(lineNumber);
+            move(line_number);
             flash();
             exposure = Exposure::Off;
             break;
@@ -477,30 +477,30 @@ void Level::run(unsigned lineNumber){
 //------------------------------------------------------------------------------
 
 Render* Level::render(){
-    return renderList;
+    return render_list;
 }
 //------------------------------------------------------------------------------
 
 void Level::Segment::add(Render* command){
     closed = false;
 
-    if(lastCommand) lastCommand->next = command;
-    else            commandList       = command;
+    if(last_command) last_command->next = command;
+    else             command_list       = command;
 
-    lastCommand = command;
+    last_command = command;
 }
 //------------------------------------------------------------------------------
 
-bool Level::Segment::isClosed(){
+bool Level::Segment::is_closed(){
     if(closed) return true;
-    if(!lastCommand) return false;
+    if(!last_command) return false;
 
-    assert(commandList->command == Command::BeginLine);
-    assert(lastCommand->command == Command::Line ||
-           lastCommand->command == Command::Arc  );
+    assert(command_list->command == Command::BeginLine);
+    assert(last_command->command == Command::Line ||
+           last_command->command == Command::Arc  );
 
-    if(lastCommand->end.X == commandList->X &&
-       lastCommand->end.Y == commandList->Y){
+    if(last_command->end.X == command_list->X &&
+       last_command->end.Y == command_list->Y){
         closed = true;
         return true;
     }
@@ -516,25 +516,25 @@ void swap(double& A, double& B){
 //------------------------------------------------------------------------------
 
 void Level::Segment::reverse(){
-    if(isClosed()) return; // Don't bother reversing closed loops
-    if(!commandList) return;
+    if(is_closed()) return; // Don't bother reversing closed loops
+    if(!command_list) return;
 
-    Render* oldList = commandList;
-    commandList = lastCommand = 0;
+    Render* old_list = command_list;
+    command_list = last_command = 0;
 
-    Render* beginLine = oldList;
-    oldList = oldList->next;
-    lastCommand = oldList;
+    Render* begin_line = old_list;
+    old_list = old_list->next;
+    last_command = old_list;
 
-    assert(beginLine->command == Command::BeginLine);
+    assert(begin_line->command == Command::BeginLine);
 
-    double X = beginLine->X;
-    double Y = beginLine->Y;
+    double X = begin_line->X;
+    double Y = begin_line->Y;
 
     Render* command;
-    while(oldList){
-        command = oldList;
-        oldList = oldList->next;
+    while(old_list){
+        command = old_list;
+        old_list = old_list->next;
         command->next = 0;
 
         switch(command->command){
@@ -543,16 +543,16 @@ void Level::Segment::reverse(){
                 command->Y = Y;
                 swap(X, command->end.X);
                 swap(Y, command->end.Y);
-                command->next = commandList;
-                commandList   = command;
+                command->next = command_list;
+                command_list  = command;
                 break;
 
             case Command::Arc:
                 command->A *= -1;
                 swap(X, command->end.X);
                 swap(Y, command->end.Y);
-                command->next = commandList;
-                commandList = command;
+                command->next = command_list;
+                command_list = command;
                 break;
 
             default:
@@ -561,10 +561,10 @@ void Level::Segment::reverse(){
                 break;
         }
     }
-    beginLine->X = X;
-    beginLine->Y = Y;
-    beginLine->next = commandList;
-    commandList = beginLine;
+    begin_line->X = X;
+    begin_line->Y = Y;
+    begin_line->next = command_list;
+    command_list = begin_line;
 }
 //------------------------------------------------------------------------------
 
@@ -575,76 +575,76 @@ void Level::Segment::isolate(){
 }
 //------------------------------------------------------------------------------
 
-void Level::newSegment(){
+void Level::new_segment(){
     Segment* temp = new Segment;
 
-    if(lastSegment) lastSegment->next = temp;
-    else            segmentList       = temp;
+    if(last_segment) last_segment->next = temp;
+    else             segment_list       = temp;
 
-    temp->prev  = lastSegment;
-    lastSegment = temp;
+    temp->prev   = last_segment;
+    last_segment = temp;
 }
 //------------------------------------------------------------------------------
 
-void Level::extractSegments(){
-    Render* oldList = renderList;
-    renderList = lastRender = 0;
+void Level::extract_segments(){
+    Render* old_list = render_list;
+    render_list = last_render = 0;
 
-    bool isOutline = false;
+    bool is_outline = false;
 
     Render* command;
 
-    while(oldList){
-        command = oldList;
-        oldList = oldList->next;
+    while(old_list){
+        command = old_list;
+        old_list = old_list->next;
         command->next = 0;
 
         switch(command->command){
             case Command::BeginLine:
-                if(isOutline){
+                if(is_outline){
                     add(command);
                 }else{
-                    newSegment();
-                    lastSegment->add(command);
+                    new_segment();
+                    last_segment->add(command);
                 }
                 break;
 
             case Command::Line:
-                if(isOutline){
+                if(is_outline){
                     add(command);
                 }else{
-                    assert(lastSegment, newSegment());
-                    lastSegment->add(command);
+                    assert(last_segment, new_segment());
+                    last_segment->add(command);
                 }
                 break;
 
             case Command::Arc:
-                if(isOutline){
+                if(is_outline){
                     add(command);
                 }else{
-                    assert(lastSegment, newSegment());
-                    lastSegment->add(command);
+                    assert(last_segment, new_segment());
+                    last_segment->add(command);
                 }
                 break;
 
             case Command::Stroke:
-                assert(isOutline == false);
+                assert(is_outline == false);
                 delete command;
                 break;
 
             case Command::Close:
             case Command::Fill:
-                assert(isOutline == true);
+                assert(is_outline == true);
                 add(command);
                 break;
 
             case Command::BeginOutline:
-                isOutline = true;
+                is_outline = true;
                 add(command);
                 break;
 
             case Command::EndOutline:
-                isOutline = false;
+                is_outline = false;
                 add(command);
                 break;
 
@@ -665,20 +665,20 @@ void Level::extractSegments(){
 }
 //------------------------------------------------------------------------------
 
-Level::Segment* Level::findNeighbour(Segment* current){
-    if(!current->commandList) return 0;
-    if( current->isClosed() ) return 0;
+Level::Segment* Level::find_neighbour(Segment* current){
+    if(!current->command_list) return 0;
+    if( current->is_closed() ) return 0;
 
-    Segment* candidate = segmentList;
+    Segment* candidate = segment_list;
 
     while(candidate){
-        if(candidate != current && candidate->commandList && !candidate->isClosed()){
-            if(current->lastCommand->end.X == candidate->commandList->X &&
-                  current->lastCommand->end.Y == candidate->commandList->Y ){
+        if(candidate != current && candidate->command_list && !candidate->is_closed()){
+            if(current->last_command->end.X == candidate->command_list->X &&
+                  current->last_command->end.Y == candidate->command_list->Y ){
                 return candidate;
             }
-            if(current->lastCommand->end.X == candidate->lastCommand->end.X &&
-                  current->lastCommand->end.Y == candidate->lastCommand->end.Y ){
+            if(current->last_command->end.X == candidate->last_command->end.X &&
+                  current->last_command->end.Y == candidate->last_command->end.Y ){
                 candidate->reverse();
                 return candidate;
             }
@@ -690,35 +690,35 @@ Level::Segment* Level::findNeighbour(Segment* current){
     // Points are considered the same if they are closer than 1 μm.
     // This is required because many Gerber generators make rounding errors.
 
-    candidate = segmentList;
-    double dX, dY;
+    candidate = segment_list;
+    double d_x, d_y;
 
     while(candidate){
-        if(candidate != current && candidate->commandList && !candidate->isClosed()){
-            dX = fabs(current->lastCommand->end.X - candidate->commandList->X);
-            dY = fabs(current->lastCommand->end.Y - candidate->commandList->Y);
-            if(dX < 1e-3 && dY < 1e-3 ){
+        if(candidate != current && candidate->command_list && !candidate->is_closed()){
+            d_x = fabs(current->last_command->end.X - candidate->command_list->X);
+            d_y = fabs(current->last_command->end.Y - candidate->command_list->Y);
+            if(d_x < 1e-3 && d_y < 1e-3 ){
                 if(warnings) printf(
                     "Strokes2Fills - Warning: "
                     "Joining segments that are close, but not coincident:\n"
                     "    dX = %08.6lf mm (%07.5lf mil)\n"
                     "    dY = %08.6lf mm (%07.5lf mil)\n",
-                    dX, dX/25.4e-3,
-                    dY, dY/25.4e-3
+                    d_x, d_x/25.4e-3,
+                    d_y, d_y/25.4e-3
                 );
                 return candidate;
             }
-            dX = fabs(current->lastCommand->end.X - candidate->lastCommand->end.X);
-            dY = fabs(current->lastCommand->end.Y - candidate->lastCommand->end.Y);
-            if(dX < 1e-3 && dY < 1e-3 ){
+            d_x = fabs(current->last_command->end.X - candidate->last_command->end.X);
+            d_y = fabs(current->last_command->end.Y - candidate->last_command->end.Y);
+            if(d_x < 1e-3 && d_y < 1e-3 ){
                 candidate->reverse();
                 if(warnings) printf(
                     "Strokes2Fills - Warning: "
                     "Joining segments that are close, but not coincident:\n"
                     "    dX = %08.6lf mm (%07.5lf mil)\n"
                     "    dY = %08.6lf mm (%07.5lf mil)\n",
-                    dX, dX/25.4e-3,
-                    dY, dY/25.4e-3
+                    d_x, d_x/25.4e-3,
+                    d_y, d_y/25.4e-3
                 );
                 return candidate;
             }
@@ -729,24 +729,24 @@ Level::Segment* Level::findNeighbour(Segment* current){
 }
 //------------------------------------------------------------------------------
 
-void Level::joinSegments(){
-    Segment* current = segmentList;
-    Render* beginLine;
+void Level::join_segments(){
+    Segment* current = segment_list;
+    Render* begin_line;
 
     while(current){
-        Segment* neighbour = findNeighbour(current);
+        Segment* neighbour = find_neighbour(current);
 
         if(neighbour){
-            if(segmentList == neighbour) segmentList = segmentList->next;
-            if(lastSegment == neighbour) lastSegment = lastSegment->prev;
+            if(segment_list == neighbour) segment_list = segment_list->next;
+            if(last_segment == neighbour) last_segment = last_segment->prev;
             neighbour->isolate();
 
-            beginLine = neighbour->commandList;
-            neighbour->commandList = neighbour->commandList->next;
-            delete beginLine;
+            begin_line = neighbour->command_list;
+            neighbour->command_list = neighbour->command_list->next;
+            delete begin_line;
 
-            current->lastCommand->next = neighbour->commandList;
-            current->lastCommand       = neighbour->lastCommand;
+            current->last_command->next = neighbour->command_list;
+            current->last_command       = neighbour->last_command;
             delete neighbour;
 
         }else{
@@ -756,37 +756,37 @@ void Level::joinSegments(){
 }
 //------------------------------------------------------------------------------
 
-void Level::addSegments(){
+void Level::add_segments(){
     Segment* temp;
 
-    if(segmentList){
-        addNew(Command::BeginOutline);
+    if(segment_list){
+        add_new(Command::BeginOutline);
 
-        while(segmentList){
-            assert(segmentList->commandList);
-            assert(segmentList->commandList->command == Command::BeginLine);
+        while(segment_list){
+            assert(segment_list->command_list);
+            assert(segment_list->command_list->command == Command::BeginLine);
 
-            lastRender->next = segmentList->commandList;
-            lastRender       = segmentList->lastCommand;
+            last_render->next = segment_list->command_list;
+            last_render       = segment_list->last_command;
 
-            if(!segmentList->isClosed()) addNew(Command::Close);
+            if(!segment_list->is_closed()) add_new(Command::Close);
 
-            temp = segmentList;
-            segmentList = segmentList->next;
+            temp = segment_list;
+            segment_list = segment_list->next;
             temp->isolate();
             delete temp;
         }
-        lastSegment = 0;
+        last_segment = 0;
 
-        addNew(Command::Fill);
-        addNew(Command::EndOutline);
+        add_new(Command::Fill);
+        add_new(Command::EndOutline);
     }
 }
 //------------------------------------------------------------------------------
 
-void Level::convertStrokesToFills(){
-    extractSegments();
-    joinSegments();
-    addSegments();
+void Level::convert_strokes_to_fills(){
+    extract_segments();
+    join_segments();
+    add_segments();
 }
 //------------------------------------------------------------------------------

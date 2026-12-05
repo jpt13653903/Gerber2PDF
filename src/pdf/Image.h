@@ -34,8 +34,8 @@ namespace pdf {
         protected:
             Name   type;
             Name   subtype;
-            Name   colourSpace;
-            Number bitsPerColour;
+            Name   colour_space;
+            Number bits_per_colour;
             Bool   interpolate;
 
         protected:

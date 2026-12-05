@@ -23,65 +23,65 @@ using namespace pdf;
 //------------------------------------------------------------------------------
 
 CustomFont::CustomFont(const char* name) : Font(name){
-    widths.object = &widthsArray;
+    widths.object = &widths_array;
 
     dictionary.clear();
-    dictionary.addEntry("Type"          , &type);
-    dictionary.addEntry("Subtype"       , &subtype);
-    dictionary.addEntry("Widths"        , &widths);
-    dictionary.addEntry("LastChar"      , &lastChar);
-    dictionary.addEntry("BaseFont"      , &baseFont);
-    dictionary.addEntry("FirstChar"     , &firstChar);
-    dictionary.addEntry("FontDescriptor", &fontDescriptor);
+    dictionary.add_entry("Type"          , &type);
+    dictionary.add_entry("Subtype"       , &subtype);
+    dictionary.add_entry("Widths"        , &widths);
+    dictionary.add_entry("LastChar"      , &last_char);
+    dictionary.add_entry("BaseFont"      , &base_font);
+    dictionary.add_entry("FirstChar"     , &first_char);
+    dictionary.add_entry("FontDescriptor", &font_descriptor);
 
-    theWidths = 0;
+    the_widths = 0;
 }
 //------------------------------------------------------------------------------
 
 CustomFont::~CustomFont(){
-    if(theWidths) delete[] theWidths;
+    if(the_widths) delete[] the_widths;
 }
 //------------------------------------------------------------------------------
 
-void CustomFont::setWidths(){
+void CustomFont::set_widths(){
     int j;
-    int firstChar = 0;
-    int lastChar  = 0;
+    int first_char = 0;
+    int last_char  = 0;
 
-    firstChar = 0;
-    while(firstChar < 0x100 && !metrics.hasGlyph(firstChar)){
-        firstChar++;
+    first_char = 0;
+    while(first_char < 0x100 && !metrics.has_glyph(first_char)){
+        first_char++;
     }
 
-    lastChar = 0xFF;
-    while(lastChar >= 0 && !metrics.hasGlyph(lastChar)){
-        lastChar--;
+    last_char = 0xFF;
+    while(last_char >= 0 && !metrics.has_glyph(last_char)){
+        last_char--;
     }
-    if(lastChar < 0) lastChar = 0;
+    if(last_char < 0) last_char = 0;
 
-    if(firstChar > lastChar) firstChar = lastChar;
-    CustomFont::firstChar = firstChar;
-    CustomFont::lastChar  = lastChar;
+    if(first_char > last_char) first_char = last_char;
+    CustomFont::first_char = first_char;
+    CustomFont::last_char  = last_char;
 
-    if(theWidths) delete[] theWidths;
-    theWidths = new Number[lastChar - firstChar + 1];
+    if(the_widths) delete[] the_widths;
+    the_widths = new Number[last_char - first_char + 1];
 
-    for(j = firstChar; j <= lastChar; j++){
-        theWidths[j-firstChar] = metrics.advance(j);
-        widthsArray.add(&(theWidths[j-firstChar]));
+    for(j = first_char; j <= last_char; j++){
+        the_widths[j-first_char] = metrics.advance(j);
+        widths_array.add(&(the_widths[j-first_char]));
     }
 }
 //------------------------------------------------------------------------------
 
-void CustomFont::loadFont(const char* fileName){
+void CustomFont::load_font(const char* file_name){
     int   j;
     char* buffer;
 
-    for(j = 0; fileName[j]; j++);
+    for(j = 0; file_name[j]; j++);
     buffer = new char[j+5];
 
-    for(j = 0; fileName[j]; j++){
-        buffer[j] = fileName[j];
+    for(j = 0; file_name[j]; j++){
+        buffer[j] = file_name[j];
     }
     buffer[j++] = '.';
     buffer[j++] = 'a';
@@ -89,17 +89,17 @@ void CustomFont::loadFont(const char* fileName){
     buffer[j++] = 'm';
     buffer[j  ] = 0;
 
-    if(metrics.loadAFM(buffer)){
+    if(metrics.load_afm(buffer)){
         buffer[j-3] = 'p';
         buffer[j-2] = 'f';
         buffer[j-1] = 'b';
-        fontDescriptor.fontFile.loadPFB( buffer );
-        fontDescriptor.loadMetrics     (&metrics);
-        baseFont.set(metrics.fontName);
-        setWidths();
+        font_descriptor.font_file.load_pfb( buffer );
+        font_descriptor.load_metrics     (&metrics);
+        base_font.set(metrics.font_name);
+        set_widths();
     }
 
-    fontDescriptor.fontFile.deflate();
+    font_descriptor.font_file.deflate();
 
     delete[] buffer;
 }

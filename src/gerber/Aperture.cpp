@@ -29,38 +29,38 @@ Aperture::Aperture(){
     code = 0;
     type = Type::Circle;
 
-    dimensionX = -1.0;
-    dimensionY = -1.0;
-    holeX      = -1.0;
-    holeY      = -1.0;
+    dimension_x = -1.0;
+    dimension_y = -1.0;
+    hole_x      = -1.0;
+    hole_y      = -1.0;
 
     left   =  1e3;
     bottom =  1e3;
     right  = -1e3;
     top    = -1e3;
 
-    sideCount = 0;
-    rotation  = 0.0;
+    side_count = 0;
+    rotation   = 0.0;
 
-    renderList = 0;
-    lastRender = 0;
+    render_list = 0;
+    last_render = 0;
 }
 //------------------------------------------------------------------------------
 
 Aperture::~Aperture(){
     Render* temp;
 
-    while(renderList){
-        temp = renderList;
-        renderList = renderList->next;
+    while(render_list){
+        temp = render_list;
+        render_list = render_list->next;
         delete temp;
     }
 }
 //------------------------------------------------------------------------------
 
 void Aperture::circle(double d){
-    type       = Type::Circle;
-    dimensionX = d;
+    type        = Type::Circle;
+    dimension_x = d;
 
     left   = -d/2.0;
     bottom = -d/2.0;
@@ -70,9 +70,9 @@ void Aperture::circle(double d){
 //------------------------------------------------------------------------------
 
 void Aperture::rectangle(double w, double h){
-    type       = Type::Rectangle;
-    dimensionX = w;
-    dimensionY = h;
+    type        = Type::Rectangle;
+    dimension_x = w;
+    dimension_y = h;
 
     left   = -w/2.0;
     bottom = -h/2.0;
@@ -82,9 +82,9 @@ void Aperture::rectangle(double w, double h){
 //------------------------------------------------------------------------------
 
 void Aperture::obround(double w, double h){
-    type       = Type::Obround;
-    dimensionX = w;
-    dimensionY = h;
+    type        = Type::Obround;
+    dimension_x = w;
+    dimension_y = h;
 
     left   = -w/2.0;
     bottom = -h/2.0;
@@ -94,10 +94,10 @@ void Aperture::obround(double w, double h){
 //------------------------------------------------------------------------------
 
 void Aperture::polygon(double w, int n, double a){
-    type       = Type::Polygon;
-    dimensionX = w;
-    sideCount  = n;
-    rotation   = a;
+    type        = Type::Polygon;
+    dimension_x = w;
+    side_count  = n;
+    rotation    = a;
 
     left   = -w/2.0;
     bottom = -w/2.0;
@@ -106,22 +106,22 @@ void Aperture::polygon(double w, int n, double a){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::holeCircle(double d){
-    holeX =  d;
-    holeY = -1.0;
+void Aperture::hole_circle(double d){
+    hole_x =  d;
+    hole_y = -1.0;
 }
 //------------------------------------------------------------------------------
 
-void Aperture::holeRectangle(double w, double h){
-    holeX = w;
-    holeY = h;
+void Aperture::hole_rectangle(double w, double h){
+    hole_x = w;
+    hole_y = h;
 }
 //------------------------------------------------------------------------------
 
-void Aperture::useMacro(
+void Aperture::use_macro(
     Macro*  macro,
     double* modifiers,
-    int     modifierCount
+    int     modifier_count
 ){
     Render* render;
     double x, y, l, b, r, t;
@@ -129,11 +129,11 @@ void Aperture::useMacro(
 
     x = y = 0.0;
 
-    type       = Type::Macro;
-    renderList =  macro->render(modifiers, modifierCount);
+    type        = Type::Macro;
+    render_list =  macro->render(modifiers, modifier_count);
 
     // Calculate bounding box
-    render = renderList;
+    render = render_list;
     while(render){
         switch(render->command){
             case Command::Rectangle:
@@ -194,7 +194,7 @@ void Aperture::useMacro(
                 break;
         }
 
-        if(render == renderList){
+        if(render == render_list){
             left   = l;
             bottom = b;
             right  = r;
@@ -211,39 +211,39 @@ void Aperture::useMacro(
 }
 //------------------------------------------------------------------------------
 
-bool Aperture::solidObround(){
-    return(type == Type::Obround && holeX < 0.0 && holeY < 0.0);
+bool Aperture::solid_obround(){
+    return(type == Type::Obround && hole_x < 0.0 && hole_y < 0.0);
 }
 //------------------------------------------------------------------------------
 
-bool Aperture::solidCircle(){
-    return(type == Type::Circle && holeX < 0.0 && holeY < 0.0);
+bool Aperture::solid_circle(){
+    return(type == Type::Circle && hole_x < 0.0 && hole_y < 0.0);
 }
 //------------------------------------------------------------------------------
 
-bool Aperture::solidRectangle(){
-    return(type == Type::Rectangle && holeX < 0.0 && holeY < 0.0);
+bool Aperture::solid_rectangle(){
+    return(type == Type::Rectangle && hole_x < 0.0 && hole_y < 0.0);
 }
 //------------------------------------------------------------------------------
 
 void Aperture::add(Render* render){
-    if(renderList){
-        lastRender->next = render;
+    if(render_list){
+        last_render->next = render;
     }else{
-        renderList = render;
+        render_list = render;
     }
-    lastRender = render;
+    last_render = render;
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderHole(){
+void Aperture::render_hole(){
     Render* render;
 
-    if(holeX > 0.0){
-        if(holeY < 0.0){
+    if(hole_x > 0.0){
+        if(hole_y < 0.0){
             render = new Render;
             render->command = Command::BeginLine;
-            render->X       = holeX/2.0;
+            render->X       = hole_x/2.0;
             render->Y       = 0.0;
             add(render);
 
@@ -257,26 +257,26 @@ void Aperture::renderHole(){
         }else{
             render = new Render;
             render->command = Command::BeginLine;
-            render->X       =  holeX/2.0;
-            render->Y       = -holeY/2.0;
+            render->X       =  hole_x/2.0;
+            render->Y       = -hole_y/2.0;
             add(render);
 
             render = new Render;
             render->command = Command::Line;
-            render->X       = -holeX/2.0;
-            render->Y       = -holeY/2.0;
+            render->X       = -hole_x/2.0;
+            render->Y       = -hole_y/2.0;
             add(render);
 
             render = new Render;
             render->command = Command::Line;
-            render->X       = -holeX/2.0;
-            render->Y       =  holeY/2.0;
+            render->X       = -hole_x/2.0;
+            render->Y       =  hole_y/2.0;
             add(render);
 
             render = new Render;
             render->command = Command::Line;
-            render->X       = holeX/2.0;
-            render->Y       = holeY/2.0;
+            render->X       = hole_x/2.0;
+            render->Y       = hole_y/2.0;
             add(render);
 
             render = new Render;
@@ -287,14 +287,14 @@ void Aperture::renderHole(){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderObround(){
+void Aperture::render_obround(){
     Render* render;
 
     double r, t;
 
-    if(dimensionX > dimensionY){
-        r = dimensionY/2.0;
-        t = dimensionX/2.0 - r;
+    if(dimension_x > dimension_y){
+        r = dimension_y/2.0;
+        t = dimension_x/2.0 - r;
 
         render = new Render;
         render->command = Command::BeginLine;
@@ -323,8 +323,8 @@ void Aperture::renderObround(){
         add(render);
 
     }else{
-        r = dimensionX/2.0;
-        t = dimensionY/2.0 - r;
+        r = dimension_x/2.0;
+        t = dimension_y/2.0 - r;
 
         render = new Render;
         render->command = Command::BeginLine;
@@ -357,7 +357,7 @@ void Aperture::renderObround(){
     render->command = Command::Close;
     add(render);
 
-    renderHole();
+    render_hole();
 
     render = new Render;
     render->command = Command::Fill;
@@ -365,17 +365,17 @@ void Aperture::renderObround(){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderCircle(){
+void Aperture::render_circle(){
     Render* render;
 
     render = new Render;
     render->command = Command::Circle;
     render->X       = 0.0;
     render->Y       = 0.0;
-    render->W       = dimensionX;
+    render->W       = dimension_x;
     add(render);
 
-    renderHole();
+    render_hole();
 
     render = new Render;
     render->command = Command::Fill;
@@ -383,7 +383,7 @@ void Aperture::renderCircle(){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderPolygon(){
+void Aperture::render_polygon(){
     double  r, a, da, rot, lim;
     Render* render;
 
@@ -391,8 +391,8 @@ void Aperture::renderPolygon(){
     while(rotation <    0.0) rotation += 360;
     while(rotation >= 360.0) rotation -= 360;
 
-    r   = dimensionX/2.0;
-    da  = 2.0*pi / sideCount;
+    r   = dimension_x/2.0;
+    da  = 2.0*pi / side_count;
     rot = rotation * pi/180.0;
     lim = 2.0*pi - da/2.0;
 
@@ -414,7 +414,7 @@ void Aperture::renderPolygon(){
     render->command = Command::Close;
     add(render);
 
-    renderHole();
+    render_hole();
 
     render = new Render;
     render->command = Command::Fill;
@@ -422,18 +422,18 @@ void Aperture::renderPolygon(){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderRectangle(){
+void Aperture::render_rectangle(){
     Render* render;
 
     render = new Render;
     render->command = Command::Rectangle;
-    render->X       = -dimensionX/2.0;
-    render->Y       = -dimensionY/2.0;
-    render->W       =  dimensionX;
-    render->H       =  dimensionY;
+    render->X       = -dimension_x/2.0;
+    render->Y       = -dimension_y/2.0;
+    render->W       =  dimension_x;
+    render->H       =  dimension_y;
     add(render);
 
-    renderHole();
+    render_hole();
 
     render = new Render;
     render->command = Command::Fill;
@@ -441,22 +441,22 @@ void Aperture::renderRectangle(){
 }
 //------------------------------------------------------------------------------
 
-void Aperture::renderAperture(){
+void Aperture::render_aperture(){
     switch(type){
         case Type::Circle:
-            renderCircle();
+            render_circle();
             break;
 
         case Type::Rectangle:
-            renderRectangle();
+            render_rectangle();
             break;
 
         case Type::Obround:
-            renderObround();
+            render_obround();
             break;
 
         case Type::Polygon:
-            renderPolygon();
+            render_polygon();
             break;
 
         case Type::Macro:
@@ -467,7 +467,7 @@ void Aperture::renderAperture(){
 //------------------------------------------------------------------------------
 
 Render* Aperture::render(){
-    if(!renderList) renderAperture();
-    return renderList;
+    if(!render_list) render_aperture();
+    return render_list;
 }
 //------------------------------------------------------------------------------

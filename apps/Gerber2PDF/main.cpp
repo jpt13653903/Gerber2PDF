@@ -21,18 +21,18 @@
 #include "main.h"
 //------------------------------------------------------------------------------
 
-bool silentExit = false;
+bool silent_exit = false;
 //------------------------------------------------------------------------------
 
 static int pause(){
-    if(silentExit) return 0;
+    if(silent_exit) return 0;
     printf("\nPress Enter to continue\n");
     char c;
     return scanf("%c", &c);
 }
 //------------------------------------------------------------------------------
 
-static bool getInt(const char* buffer, int* index, int* result){
+static bool get_int(const char* buffer, int* index, int* result){
     *result = 0;
     while(buffer[*index]){
         if(buffer[*index] >= '0' && buffer[*index] <= '9'){
@@ -51,7 +51,7 @@ static bool getInt(const char* buffer, int* index, int* result){
 }
 //------------------------------------------------------------------------------
 
-static bool stringStart(const char* string, const char* start){
+static bool string_start(const char* string, const char* start){
     int j;
     for(j = 0; string[j] && start[j]; j++){
         if(string[j] != start[j]) return false;
@@ -62,10 +62,10 @@ static bool stringStart(const char* string, const char* start){
 
 #ifdef NIX
     static unsigned long GetCurrentDirectory(
-        unsigned long bufferLength,
+        unsigned long buffer_length,
         char*         buffer
     ){
-        if(!getcwd(buffer, bufferLength)) return 0;
+        if(!getcwd(buffer, buffer_length)) return 0;
         return strlen(buffer);
     }
 #endif
@@ -92,8 +92,8 @@ static bool stringStart(const char* string, const char* start){
     int j;
     int result;
 
-    std::string outputFileName;
-    std::string fileName;
+    std::string output_file_name;
+    std::string file_name;
 
     int arg;
 
@@ -207,17 +207,17 @@ static bool stringStart(const char* string, const char* start){
     for(arg = 1; arg < argc; arg++){
         // Check for options
         if(argv[arg][0] == '-'){
-            if(stringStart(argv[arg]+1, "output=")){
-                outputFileName.assign(argv[arg]+8);
+            if(string_start(argv[arg]+1, "output=")){
+                output_file_name.assign(argv[arg]+8);
 
-            }else if(stringStart(argv[arg]+1, "colour=")){
+            }else if(string_start(argv[arg]+1, "colour=")){
                 int i = 8;
                 int R, G, B, A;
-                if(!getInt(argv[arg], &i, &R)) continue;
-                if(!getInt(argv[arg], &i, &G)) continue;
-                if(!getInt(argv[arg], &i, &B)) continue;
+                if(!get_int(argv[arg], &i, &R)) continue;
+                if(!get_int(argv[arg], &i, &G)) continue;
+                if(!get_int(argv[arg], &i, &B)) continue;
                 if(argv[arg][i]){
-                    if(!getInt(argv[arg], &i, &A)) continue;
+                    if(!get_int(argv[arg], &i, &A)) continue;
                 }else{
                     A = 255;
                 }
@@ -225,21 +225,21 @@ static bool stringStart(const char* string, const char* start){
                 if(G < 0 || G > 255) continue;
                 if(B < 0 || B > 255) continue;
                 if(A < 0 || A > 255) continue;
-                engine.dark.useCMYK = false;
+                engine.dark.use_cmyk = false;
                 engine.dark.R = R/255.0;
                 engine.dark.G = G/255.0;
                 engine.dark.B = B/255.0;
                 engine.dark.A = A/255.0;
 
-            }else if(stringStart(argv[arg]+1, "colourCMYK=")){
+            }else if(string_start(argv[arg]+1, "colourCMYK=")){
                 int i = 12;
                 int C, M, Y, K, A;
-                if(!getInt(argv[arg], &i, &C)) continue;
-                if(!getInt(argv[arg], &i, &M)) continue;
-                if(!getInt(argv[arg], &i, &Y)) continue;
-                if(!getInt(argv[arg], &i, &K)) continue;
+                if(!get_int(argv[arg], &i, &C)) continue;
+                if(!get_int(argv[arg], &i, &M)) continue;
+                if(!get_int(argv[arg], &i, &Y)) continue;
+                if(!get_int(argv[arg], &i, &K)) continue;
                 if(argv[arg][i]){
-                    if(!getInt(argv[arg], &i, &A)) continue;
+                    if(!get_int(argv[arg], &i, &A)) continue;
                 }else{
                     A = 100;
                 }
@@ -248,21 +248,21 @@ static bool stringStart(const char* string, const char* start){
                 if(Y < 0 || Y > 100) continue;
                 if(K < 0 || K > 100) continue;
                 if(A < 0 || A > 100) continue;
-                engine.dark.useCMYK = true;
+                engine.dark.use_cmyk = true;
                 engine.dark.C = C/100.0;
                 engine.dark.M = M/100.0;
                 engine.dark.Y = Y/100.0;
                 engine.dark.K = K/100.0;
                 engine.dark.A = A/100.0;
 
-            }else if(stringStart(argv[arg]+1, "background=")){
+            }else if(string_start(argv[arg]+1, "background=")){
                 int i = 12;
                 int R, G, B, A;
-                if(!getInt(argv[arg], &i, &R)) continue;
-                if(!getInt(argv[arg], &i, &G)) continue;
-                if(!getInt(argv[arg], &i, &B)) continue;
+                if(!get_int(argv[arg], &i, &R)) continue;
+                if(!get_int(argv[arg], &i, &G)) continue;
+                if(!get_int(argv[arg], &i, &B)) continue;
                 if(argv[arg][i]){
-                    if(!getInt(argv[arg], &i, &A)) continue;
+                    if(!get_int(argv[arg], &i, &A)) continue;
                 }else{
                     A = 255;
                 }
@@ -270,7 +270,7 @@ static bool stringStart(const char* string, const char* start){
                 if(G < 0 || G > 255) continue;
                 if(B < 0 || B > 255) continue;
                 if(A < 0 || A > 255) continue;
-                engine.light.useCMYK = false;
+                engine.light.use_cmyk = false;
                 if(A < 128){
                     engine.light.R = 1.0;
                     engine.light.G = 1.0;
@@ -283,15 +283,15 @@ static bool stringStart(const char* string, const char* start){
                     engine.light.A =     1.0;
                 }
 
-            }else if(stringStart(argv[arg]+1, "backgroundCMYK=")){
+            }else if(string_start(argv[arg]+1, "backgroundCMYK=")){
                 int i = 16;
                 int C, M, Y, K, A;
-                if(!getInt(argv[arg], &i, &C)) continue;
-                if(!getInt(argv[arg], &i, &M)) continue;
-                if(!getInt(argv[arg], &i, &Y)) continue;
-                if(!getInt(argv[arg], &i, &K)) continue;
+                if(!get_int(argv[arg], &i, &C)) continue;
+                if(!get_int(argv[arg], &i, &M)) continue;
+                if(!get_int(argv[arg], &i, &Y)) continue;
+                if(!get_int(argv[arg], &i, &K)) continue;
                 if(argv[arg][i]){
-                    if(!getInt(argv[arg], &i, &A)) continue;
+                    if(!get_int(argv[arg], &i, &A)) continue;
                 }else{
                     A = 100;
                 }
@@ -300,7 +300,7 @@ static bool stringStart(const char* string, const char* start){
                 if(Y < 0 || Y > 100) continue;
                 if(K < 0 || K > 100) continue;
                 if(A < 0 || A > 100) continue;
-                engine.light.useCMYK = true;
+                engine.light.use_cmyk = true;
                 if(A < 50){
                     engine.light.C = 0.0;
                     engine.light.M = 0.0;
@@ -317,7 +317,7 @@ static bool stringStart(const char* string, const char* start){
 
             }else if(!strcmp(argv[arg]+1, "combine")){
                 engine.combine = true;
-                engine.newPage = true;
+                engine.new_page = true;
 
             }else if(!strcmp(argv[arg]+1, "nocombine")){
                 engine.combine = false;
@@ -332,93 +332,93 @@ static bool stringStart(const char* string, const char* start){
                 gerber::warnings = false;
 
             }else if(!strcmp(argv[arg]+1, "silentexit")){
-                silentExit = true;
+                silent_exit = true;
 
             }else if(!strcmp(argv[arg]+1, "CMYK")){
-                engine.useCMYK = true;
+                engine.use_cmyk = true;
 
             }else if(!strcmp(argv[arg]+1, "strokes2fills")){
-                engine.convertStrokesToFills = true;
+                engine.convert_strokes_to_fills = true;
 
             }else if(!strcmp(argv[arg]+1, "name_is_filename")){
-                engine.nameIsFilename = true;
+                engine.name_is_filename = true;
 
-            }else if(stringStart(argv[arg]+1, "page_size=")){
-                if     (!strcmp(argv[arg]+11, "extents")) engine.pageSize = Engine::PageSize::Extents;
-                else if(!strcmp(argv[arg]+11, "A3"     )) engine.pageSize = Engine::PageSize::A3;
-                else if(!strcmp(argv[arg]+11, "A4"     )) engine.pageSize = Engine::PageSize::A4;
-                else if(!strcmp(argv[arg]+11, "letter" )) engine.pageSize = Engine::PageSize::Letter;
+            }else if(string_start(argv[arg]+1, "page_size=")){
+                if     (!strcmp(argv[arg]+11, "extents")) engine.page_size = Engine::PageSize::Extents;
+                else if(!strcmp(argv[arg]+11, "A3"     )) engine.page_size = Engine::PageSize::A3;
+                else if(!strcmp(argv[arg]+11, "A4"     )) engine.page_size = Engine::PageSize::A4;
+                else if(!strcmp(argv[arg]+11, "letter" )) engine.page_size = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
 
-            }else if(stringStart(argv[arg]+1, "orientation=")){
+            }else if(string_start(argv[arg]+1, "orientation=")){
                 if     (!strcmp(argv[arg]+13, "portrait" )) engine.orientation = Engine::PageOrientation::Portrait;
                 else if(!strcmp(argv[arg]+13, "landscape")) engine.orientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
 
             }else if(!strcmp(argv[arg]+1, "scale_to_fit")){
-                engine.scaleToFit = true;
+                engine.scale_to_fit = true;
 
-            }else if(stringStart(argv[arg]+1, "next_page_size=")){
-                if     (!strcmp(argv[arg]+16, "extents")) engine.nextPageSize = Engine::PageSize::Extents;
-                else if(!strcmp(argv[arg]+16, "A3"     )) engine.nextPageSize = Engine::PageSize::A3;
-                else if(!strcmp(argv[arg]+16, "A4"     )) engine.nextPageSize = Engine::PageSize::A4;
-                else if(!strcmp(argv[arg]+16, "letter" )) engine.nextPageSize = Engine::PageSize::Letter;
+            }else if(string_start(argv[arg]+1, "next_page_size=")){
+                if     (!strcmp(argv[arg]+16, "extents")) engine.next_page_size = Engine::PageSize::Extents;
+                else if(!strcmp(argv[arg]+16, "A3"     )) engine.next_page_size = Engine::PageSize::A3;
+                else if(!strcmp(argv[arg]+16, "A4"     )) engine.next_page_size = Engine::PageSize::A4;
+                else if(!strcmp(argv[arg]+16, "letter" )) engine.next_page_size = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
 
-            }else if(stringStart(argv[arg]+1, "next_orientation=")){
-                if     (!strcmp(argv[arg]+18, "portrait" )) engine.nextOrientation = Engine::PageOrientation::Portrait;
-                else if(!strcmp(argv[arg]+18, "landscape")) engine.nextOrientation = Engine::PageOrientation::Landscape;
+            }else if(string_start(argv[arg]+1, "next_orientation=")){
+                if     (!strcmp(argv[arg]+18, "portrait" )) engine.next_orientation = Engine::PageOrientation::Portrait;
+                else if(!strcmp(argv[arg]+18, "landscape")) engine.next_orientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
 
             }else if(!strcmp(argv[arg]+1, "next_scale_to_fit")){
-                engine.nextScaleToFit = true;
+                engine.next_scale_to_fit = true;
             }
             continue; // handle the next argument
         }
 
         // Read the gerber
-        fileName.assign(argv[arg]);
-        if(fileName.length() < 2){
-            engine.convertStrokesToFills = false;
+        file_name.assign(argv[arg]);
+        if(file_name.length() < 2){
+            engine.convert_strokes_to_fills = false;
             continue;
         }
         #if defined(WINVER)
-            if(fileName[1] != '\\' && fileName[1] != ':'){
-                fileName.insert(0, utfConverter.toUtf8((const char16_t*)path));
+            if(file_name[1] != '\\' && file_name[1] != ':'){
+                file_name.insert(0, utfConverter.toUtf8((const char16_t*)path));
             }
         #elif defined(NIX)
-            if(fileName[0] != '/'){
-                fileName.insert(0, path);
+            if(file_name[0] != '/'){
+                file_name.insert(0, path);
             }
         #endif
 
-        result = engine.run(fileName.c_str(), argv[arg]);
+        result = engine.run(file_name.c_str(), argv[arg]);
         if(result){
             pause();
             return result;
         }
     }
 
-    if(!outputFileName.length()){
-        outputFileName.assign(fileName.c_str());
+    if(!output_file_name.length()){
+        output_file_name.assign(file_name.c_str());
     }else{
         #if defined(WINVER)
-            if(outputFileName[1] != '\\' && outputFileName[1] != ':'){
-                outputFileName.insert(0, utfConverter.toUtf8((const char16_t*)path));
+            if(output_file_name[1] != '\\' && output_file_name[1] != ':'){
+                output_file_name.insert(0, utfConverter.toUtf8((const char16_t*)path));
             }
         #elif defined(NIX)
-            if(outputFileName[0] != '/'){
-                outputFileName.insert(0, path);
+            if(output_file_name[0] != '/'){
+                output_file_name.insert(0, path);
             }
         #endif
     }
-    outputFileName.append(".pdf");
+    output_file_name.append(".pdf");
 
-    engine.finish(outputFileName.c_str());
+    engine.finish(output_file_name.c_str());
 
     pause();
     return 0;

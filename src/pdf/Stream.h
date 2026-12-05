@@ -31,7 +31,7 @@
 namespace pdf {
     class Stream : public Indirect{
         private:
-            unsigned int bufferSize;
+            unsigned int buffer_size;
             Deflate      zlib;
 
         protected:
@@ -52,14 +52,14 @@ namespace pdf {
             // Decode a ZLib Stream and clears the Filter
             void inflate();
 
-            void addBinary   (const unsigned char* buffer, unsigned length);
-            void addLine     (const          char* line);
-            void addLineFront(const          char* line);
+            void add_binary   (const unsigned char* buffer, unsigned length);
+            void add_line     (const          char* line);
+            void add_line_front(const         char* line);
 
-            int getBodyLength();
-            int getBody      (char* buffer);
+            int get_body_length();
+            int get_body      (char* buffer);
 
-            int getSize();
+            int get_size();
     };
 }
 //------------------------------------------------------------------------------

@@ -43,17 +43,17 @@ namespace pdf {
             Dictionary();
            ~Dictionary();
 
-            bool oneLine;
+            bool one_line;
             int  indent;
 
             void clear();
 
             // Upon duplicate, the entry is updated with the new value
-            void addEntry(const char* property, Object* value);
-            int  getCount();
+            void add_entry(const char* property, Object* value);
+            int  get_count();
 
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

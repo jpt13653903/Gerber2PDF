@@ -27,7 +27,7 @@ Hyperlink::Hyperlink(){
 
     border.add(&zero);
     border.add(&zero);
-    border.add(&borderWidth);
+    border.add(&border_width);
 
     update();
 }
@@ -36,58 +36,58 @@ Hyperlink::Hyperlink(){
 void Hyperlink::update(){
     clear();
 
-                           addEntry("Type"   , &type   );
-                           addEntry("Subtype", &subtype);
-    if(action.getCount()){ addEntry("A"      , &action ); }
-                           addEntry("Rect"   , &rect   );
-    if(dest  .getCount()){ addEntry("Dest"   , &dest   ); }
-                           addEntry("Border" , &border );
+                           add_entry("Type"   , &type   );
+                           add_entry("Subtype", &subtype);
+    if(action.get_count()){ add_entry("A"     , &action ); }
+                           add_entry("Rect"   , &rect   );
+    if(dest  .get_count()){ add_entry("Dest"  , &dest   ); }
+                           add_entry("Border" , &border );
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFit(Page* page){
+void Hyperlink::dest_fit(Page* page){
     action.clear();
     dest  .fit  (page);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitB(Page* page){
+void Hyperlink::dest_fit_b(Page* page){
     action.clear();
-    dest  .fitB (page);
+    dest  .fit_b (page);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitH(Page* page, double top){
+void Hyperlink::dest_fit_h(Page* page, double top){
     action.clear();
-    dest  .fitH (page, top);
+    dest  .fit_h (page, top);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitV(Page* page, double left){
+void Hyperlink::dest_fit_v(Page* page, double left){
     action.clear();
-    dest  .fitV (page, left);
+    dest  .fit_v (page, left);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitBH(Page* page, double top){
+void Hyperlink::dest_fit_bh(Page* page, double top){
     action.clear();
-    dest  .fitBH(page, top);
+    dest  .fit_bh(page, top);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitBV(Page* page, double left){
+void Hyperlink::dest_fit_bv(Page* page, double left){
     action.clear();
-    dest  .fitBV(page, left);
+    dest  .fit_bv(page, left);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destXYZ(
+void Hyperlink::dest_xyz(
     Page* page,
     double   left,
     double   top,
@@ -99,7 +99,7 @@ void Hyperlink::destXYZ(
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destFitR(
+void Hyperlink::dest_fit_r(
     Page* page,
     double   left,
     double   bottom,
@@ -107,19 +107,19 @@ void Hyperlink::destFitR(
     double   top
 ){
     action.clear();
-    dest  .fitR (page, left, bottom, right, top);
+    dest  .fit_r (page, left, bottom, right, top);
     update();
 }
 //------------------------------------------------------------------------------
 
-void Hyperlink::destURI(const char* uri){
+void Hyperlink::dest_uri(const char* uri){
     dest.clear();
 
-    uriSubtype       .set("URI");
+    uri_subtype       .set("URI");
     Hyperlink::uri.set( uri );
 
-    action.addEntry("S"  , & uriSubtype);
-    action.addEntry("URI", &(Hyperlink::uri));
+    action.add_entry("S"  , & uri_subtype);
+    action.add_entry("URI", &(Hyperlink::uri));
 
     update();
 }

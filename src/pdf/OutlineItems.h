@@ -40,8 +40,8 @@ namespace pdf {
             //  Outlines::parent;
             //  Outlines::count; -> Number of children, negative it they are closed
             Dest          dest;
-            Array         colourArray;
-            Number        fontFlags;
+            Array         colour_array;
+            Number        font_flags;
 
             // Members of Colour:
             Number red;
@@ -60,14 +60,14 @@ namespace pdf {
             void italic();
 
             // All length units are in mm
-            void destFit  (Page* page);
-            void destFitB (Page* page);
-            void destFitH (Page* page, double top );
-            void destFitV (Page* page, double left);
-            void destFitBH(Page* page, double top );
-            void destFitBV(Page* page, double left);
-            void destXYZ  (Page* page, double left , double top, double zoom);
-            void destFitR (Page* page, double left , double bottom,
+            void dest_fit   (Page* page);
+            void dest_fit_b (Page* page);
+            void dest_fit_h (Page* page, double top );
+            void dest_fit_v (Page* page, double left);
+            void dest_fit_bh(Page* page, double top );
+            void dest_fit_bv(Page* page, double left);
+            void dest_xyz   (Page* page, double left , double top, double zoom);
+            void dest_fit_r (Page* page, double left , double bottom,
                                                                         double right, double top);
     };
 }

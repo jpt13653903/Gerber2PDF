@@ -28,24 +28,24 @@ Indirect::Indirect(){
 }
 //------------------------------------------------------------------------------
 
-int Indirect::getLength(){
+int Indirect::get_length(){
     int r = 0;
 
     Number n;
     n = reference;
-    r += n.getLength();
+    r += n.get_length();
     r += 4; // The generation number, spaces and "R"
 
     return r;
 }
 //------------------------------------------------------------------------------
 
-int Indirect::getOutput(char* buffer){
+int Indirect::get_output(char* buffer){
     int i = 0;
 
     Number n;
     n = reference;
-    i += n.getOutput(buffer);
+    i += n.get_output(buffer);
 
     buffer[i++] = ' ';
     buffer[i++] = '0';
@@ -56,26 +56,26 @@ int Indirect::getOutput(char* buffer){
 }
 //------------------------------------------------------------------------------
 
-int Indirect::getBodyLength(){
+int Indirect::get_body_length(){
     int r = 0;
 
     Number n;
     n = reference;
-    r += n.getLength();
+    r += n.get_length();
     r += 7; // The generation number, "obj" and newline and spaces
-    if(object) r += object->getLength();
+    if(object) r += object->get_length();
     r += 8; // Newline and the "endobj" keyword
 
     return r;
 }
 //------------------------------------------------------------------------------
 
-int Indirect::getBody(char* buffer){
+int Indirect::get_body(char* buffer){
     int i = 0;
 
     Number n;
     n = reference;
-    i += n.getOutput(buffer);
+    i += n.get_output(buffer);
 
     buffer[i++] = ' ';
     buffer[i++] = '0';
@@ -85,7 +85,7 @@ int Indirect::getBody(char* buffer){
     buffer[i++] = 'j';
     buffer[i++] = ' ';
 
-    if(object) i += object->getOutput(buffer + i);
+    if(object) i += object->get_output(buffer + i);
 
     buffer[i++] = ' ';
     buffer[i++] = 'e';

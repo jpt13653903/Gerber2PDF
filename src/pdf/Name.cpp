@@ -133,7 +133,7 @@ bool Name::equivalent(const char* string){
 }
 //------------------------------------------------------------------------------
 
-int Name::getLength(){
+int Name::get_length(){
     if(!value) return 0;
 
     int r = 0;
@@ -142,7 +142,7 @@ int Name::getLength(){
 }
 //------------------------------------------------------------------------------
 
-int Name::getOutput(char* buffer){
+int Name::get_output(char* buffer){
     if(!value) return 0;
 
     int i = 0;

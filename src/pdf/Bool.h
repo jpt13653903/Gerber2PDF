@@ -30,8 +30,8 @@ namespace pdf {
         public:
             bool value;
 
-            int getLength();
-            int getOutput(char* buffer);
+            int get_length();
+            int get_output(char* buffer);
     };
 }
 //------------------------------------------------------------------------------

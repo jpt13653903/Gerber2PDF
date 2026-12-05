@@ -52,19 +52,19 @@ namespace pdf {
             Name       type;
             Pages*     pages;
             Outlines*  outlines;
-            Name       pageLayout;
-            Name       pageMode;
+            Name       page_layout;
+            Name       page_mode;
 
             void update();
 
         public:
             Catalogue();
 
-            void setPages   (Pages*    pages);
-            void setOutlines(Outlines* outlines);
+            void set_pages   (Pages*    pages);
+            void set_outlines(Outlines* outlines);
 
-            void setPageLayout(PageLayout layout);
-            void setPageMode  (PageMode   mode);
+            void set_page_layout(PageLayout layout);
+            void set_page_mode  (PageMode   mode);
     };
 }
 //------------------------------------------------------------------------------

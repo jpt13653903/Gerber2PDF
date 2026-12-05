@@ -35,18 +35,18 @@ namespace pdf {
     class Resources : public Dictionary{
         private:
             Dictionary fonts;
-            Dictionary xObjects;
-            Dictionary extGState;
+            Dictionary x_objects;
+            Dictionary ext_gstate;
 
             void update();
 
         public:
             Resources();
 
-            void addFont  (Font*   font);
-            void addForm  (Form*   form);
-            void addImage (Image*  image);
-            void addOpaque(Opaque* opaque);
+            void add_font  (Font*   font);
+            void add_form  (Form*   form);
+            void add_image (Image*  image);
+            void add_opaque(Opaque* opaque);
     };
 }
 //------------------------------------------------------------------------------

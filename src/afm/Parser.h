@@ -33,7 +33,7 @@ namespace afm {
             unsigned    index;
             unsigned    length;
 
-            bool findEnd(char* key);
+            bool find_end(char* key);
 
             int  compare(const char* s1, const char* s2);
 
@@ -41,26 +41,26 @@ namespace afm {
             Parser();
            ~Parser();
 
-            bool open (const char* fileName);
+            bool open (const char* file_name);
             void close();
 
-            bool  getEndOfLine ();
-            void  getWhiteSpace(); // space; newline; tab
-            char* getLine      (); // Returns a string, caller must free it, excludes EOL
+            bool  get_end_of_line ();
+            void  get_white_space(); // space; newline; tab
+            char* get_line      (); // Returns a string, caller must free it, excludes EOL
 
-            bool getKey       (char*     key);
-            bool getString    (char*     string); // Terminated by end-of-line
-            bool getName      (char*     name);   // Terminated by whitespace
-            bool getNumber    (double*   number);
-            bool getHexInteger(unsigned* integer);
-            bool getInteger   (int*      integer);
-            bool getBoolean   (bool*     boolean);
+            bool get_key       (char*      key);
+            bool get_string    (char*      string); // Terminated by end-of-line
+            bool get_name      (char*      name);   // Terminated by whitespace
+            bool get_number    (double*    number);
+            bool get_hex_integer(unsigned* integer);
+            bool get_integer   (int*       integer);
+            bool get_boolean   (bool*      boolean);
 
             // If Key starts with `Start', ignore the section, else ignore the line
             bool ignore(char* key);
 
             // Ignores until newline or byte after a semicolon
-            bool ignoreCharSection();
+            bool ignore_char_section();
     };
 }
 //------------------------------------------------------------------------------

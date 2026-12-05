@@ -29,13 +29,13 @@
 namespace pdf {
     class Type1Font : public Font{
         private:
-            Number firstChar;
-            Number lastChar;
-            Array  widthsArray;
+            Number first_char;
+            Number last_char;
+            Array  widths_array;
 
-            Number* theWidths;
+            Number* the_widths;
 
-            void setWidths();
+            void set_widths();
 
         public:
             Type1Font(const char* name);
@@ -43,12 +43,12 @@ namespace pdf {
 
             // These are handled by PDF::AddType1Font and should not be used directly
             Indirect       widths;
-            FontDescriptor fontDescriptor;
+            FontDescriptor font_descriptor;
 
             // - Loads a font program into the FontProgram stream, as well as loading the
             //   font metrics into Metrics.  Automatically deflates the font file.
             // - Do not add the file extension to the filename
-            void loadFont(const char* fileName);
+            void load_font(const char* file_name);
     };
 }
 //------------------------------------------------------------------------------

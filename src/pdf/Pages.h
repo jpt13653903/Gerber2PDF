@@ -45,16 +45,16 @@ namespace pdf {
             Pages();
 
             // Called by the parent upon adding these pages to the parent:
-            void setParent(Pages* parent);
+            void set_parent(Pages* parent);
 
             // Call Update after changing Mediabox or Resources for the first time
-            Rectangle mediaBox;
+            Rectangle media_box;
             Resources resources;
             void update();
 
             // Build the tree bottom-up
-            void addChild(Pages* child);
-            void addChild(Page*  page);
+            void add_child(Pages* child);
+            void add_child(Page*  page);
     };
 }
 //------------------------------------------------------------------------------
