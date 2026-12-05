@@ -1,0 +1,79 @@
+# Run with `Gerber2PDF -job=job.yaml`
+
+warnings: false
+silent_exit: true
+page_size: extents
+output: Output
+
+colours:
+  - &copper  [  0, 128,   0]
+  - &mask    [135, 157, 175, 200]
+  - &silk    [191, 191,   0, 200]
+  - &drill   [255, 255, 255]
+  - &outline [  0,   0,   0]
+
+pages:
+  - name: Top
+    combine:
+      - file: top_copper.grb
+        colour: *copper
+      - file: top_solder_mask.grb
+        colour: *mask
+      - file: top_silk.grb
+        colour: *silk
+      - file: drill_file.drl.grb
+        colour: *drill
+      - file: board_outline.grb
+        colour: *outline
+
+  - name: Bottom
+    mirror: true
+    combine:
+      - file: bottom_copper.grb
+        colour: *copper
+      - file: bottom_solder_mask.grb
+        colour: *mask
+      - file: bottom_silk.grb
+        colour: *silk
+      - file: drill_file.drl.grb
+        colour: *drill
+      - file: board_outline.grb
+        colour: *outline
+
+  - name: Top and Bottom
+    combine:
+      - file: top_copper.grb
+        colour: *copper
+      - file: top_solder_mask.grb
+        colour: *mask
+      - file: top_silk.grb
+        colour: *silk
+      - file: drill_file.drl.grb
+        colour: *drill
+      - file: board_outline.grb
+        colour: *outline
+      - file: bottom_copper.grb
+        mirror: true
+        colour: *copper
+      - file: bottom_solder_mask.grb
+        mirror: true
+        colour: *mask
+      - file: bottom_silk.grb
+        mirror: true
+        colour: *silk
+      - file: drill_file.drl.grb
+        mirror: true
+        colour: *drill
+      - file: board_outline.grb
+        mirror: true
+        colour: *outline
+
+  # One page per file, default colour
+  - top_silk.grb
+  - bottom_silk.grb
+  - top_copper.grb
+  - bottom_copper.grb
+  - top_solder_mask.grb
+  - bottom_solder_mask.grb
+  - drill_file.drl.grb
+  - board_outline.grb
