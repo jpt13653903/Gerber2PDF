@@ -7,8 +7,8 @@ and hobbyist printing purposes.
 
 To build from source for Windows, Linux, or macOS, see [Source](#source).
 
-Alternatively, download and run [Gerber2pdf.exe][Gerber2pdf] (Windows) or
-[Gerber2pdf] (Linux 64-bit). This will display the copyright and usage
+Alternatively, download and run [Gerber2PDF.exe][Gerber2PDF] (Windows) or
+[Gerber2PDF] (Linux 64-bit). This will display the copyright and usage
 information.
 
 ## Usage:
@@ -209,7 +209,7 @@ submodules are initialised and up to date.
 - Optimised for smaller PDF output by reusing previous Gerber conversions.
 - Added warnings for deprecated features (optionally disabled by
   the "-nowarnings" option).
-- Added an icon to Gerber2pdf.exe.
+- Added an icon to Gerber2PDF.exe.
 - Fixed step-and-repeat bug
 
 #### 2014-06-20
@@ -219,7 +219,7 @@ submodules are initialised and up to date.
 - Added an option to combine layers onto a single page.
 - Added an option to mirror the output.
 
-[Gerber2pdf]: https://sourceforge.net/projects/gerber2pdf/files/Gerber2pdf.exe/download
+[Gerber2PDF]: https://sourceforge.net/projects/gerber2pdf/files/Gerber2PDF.exe/download
 [Git Bash]: https://git-scm.com/
 [GitHub]: https://github.com/jpt13653903/Gerber2PDF
 [MinGW]: http://tdm-gcc.tdragon.net/

@@ -1,0 +1,543 @@
+{
+ "01_flash_standard_aperture.gbr": [
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D10",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "TP1",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Test point label"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D10",
+   "at_mm": [
+    10.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "TP1",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Test point label"
+   }
+  }
+ ],
+ "02_flash_block_aperture.gbr": [
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D11",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "L1",
+    "type": "C",
+    "readability": "R",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Layer number (L1 is top)"
+   }
+  }
+ ],
+ "03_flash_macro_aperture.gbr": [
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D12",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "V1.2",
+    "type": "C",
+    "readability": "R",
+    "font": "Arial",
+    "size": "0.5",
+    "comment": "Version tag"
+   }
+  }
+ ],
+ "04_region_single.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Single glyph region"
+   }
+  }
+ ],
+ "05_region_multi_then_untagged.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L1",
+    "type": "C",
+    "readability": "R",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Layer ID"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L1",
+    "type": "C",
+    "readability": "R",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Layer ID"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": null
+  }
+ ],
+ "06_region_multi_contour_one_statement.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L1",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": null
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L1",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": null
+   }
+  }
+ ],
+ "07_region_barcode.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "XZ12ADF",
+    "type": "B",
+    "readability": null,
+    "font": "Code128",
+    "size": null,
+    "comment": "Project identifier"
+   }
+  }
+ ],
+ "08_region_mirrored_bottom.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L4",
+    "type": "C",
+    "readability": "M",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Bottom layer number"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "L4",
+    "type": "C",
+    "readability": "M",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Bottom layer number"
+   }
+  }
+ ],
+ "09_minimal_fields.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "ABC",
+    "type": "C",
+    "readability": null,
+    "font": null,
+    "size": null,
+    "comment": null
+   }
+  }
+ ],
+ "10_draws_not_tagged.gbr": [
+  {
+   "object": "draw",
+   "polarity": "dark",
+   "aperture": "D10",
+   "at_mm": [
+    5.0,
+    6.0
+   ],
+   "FlashText": null
+  },
+  {
+   "object": "draw",
+   "polarity": "dark",
+   "aperture": "D10",
+   "at_mm": [
+    5.6,
+    6.0
+   ],
+   "FlashText": null
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "STROKE",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Should not attach to draws"
+   }
+  }
+ ],
+ "11_replace_and_selective_delete.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "A",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": null
+   },
+   "other_aperture_attributes": {
+    ".AperFunction": [
+     "NonConductor"
+    ]
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "B",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": null
+   },
+   "other_aperture_attributes": {
+    ".AperFunction": [
+     "NonConductor"
+    ]
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": null,
+   "other_aperture_attributes": {
+    ".AperFunction": [
+     "NonConductor"
+    ]
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": null
+  }
+ ],
+ "12_region_clear_polarity.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": null
+  },
+  {
+   "object": "region",
+   "polarity": "clear",
+   "FlashText": {
+    "text": "L2",
+    "type": "C",
+    "readability": "R",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Knocked-out layer ID"
+   }
+  },
+  {
+   "object": "region",
+   "polarity": "clear",
+   "FlashText": {
+    "text": "L2",
+    "type": "C",
+    "readability": "R",
+    "font": "Courier",
+    "size": "1.0",
+    "comment": "Knocked-out layer ID"
+   }
+  }
+ ],
+ "13_step_repeat_flash.gbr": [
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  },
+  {
+   "object": "flash",
+   "polarity": "dark",
+   "aperture": "D13",
+   "at_mm": [
+    5.0,
+    5.0
+   ],
+   "FlashText": {
+    "text": "P",
+    "type": "C",
+    "readability": "R",
+    "font": null,
+    "size": null,
+    "comment": "Panel marker"
+   }
+  }
+ ],
+ "14_text_spaces_punctuation.gbr": [
+  {
+   "object": "region",
+   "polarity": "dark",
+   "FlashText": {
+    "text": "REV A.2 (2026-12)",
+    "type": "C",
+    "readability": "R",
+    "font": "Sans Serif",
+    "size": "0.8",
+    "comment": "Revision mark on top legend"
+   }
+  }
+ ]
+}

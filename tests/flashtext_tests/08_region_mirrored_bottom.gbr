@@ -1,0 +1,28 @@
+G04 FlashText test: mirrored text on bottom legend*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Bot*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: two regions with FlashText L4 flag M (mirrored); geometry is mirrored left-right*
+%TA.FlashText,L4,C,M,Courier,1.0,Bottom layer number*%
+G36*
+X7000000Y5000000D02*
+X6400000Y5000000D01*
+X6400000Y5150000D01*
+X6850000Y5150000D01*
+X6850000Y6000000D01*
+X7000000Y6000000D01*
+X7000000Y5000000D01*
+G37*
+G36*
+X6100000Y5000000D02*
+X5950000Y5000000D01*
+X5950000Y6000000D01*
+X6100000Y6000000D01*
+X6100000Y5000000D01*
+G37*
+%TD*%
+M02*

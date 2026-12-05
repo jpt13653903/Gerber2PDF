@@ -1,0 +1,17 @@
+G04 FlashText test: macro aperture*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: flash of D12 carrying FlashText V1.2*
+%AMTEXTBOX*
+4,1,4,0,0,2,0,2,0.5,0,0.5,0,0,0*%
+%TA.FlashText,V1.2,C,R,Arial,0.5,Version tag*%
+%ADD12TEXTBOX*%
+%TD*%
+D12*
+X5000000Y5000000D03*
+M02*
