@@ -43,7 +43,7 @@ void Gerber::initialise(){
     index  = 0;
     name   = 0;
 
-    units        = guInches;
+    units        = Unit::Inches;
     startOfLevel = false;
     incremental  = false;
     negative     = false;
@@ -314,7 +314,7 @@ bool Gerber::getString(char* string){
 //------------------------------------------------------------------------------
 
 double Gerber::get_mm(double number){
-    if(units == guInches) number *= 25.4;
+    if(units == Unit::Inches) number *= 25.4;
     return number;
 }
 //------------------------------------------------------------------------------
@@ -347,20 +347,20 @@ bool Gerber::gCode(){
 
     switch(code){
         case 0: // Move
-            currentLevel->exposure      = geOff;
-            currentLevel->interpolation = giLinear;
+            currentLevel->exposure      = Exposure::Off;
+            currentLevel->interpolation = Interpolation::Linear;
             return true;
 
         case 1: // Linear interpolation 1X scale
-            currentLevel->interpolation = giLinear;
+            currentLevel->interpolation = Interpolation::Linear;
             return true;
 
         case 2: // Clockwise circular
-            currentLevel->interpolation = giClockwiseCircular;
+            currentLevel->interpolation = Interpolation::ClockwiseCircular;
             return true;
 
         case 3: // Counterclockwise circular
-            currentLevel->interpolation = giCounterclockwiseCircular;
+            currentLevel->interpolation = Interpolation::CounterclockwiseCircular;
             return true;
 
         case 4: // Ignore block
@@ -369,15 +369,15 @@ bool Gerber::gCode(){
             return (index < length);
 
         case 10: // Linear interpolation 10X scale
-            currentLevel->interpolation = giLinear10X;
+            currentLevel->interpolation = Interpolation::Linear10X;
             return true;
 
         case 11: // Linear interpolation 0.1X scale
-            currentLevel->interpolation = giLinear0_1X;
+            currentLevel->interpolation = Interpolation::Linear0_1X;
             return true;
 
         case 12: // Linear interpolation 0.01X scale
-            currentLevel->interpolation = giLinear0_01X;
+            currentLevel->interpolation = Interpolation::Linear0_01X;
             return true;
 
         case 36: // Turn on Outline Area Fill
@@ -392,30 +392,30 @@ bool Gerber::gCode(){
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G54\n", lineNumber);
             }
-            currentLevel->exposure = geOff;
+            currentLevel->exposure = Exposure::Off;
             return true;
 
         case 55: // Flash prepare
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G55\n", lineNumber);
             }
-            currentLevel->exposure = geOff;
+            currentLevel->exposure = Exposure::Off;
             return true;
 
         case 70: // Specify inches
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G70\n", lineNumber);
             }
-                          units = guInches;
-            currentLevel->units = guInches;
+                          units = Unit::Inches;
+            currentLevel->units = Unit::Inches;
             return true;
 
         case 71: // Specify millimeters
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G71\n", lineNumber);
             }
-                          units = guMillimeters;
-            currentLevel->units = guMillimeters;
+                          units = Unit::Millimeters;
+            currentLevel->units = Unit::Millimeters;
             return true;
 
         case 74: // Disable 360 deg circular interpolation
@@ -467,15 +467,15 @@ bool Gerber::dCode(){
 
     switch(code){
         case 1: // Draw line, exposure on
-            currentLevel->exposure = geOn;
+            currentLevel->exposure = Exposure::On;
             return true;
 
         case 2: // Exposure off
-            currentLevel->exposure = geOff;
+            currentLevel->exposure = Exposure::Off;
             return true;
 
         case 3: // Flash aperture
-            currentLevel->exposure = geFlash;
+            currentLevel->exposure = Exposure::Flash;
             return true;
 
         default: // Select aperture
@@ -508,7 +508,7 @@ bool Gerber::mCode(bool* endOfFile){
             }
         case 2: // End of program
             if(currentLevel){
-                currentLevel->exposure = geOff;
+                currentLevel->exposure = Exposure::Off;
                 currentLevel->run(lineNumber);
             }
             *endOfFile = true;
@@ -925,7 +925,7 @@ bool Gerber::apertureMacro(){
     j = index;
     while(index < length){
         if(buffer[index] == '%'){
-            if(macro->loadMacro(buffer+j, index-j, units == guInches)){
+            if(macro->loadMacro(buffer+j, index-j, units == Unit::Inches)){
                 add(macro);
             }else{
                 printf("Line %d - Error: Invalid aperture macro\n", lineNumber);
@@ -1156,7 +1156,7 @@ bool Gerber::imageRotation(){
 
 void Gerber::add(Level* level){
     if(currentLevel){
-        currentLevel->exposure = geOff;
+        currentLevel->exposure = Exposure::Off;
         currentLevel->run(lineNumber);
     }
 
@@ -1268,11 +1268,11 @@ bool Gerber::mode(){
 
     while(index < length-1){
         if(buffer[index] == 'I' && buffer[index+1] == 'N'){
-            units = guInches;
+            units = Unit::Inches;
             index += 2;
 
         }else if(buffer[index] == 'M' && buffer[index+1] == 'M'){
-            units = guMillimeters;
+            units = Unit::Millimeters;
             index += 2;
 
         }else if(buffer[index] == '*'){

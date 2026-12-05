@@ -37,23 +37,23 @@
 
 struct Engine{
     public: // Externally-controlled mode
-        enum PAGE_SIZE{
-            PS_Tight = 0,
-            PS_Extents,
-            PS_A3,
-            PS_A4,
-            PS_Letter
+        enum class PageSize{
+            Tight = 0,
+            Extents,
+            A3,
+            A4,
+            Letter
         };
-        PAGE_SIZE pageSize     = PS_Tight;
-        PAGE_SIZE nextPageSize = PS_Tight;
+        PageSize pageSize     = PageSize::Tight;
+        PageSize nextPageSize = PageSize::Tight;
 
-        enum PAGE_ORIENTATION{
-            PO_Auto = 0,
-            PO_Portrait,
-            PO_Landscape
+        enum class PageOrientation{
+            Auto = 0,
+            Portrait,
+            Landscape
         };
-        PAGE_ORIENTATION orientation     = PO_Auto;
-        PAGE_ORIENTATION nextOrientation = PO_Auto;
+        PageOrientation orientation     = PageOrientation::Auto;
+        PageOrientation nextOrientation = PageOrientation::Auto;
 
         bool mirror  = false;
         bool combine = false;
@@ -120,12 +120,12 @@ struct Engine{
 
         // These stacks keep track of objects to be deleted at the end
         struct Page{
-            pdf::Page*       page;
-            pdf::Contents*   contents;
-            PAGE_SIZE        pageSize    = PS_Tight;
-            PAGE_ORIENTATION orientation = PO_Auto;
-            bool             scaleToFit  = false;
-            Page*            next;
+            pdf::Page*      page;
+            pdf::Contents*  contents;
+            PageSize        pageSize    = PageSize::Tight;
+            PageOrientation orientation = PageOrientation::Auto;
+            bool            scaleToFit  = false;
+            Page*           next;
 
             Page(Page* next, bool useCMYK);
            ~Page();

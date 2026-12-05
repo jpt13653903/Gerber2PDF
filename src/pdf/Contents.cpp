@@ -194,7 +194,7 @@ void Contents::lineCap(CapStyle style){
     Number n;
     char* buffer;
 
-    n = style;
+    n = (int)style;
 
     l = n.getLength();
     buffer = new char[l+3];
@@ -215,7 +215,7 @@ void Contents::lineJoin(JoinStyle style){
     Number n;
     char* buffer;
 
-    n = style;
+    n = (int)style;
 
     l = n.getLength();
     buffer = new char[l+3];

@@ -25,7 +25,7 @@ using namespace gerber;
 #define pi 3.141592653589793238463
 //------------------------------------------------------------------------------
 
-Level::Level(Level* previousLevel, UNIT units){
+Level::Level(Level* previousLevel, Unit units){
     name       = 0;
     renderList = 0;
     lastRender = 0;
@@ -51,8 +51,8 @@ Level::Level(Level* previousLevel, UNIT units){
     fX = fY = pX = pY = X = Y = I = J = 0.0;
 
     this->units   = units;
-    exposure      = geOff;
-    interpolation = giLinear;
+    exposure      = Exposure::Off;
+    interpolation = Interpolation::Linear;
 
     if(previousLevel){
         setName(previousLevel->name);
@@ -112,7 +112,7 @@ void Level::setName(const char* name){
 //------------------------------------------------------------------------------
 
 double Level::get_mm(double number){
-    if(units == guInches) number *= 25.4;
+    if(units == Unit::Inches) number *= 25.4;
     return number;
 }
 //------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ void Level::add(Render* render){
 }
 //------------------------------------------------------------------------------
 
-Render* Level::addNew(COMMAND command){
+Render* Level::addNew(Command command){
     Render* temp = new Render;
     temp->command = command;
     add(temp);
@@ -145,14 +145,14 @@ void Level::move(unsigned lineNumber){
                     "Line %d - Warning: Deprecated feature: Open contours\n",
                     lineNumber
                 );
-                addNew(gcClose);
+                addNew(Command::Close);
             }
-            temp = addNew(gcFill);
+            temp = addNew(Command::Fill);
             temp->end.X = pX;
             temp->end.Y = pY;
 
         }else{
-            temp = addNew(gcStroke);
+            temp = addNew(Command::Stroke);
             temp->end.X = pX;
             temp->end.Y = pY;
         }
@@ -190,7 +190,7 @@ void Level::line(){
         if(right  < r) right  = r;
         if(top    < t) top    = t;
 
-        temp = addNew(gcBeginLine);
+        temp = addNew(Command::BeginLine);
         temp->end.X = temp->X = pX;
         temp->end.Y = temp->Y = pY;
 
@@ -203,32 +203,32 @@ void Level::line(){
     path = true;
 
     switch(interpolation){
-        case giLinear:
-            temp = addNew(gcLine);
+        case Interpolation::Linear:
+            temp = addNew(Command::Line);
             temp->end.X = temp->X = get_mm(X);
             temp->end.Y = temp->Y = get_mm(Y);
             break;
 
-        case giLinear10X:
-            temp = addNew(gcLine);
+        case Interpolation::Linear10X:
+            temp = addNew(Command::Line);
             temp->end.X = temp->X = get_mm(X)*10.0;
             temp->end.Y = temp->Y = get_mm(Y)*10.0;
             break;
 
-        case giLinear0_1X:
-            temp = addNew(gcLine);
+        case Interpolation::Linear0_1X:
+            temp = addNew(Command::Line);
             temp->end.X = temp->X = get_mm(X)*0.1;
             temp->end.Y = temp->Y = get_mm(Y)*0.1;
             break;
 
-        case giLinear0_01X:
-            temp = addNew(gcLine);
+        case Interpolation::Linear0_01X:
+            temp = addNew(Command::Line);
             temp->end.X = temp->X = get_mm(X)*0.01;
             temp->end.Y = temp->Y = get_mm(Y)*0.01;
             break;
 
-        case giClockwiseCircular:
-        case giCounterclockwiseCircular:
+        case Interpolation::ClockwiseCircular:
+        case Interpolation::CounterclockwiseCircular:
             arc();
             break;
 
@@ -267,7 +267,7 @@ double Level::getAngle(
 
     double a = a2 - a1; // [-360; 360]
 
-    if(interpolation == giClockwiseCircular){ // CW
+    if(interpolation == Interpolation::ClockwiseCircular){ // CW
         while(a >= 0.0) a -= 360.0; // [-360; 0)
         if(!multiquadrant && a < -95.0) a += 360; // [-95; 265)
     }else{ // CCW
@@ -326,7 +326,7 @@ void Level::arc(){
             y2 = get_mm(Y) - y3;
 
             a = getAngle(x1, y1, x2, y2);
-            if(interpolation == giClockwiseCircular){
+            if(interpolation == Interpolation::ClockwiseCircular){
                 if(a > 0.0) continue;
             }else{ // CCW
                 if(a < 0.0) continue;
@@ -349,7 +349,7 @@ void Level::arc(){
 
     a = getAngle(x1, y1, x2, y2);
 
-    temp = addNew(gcArc);
+    temp = addNew(Command::Arc);
     temp->X = x3;
     temp->Y = y3;
     temp->A = a;
@@ -402,7 +402,7 @@ void Level::flash(){
     // pX = Get_mm(X);
     // pY = Get_mm(Y);
 
-    temp = addNew(gcFlash);
+    temp = addNew(Command::Flash);
     temp->X = pX;
     temp->Y = pY;
 
@@ -423,30 +423,30 @@ void Level::flash(){
 void Level::apertureSelect(Aperture* aperture, unsigned lineNumber){
     Render* temp;
 
-    exposure = geOff;
+    exposure = Exposure::Off;
     move(lineNumber);
 
-    temp = addNew(gcApertureSelect);
+    temp = addNew(Command::ApertureSelect);
     temp->aperture  = aperture;
     currentAperture = aperture;
 }
 //------------------------------------------------------------------------------
 
 void Level::outlineBegin(unsigned lineNumber){
-    exposure = geOff;
+    exposure = Exposure::Off;
     move(lineNumber);
 
-    addNew(gcBeginOutline);
+    addNew(Command::BeginOutline);
 
     outlineFill = true;
 }
 //------------------------------------------------------------------------------
 
 void Level::outlineEnd(unsigned lineNumber){
-    exposure = geOff;
+    exposure = Exposure::Off;
     move(lineNumber);
 
-    addNew(gcEndOutline);
+    addNew(Command::EndOutline);
 
     outlineFill = false;
 }
@@ -454,18 +454,18 @@ void Level::outlineEnd(unsigned lineNumber){
 
 void Level::run(unsigned lineNumber){
     switch(exposure){
-        case geOn:
+        case Exposure::On:
             line();
             break;
 
-        case geOff:
+        case Exposure::Off:
             move(lineNumber);
             break;
 
-        case geFlash:
+        case Exposure::Flash:
             move(lineNumber);
             flash();
-            exposure = geOff;
+            exposure = Exposure::Off;
             break;
 
         default:
@@ -495,9 +495,9 @@ bool Level::Segment::isClosed(){
     if(closed) return true;
     if(!lastCommand) return false;
 
-    assert(commandList->command == gcBeginLine);
-    assert(lastCommand->command == gcLine ||
-           lastCommand->command == gcArc  );
+    assert(commandList->command == Command::BeginLine);
+    assert(lastCommand->command == Command::Line ||
+           lastCommand->command == Command::Arc  );
 
     if(lastCommand->end.X == commandList->X &&
        lastCommand->end.Y == commandList->Y){
@@ -526,7 +526,7 @@ void Level::Segment::reverse(){
     oldList = oldList->next;
     lastCommand = oldList;
 
-    assert(beginLine->command == gcBeginLine);
+    assert(beginLine->command == Command::BeginLine);
 
     double X = beginLine->X;
     double Y = beginLine->Y;
@@ -538,7 +538,7 @@ void Level::Segment::reverse(){
         command->next = 0;
 
         switch(command->command){
-            case gcLine:
+            case Command::Line:
                 command->X = X;
                 command->Y = Y;
                 swap(X, command->end.X);
@@ -547,7 +547,7 @@ void Level::Segment::reverse(){
                 commandList   = command;
                 break;
 
-            case gcArc:
+            case Command::Arc:
                 command->A *= -1;
                 swap(X, command->end.X);
                 swap(Y, command->end.Y);
@@ -600,7 +600,7 @@ void Level::extractSegments(){
         command->next = 0;
 
         switch(command->command){
-            case gcBeginLine:
+            case Command::BeginLine:
                 if(isOutline){
                     add(command);
                 }else{
@@ -609,7 +609,7 @@ void Level::extractSegments(){
                 }
                 break;
 
-            case gcLine:
+            case Command::Line:
                 if(isOutline){
                     add(command);
                 }else{
@@ -618,7 +618,7 @@ void Level::extractSegments(){
                 }
                 break;
 
-            case gcArc:
+            case Command::Arc:
                 if(isOutline){
                     add(command);
                 }else{
@@ -627,35 +627,35 @@ void Level::extractSegments(){
                 }
                 break;
 
-            case gcStroke:
+            case Command::Stroke:
                 assert(isOutline == false);
                 delete command;
                 break;
 
-            case gcClose:
-            case gcFill:
+            case Command::Close:
+            case Command::Fill:
                 assert(isOutline == true);
                 add(command);
                 break;
 
-            case gcBeginOutline:
+            case Command::BeginOutline:
                 isOutline = true;
                 add(command);
                 break;
 
-            case gcEndOutline:
+            case Command::EndOutline:
                 isOutline = false;
                 add(command);
                 break;
 
-            case gcApertureSelect:
-            case gcFlash:
+            case Command::ApertureSelect:
+            case Command::Flash:
                 delete command;
                 break;
 
-            case gcRectangle:
-            case gcCircle:
-            case gcErase:
+            case Command::Rectangle:
+            case Command::Circle:
+            case Command::Erase:
             default:
                 assert(false);
                 delete command;
@@ -760,16 +760,16 @@ void Level::addSegments(){
     Segment* temp;
 
     if(segmentList){
-        addNew(gcBeginOutline);
+        addNew(Command::BeginOutline);
 
         while(segmentList){
             assert(segmentList->commandList);
-            assert(segmentList->commandList->command == gcBeginLine);
+            assert(segmentList->commandList->command == Command::BeginLine);
 
             lastRender->next = segmentList->commandList;
             lastRender       = segmentList->lastCommand;
 
-            if(!segmentList->isClosed()) addNew(gcClose);
+            if(!segmentList->isClosed()) addNew(Command::Close);
 
             temp = segmentList;
             segmentList = segmentList->next;
@@ -778,8 +778,8 @@ void Level::addSegments(){
         }
         lastSegment = 0;
 
-        addNew(gcFill);
-        addNew(gcEndOutline);
+        addNew(Command::Fill);
+        addNew(Command::EndOutline);
     }
 }
 //------------------------------------------------------------------------------

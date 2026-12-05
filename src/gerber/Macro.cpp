@@ -46,7 +46,7 @@ Macro::~Macro(){
 //------------------------------------------------------------------------------
 
 Macro::OperatorItem::OperatorItem(){
-    operation = opLiteral;
+    operation = Operator::Literal;
     left      = 0;
     right     = 0;
     index     = 0;
@@ -61,7 +61,7 @@ Macro::OperatorItem::~OperatorItem(){
 //------------------------------------------------------------------------------
 
 Macro::PrimitiveItem::PrimitiveItem(){
-    primitive     = pEndOfFile;
+    primitive     = Primitive::EndOfFile;
     modifier      = 0;
     modifierCount = 0;
     index         = 0;
@@ -95,34 +95,34 @@ double Macro::evaluate(OperatorItem* root){
     if(!root) return 0.0;
 
     switch(root->operation){
-        case opAdd:
+        case Operator::Add:
             left  = evaluate(root->left);
             right = evaluate(root->right);
             return left + right;
 
-        case opSubtract:
+        case Operator::Subtract:
             left  = evaluate(root->left);
             right = evaluate(root->right);
             return left - right;
 
-        case opMultiply:
+        case Operator::Multiply:
             left  = evaluate(root->left);
             right = evaluate(root->right);
             return left * right;
 
-        case opDivide:
+        case Operator::Divide:
             left  = evaluate(root->left);
             right = evaluate(root->right);
             return left / right;
 
-        case opVariable:
+        case Operator::Variable:
             if(root->index > 0 && root->index <= modifierCount){
                 return modifiers[root->index-1];
             }else{
                 return 0.0;
             }
 
-        case opLiteral:
+        case Operator::Literal:
             return root->value;
 
         default:
@@ -182,31 +182,31 @@ void Macro::renderLine(
 
     // Draw the line
     render = new Render;
-    render->command = gcBeginLine;
+    render->command = Command::BeginLine;
     render->X       = get_mm(x1);
     render->Y       = get_mm(y1);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x2);
     render->Y       = get_mm(y2);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x3);
     render->Y       = get_mm(y3);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x4);
     render->Y       = get_mm(y4);
     add(render);
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 }
 //------------------------------------------------------------------------------
@@ -243,15 +243,15 @@ bool Macro::renderCircle(PrimitiveItem* primitive){
     double c = cos(a);
 
     render = new Render;
-    render->command = gcCircle; // Circles are rendered CCW
+    render->command = Command::Circle; // Circles are rendered CCW
     render->X       = get_mm(c*x - s*y);
     render->Y       = get_mm(s*x + c*y);
     render->W       = get_mm(d);
     add(render);
 
     render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     return true;
@@ -335,36 +335,36 @@ bool Macro::renderLineVector(PrimitiveItem* primitive){
 
     // Draw the line
     render = new Render;
-    render->command = gcBeginLine;
+    render->command = Command::BeginLine;
     render->X       = get_mm(x4);
     render->Y       = get_mm(y4);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x5);
     render->Y       = get_mm(y5);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x6);
     render->Y       = get_mm(y6);
     add(render);
 
     render = new Render;
-    render->command = gcLine;
+    render->command = Command::Line;
     render->X       = get_mm(x7);
     render->Y       = get_mm(y7);
     add(render);
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 
     render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     return true;
@@ -425,8 +425,8 @@ bool Macro::renderLineCenter(PrimitiveItem* primitive){
     renderLine(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
 
     Render* render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     return true;
@@ -481,8 +481,8 @@ bool Macro::renderLineLowerLeft(PrimitiveItem* primitive){
     renderLine(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, a);
 
     Render* render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     return true;
@@ -549,14 +549,14 @@ bool Macro::renderOutline(PrimitiveItem* primitive){
 
     if(ccw){
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       = get_mm(x[0]);
         render->Y       = get_mm(y[0]);
         add(render);
 
         for(j = 1; j < N-1; j++){
             render = new Render;
-            render->command = gcLine;
+            render->command = Command::Line;
             render->X       = get_mm(x[j]);
             render->Y       = get_mm(y[j]);
             add(render);
@@ -564,14 +564,14 @@ bool Macro::renderOutline(PrimitiveItem* primitive){
 
     }else{
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       = get_mm(x[N-1]);
         render->Y       = get_mm(y[N-1]);
         add(render);
 
         for(j = N-2; j > 0; j--){
             render = new Render;
-            render->command = gcLine;
+            render->command = Command::Line;
             render->X       = get_mm(x[j]);
             render->Y       = get_mm(y[j]);
             add(render);
@@ -579,12 +579,12 @@ bool Macro::renderOutline(PrimitiveItem* primitive){
     }
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 
     render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     delete[] x;
@@ -647,26 +647,26 @@ bool Macro::renderPolygon(PrimitiveItem* primitive){
     }
 
     render = new Render;
-    render->command = gcBeginLine;
+    render->command = Command::BeginLine;
     render->X       = get_mm(x[0]);
     render->Y       = get_mm(y[0]);
     add(render);
 
     for(j = 1; j < N; j++){
         render = new Render;
-        render->command = gcLine;
+        render->command = Command::Line;
         render->X       = get_mm(x[j]);
         render->Y       = get_mm(y[j]);
         add(render);
     }
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 
     render = new Render;
-    if(exposure) render->command = gcFill;
-    else         render->command = gcErase;
+    if(exposure) render->command = Command::Fill;
+    else         render->command = Command::Erase;
     add(render);
 
     delete[] x;
@@ -720,7 +720,7 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
     for(j = 0; j < N; j++){
         if(d < width) break;
         render = new Render;
-        render->command = gcCircle;
+        render->command = Command::Circle;
         render->X       = get_mm(X);
         render->Y       = get_mm(Y);
         render->W       = get_mm(d);
@@ -729,12 +729,12 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
         d -= thickness*2.0;
         if(d < width) break;
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       = get_mm(X + d/2.0);
         render->Y       = get_mm(Y);
         add(render);
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       = get_mm(X);
         render->Y       = get_mm(Y);
         render->A       = -360.0;
@@ -780,7 +780,7 @@ bool Macro::renderMoire(PrimitiveItem* primitive){
     );
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 
     return true;
@@ -849,33 +849,33 @@ bool Macro::renderThermal(PrimitiveItem* primitive){
 
     for(j = 0; j < 4; j++){
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       = get_mm(X+x1);
         render->Y       = get_mm(Y+y1);
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       = get_mm(X);
         render->Y       = get_mm(Y);
         render->A       = a1;
         add(render);
 
         render = new Render;
-        render->command = gcLine;
+        render->command = Command::Line;
         render->X       = get_mm(X+x2);
         render->Y       = get_mm(Y+y2);
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       = get_mm(X);
         render->Y       = get_mm(Y);
         render->A       = -a2;
         add(render);
 
         render = new Render;
-        render->command = gcClose;
+        render->command = Command::Close;
         add(render);
 
         // Rotate 90 deg
@@ -888,7 +888,7 @@ bool Macro::renderThermal(PrimitiveItem* primitive){
     }
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 
     return true;
@@ -939,40 +939,40 @@ Render* Macro::render(double* modifiers, int modifierCount){
     PrimitiveItem* primitive = primitives;
     while(primitive){
         switch(primitive->primitive){
-            case pCircle:
+            case Primitive::Circle:
                 if(!renderCircle(primitive)) return 0;
                 break;
 
-            case pLineVector:
-            case pLineVector2:
+            case Primitive::LineVector:
+            case Primitive::LineVector2:
                 if(!renderLineVector(primitive)) return 0;
                 break;
 
-            case pLineCenter:
+            case Primitive::LineCenter:
                 if(!renderLineCenter(primitive)) return 0;
                 break;
 
-            case pLineLowerLeft:
+            case Primitive::LineLowerLeft:
                 if(!renderLineLowerLeft(primitive)) return 0;
                 break;
 
-            case pOutline:
+            case Primitive::Outline:
                 if(!renderOutline(primitive)) return 0;
                 break;
 
-            case pPolygon:
+            case Primitive::Polygon:
                 if(!renderPolygon(primitive)) return 0;
                 break;
 
-            case pMoire:
+            case Primitive::Moire:
                 if(!renderMoire(primitive)) return 0;
                 break;
 
-            case pThermal:
+            case Primitive::Thermal:
                 if(!renderThermal(primitive)) return 0;
                 break;
 
-            case pAssignment:
+            case Primitive::Assignment:
                 if(!renderAssignment(primitive)) return 0;
                 break;
 
@@ -1100,7 +1100,7 @@ void Macro::whiteSpace(){
 
 // Term {("+" | "-") Term};
 Macro::OperatorItem* Macro::modifier(){
-    OPERATOR      operation;
+    Operator      operation;
     OperatorItem* left;
     OperatorItem* root;
 
@@ -1112,11 +1112,11 @@ Macro::OperatorItem* Macro::modifier(){
     while(index < length){
         switch(buffer[index]){
             case '+':
-                operation = opAdd;
+                operation = Operator::Add;
                 break;
 
             case '-':
-                operation = opSubtract;
+                operation = Operator::Subtract;
                 break;
 
             default:
@@ -1140,7 +1140,7 @@ Macro::OperatorItem* Macro::modifier(){
 
 // Factor {("x" | "X" | "/") Factor};
 Macro::OperatorItem* Macro::term(){
-    OPERATOR      operation;
+    Operator      operation;
     OperatorItem* left;
     OperatorItem* root;
 
@@ -1153,11 +1153,11 @@ Macro::OperatorItem* Macro::term(){
         switch(buffer[index]){
             case 'x':
             case 'X':
-                operation = opMultiply;
+                operation = Operator::Multiply;
                 break;
 
             case '/':
-                operation = opDivide;
+                operation = Operator::Divide;
                 break;
 
             default:
@@ -1223,16 +1223,16 @@ Macro::OperatorItem* Macro::factor(){
                 return 0;
             }
             item = new OperatorItem;
-            item->operation = opLiteral;
+            item->operation = Operator::Literal;
             item->value     = d;
         }
     }
 
     if(item && negative){
         OperatorItem* root    = new OperatorItem;
-        root->operation       = opMultiply;
+        root->operation       = Operator::Multiply;
         root->left            = new OperatorItem;
-        root->left->operation = opLiteral;
+        root->left->operation = Operator::Literal;
         root->left->value     = -1;
         root->right           = item;
         item = root;
@@ -1259,7 +1259,7 @@ Macro::OperatorItem* Macro::variable(){
     }
 
     item = new OperatorItem;
-    item->operation = opVariable;
+    item->operation = Operator::Variable;
     item->index     = i;
 
     return item;
@@ -1287,7 +1287,7 @@ bool Macro::circle(){
     const int modifierCount = 5;
 
     item = new PrimitiveItem;
-    item->primitive     = pCircle;
+    item->primitive     = Primitive::Circle;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1325,7 +1325,7 @@ bool Macro::line_Vector(){
     const int modifierCount = 7;
 
     item = new PrimitiveItem;
-    item->primitive     = pLineVector;
+    item->primitive     = Primitive::LineVector;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1363,7 +1363,7 @@ bool Macro::line_Center(){
     const int modifierCount = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = pLineCenter;
+    item->primitive     = Primitive::LineCenter;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1401,7 +1401,7 @@ bool Macro::line_LowerLeft(){
     const int modifierCount = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = pLineLowerLeft;
+    item->primitive     = Primitive::LineLowerLeft;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1467,7 +1467,7 @@ bool Macro::outline(){
     modifierCount = 5 + 2*N;
 
     item = new PrimitiveItem;
-    item->primitive     = pOutline;
+    item->primitive     = Primitive::Outline;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1476,11 +1476,11 @@ bool Macro::outline(){
     }
 
     item->modifier[0] = new OperatorItem;
-    item->modifier[0]->operation = opLiteral;
+    item->modifier[0]->operation = Operator::Literal;
     item->modifier[0]->value     = exposure;
 
     item->modifier[1] = new OperatorItem;
-    item->modifier[1]->operation = opLiteral;
+    item->modifier[1]->operation = Operator::Literal;
     item->modifier[1]->value     = N;
 
     whiteSpace();
@@ -1511,7 +1511,7 @@ bool Macro::polygon(){
     const int modifierCount = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = pPolygon;
+    item->primitive     = Primitive::Polygon;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1547,7 +1547,7 @@ bool Macro::moire(){
     const int modifierCount = 9;
 
     item = new PrimitiveItem;
-    item->primitive     = pMoire;
+    item->primitive     = Primitive::Moire;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1583,7 +1583,7 @@ bool Macro::thermal(){
     const int modifierCount = 6;
 
     item = new PrimitiveItem;
-    item->primitive     = pThermal;
+    item->primitive     = Primitive::Thermal;
     item->modifierCount = modifierCount;
     item->modifier      = new OperatorItem*[modifierCount];
 
@@ -1624,7 +1624,7 @@ bool Macro::assignment(){
     index++;
 
     item = new PrimitiveItem;
-    item->primitive     = pAssignment;
+    item->primitive     = Primitive::Assignment;
     item->modifierCount = 1;
     item->modifier      = new OperatorItem*[1];
     item->modifier[0]   = modifier();
@@ -1653,46 +1653,46 @@ bool Macro::primitive(){
     if(!integer(&identifier)){
         if(buffer[index] == '$'){
             index++;
-            identifier = pAssignment;
+            identifier = (int)Primitive::Assignment;
         }else{
             printf("Error: Macro primitive expected\n");
             return false;
         }
     };
 
-    switch(identifier){
-        case pComment:
+    switch((Primitive)identifier){
+        case Primitive::Comment:
             return comment();
 
-        case pCircle:
+        case Primitive::Circle:
             return circle();
 
-        case pLineVector:
-        case pLineVector2:
+        case Primitive::LineVector:
+        case Primitive::LineVector2:
             return line_Vector();
 
-        case pLineCenter:
+        case Primitive::LineCenter:
             return line_Center();
 
-        case pLineLowerLeft:
+        case Primitive::LineLowerLeft:
             return line_LowerLeft();
 
-        case pEndOfFile:
+        case Primitive::EndOfFile:
             return true;
 
-        case pOutline:
+        case Primitive::Outline:
             return outline();
 
-        case pPolygon:
+        case Primitive::Polygon:
             return polygon();
 
-        case pMoire:
+        case Primitive::Moire:
             return moire();
 
-        case pThermal:
+        case Primitive::Thermal:
             return thermal();
 
-        case pAssignment:
+        case Primitive::Assignment:
             return assignment();
 
         default:

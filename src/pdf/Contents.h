@@ -39,16 +39,16 @@ namespace pdf {
 
     class Contents : public Stream{
         public:
-            enum CapStyle{
-                csButt   = 0,
-                csRound  = 1,
-                csSquare = 2
+            enum class CapStyle{
+                Butt   = 0,
+                Round  = 1,
+                Square = 2
             };
 
-            enum JoinStyle{
-                jsMiter = 0,
-                jsRound = 1,
-                jsBevel = 2
+            enum class JoinStyle{
+                Miter = 0,
+                Round = 1,
+                Bevel = 2
             };
 
         private:

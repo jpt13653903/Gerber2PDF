@@ -31,7 +31,7 @@
 namespace pdf {
     class Catalogue : public Indirect{
         public:
-            enum PAGE_LAYOUT{
+            enum class PageLayout{
                 SinglePage,
                 OneColumn,
                 TwoColumnLeft,
@@ -40,7 +40,7 @@ namespace pdf {
                 TwoPageRight
             };
 
-            enum PAGE_MODE{
+            enum class PageMode{
                 UseNone,
                 UseOutlines,
                 UseThumbs,
@@ -63,8 +63,8 @@ namespace pdf {
             void setPages   (Pages*    pages);
             void setOutlines(Outlines* outlines);
 
-            void setPageLayout(PAGE_LAYOUT layout);
-            void setPageMode  (PAGE_MODE   mode);
+            void setPageLayout(PageLayout layout);
+            void setPageMode  (PageMode   mode);
     };
 }
 //------------------------------------------------------------------------------

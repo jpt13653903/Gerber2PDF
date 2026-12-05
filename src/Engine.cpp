@@ -174,9 +174,9 @@ void Engine::drawAperture(
         objects       = object;
         while(render){
             if(
-                render->command == gerber::gcStroke ||
-                render->command == gerber::gcFill   ||
-                render->command == gerber::gcErase
+                render->command == gerber::Command::Stroke ||
+                render->command == gerber::Command::Fill   ||
+                render->command == gerber::Command::Erase
             ){
                 render = render->next;
                 object->end = render;
@@ -187,8 +187,8 @@ void Engine::drawAperture(
     }
 
     contents->push    ();
-    contents->lineCap (pdf::Contents::csRound);
-    contents->lineJoin(pdf::Contents::jsRound);
+    contents->lineCap (pdf::Contents::CapStyle::Round);
+    contents->lineJoin(pdf::Contents::JoinStyle::Round);
 
     while(objects){
         object  = objects;
@@ -197,39 +197,39 @@ void Engine::drawAperture(
         render = object->start;
         while(render != object->end){
             switch(render->command){
-                case gerber::gcRectangle:
+                case gerber::Command::Rectangle:
                     contents->rectangle(render->X, render->Y, render->W, render->H);
                     break;
 
-                case gerber::gcCircle:
+                case gerber::Command::Circle:
                     contents->circle(render->X, render->Y, render->W/2.0);
                     break;
 
-                case gerber::gcBeginLine:
+                case gerber::Command::BeginLine:
                     contents->beginLine(render->X, render->Y);
                     break;
 
-                case gerber::gcLine:
+                case gerber::Command::Line:
                     contents->line(render->X, render->Y);
                     break;
 
-                case gerber::gcArc:
+                case gerber::Command::Arc:
                     contents->arc(render->X, render->Y, render->A);
                     break;
 
-                case gerber::gcClose:
+                case gerber::Command::Close:
                     contents->close();
                     break;
 
-                case gerber::gcStroke:
+                case gerber::Command::Stroke:
                     contents->stroke();
                     break;
 
-                case gerber::gcFill:
+                case gerber::Command::Fill:
                     contents->fill();
                     break;
 
-                case gerber::gcErase:
+                case gerber::Command::Erase:
                     contents->beginLine(left , bottom);
                     contents->line     (left , top);
                     contents->line     (right, top);
@@ -239,7 +239,7 @@ void Engine::drawAperture(
                     break;
 
                 default:
-                    printf("Error: Unrecognised Aperture Render Command %d\n", render->command);
+                    printf("Error: Unrecognised Aperture Render Command %d\n", (int)render->command);
                     break;
             }
             render = render->next;
@@ -361,7 +361,7 @@ int Engine::renderLayer(
 
     while(render){
         switch(render->command){
-            case gerber::gcRectangle:
+            case gerber::Command::Rectangle:
                 contents->rectangle(
                     render->X,
                     render->Y,
@@ -370,11 +370,11 @@ int Engine::renderLayer(
                 );
                 break;
 
-            case gerber::gcCircle:
+            case gerber::Command::Circle:
                 contents->circle(render->X, render->Y, render->W/2.0);
                 break;
 
-            case gerber::gcBeginLine:
+            case gerber::Command::BeginLine:
                 if(outlinePath){
                     contents->beginLine(render->X, render->Y);
 
@@ -413,7 +413,7 @@ int Engine::renderLayer(
                 }
                 break;
 
-            case gerber::gcLine:
+            case gerber::Command::Line:
                 if(outlinePath || solidCircle || solidObround){
                     contents->line(render->X, render->Y);
 
@@ -437,7 +437,7 @@ int Engine::renderLayer(
                 }
                 break;
 
-            case gerber::gcArc:
+            case gerber::Command::Arc:
                 if(outlinePath || solidCircle || solidObround){
                     contents->arcTo(render->X, render->Y, render->A, render->end.X, render->end.Y);
 
@@ -451,7 +451,7 @@ int Engine::renderLayer(
                 }
                 break;
 
-            case gerber::gcFlash:
+            case gerber::Command::Flash:
                 if(currentAperture){
                     contents->push();
                     contents->translate(render->X, render->Y);
@@ -464,27 +464,27 @@ int Engine::renderLayer(
                 }
                 break;
 
-            case gerber::gcClose:
+            case gerber::Command::Close:
                 contents->close();
                 break;
 
-            case gerber::gcStroke:
+            case gerber::Command::Stroke:
                 contents->stroke();
                 break;
 
-            case gerber::gcFill:
+            case gerber::Command::Fill:
                 contents->fillEvenOdd();
                 break;
 
-            case gerber::gcBeginOutline:
+            case gerber::Command::BeginOutline:
                 outlinePath = true;
                 break;
 
-            case gerber::gcEndOutline:
+            case gerber::Command::EndOutline:
                 outlinePath = false;
                 break;
 
-            case gerber::gcApertureSelect:
+            case gerber::Command::ApertureSelect:
                 aperture = render->aperture;
                 if(aperture){
                     code           = aperture->code;
@@ -621,16 +621,16 @@ void Engine::setMediaBox(
     double paperHeight;
     double delta;
 
-    PAGE_SIZE        pageSize    = this->pageSize;
-    PAGE_ORIENTATION orientation = this->orientation;
-    bool             scaleToFit  = this->scaleToFit;
+    PageSize        pageSize    = this->pageSize;
+    PageOrientation orientation = this->orientation;
+    bool            scaleToFit  = this->scaleToFit;
 
     bool localOverride = false;
-    if(page->pageSize != PS_Tight){
+    if(page->pageSize != PageSize::Tight){
         pageSize      = page->pageSize;
         localOverride = true;
     }
-    if(page->orientation != PO_Auto){
+    if(page->orientation != PageOrientation::Auto){
         orientation   = page->orientation;
         localOverride = true;
     }
@@ -639,9 +639,9 @@ void Engine::setMediaBox(
         localOverride = true;
     }
 
-    if(pageSize == PS_Tight) return;
+    if(pageSize == PageSize::Tight) return;
 
-    if(localOverride && pageSize != PS_Extents){
+    if(localOverride && pageSize != PageSize::Extents){
         left   = page->page->mediaBox.left  .value;
         bottom = page->page->mediaBox.bottom.value;
         right  = page->page->mediaBox.right .value;
@@ -650,15 +650,15 @@ void Engine::setMediaBox(
         height = top - bottom;
     }
 
-    if(orientation == PO_Auto){
-        if(width > height) orientation = PO_Landscape;
-        else               orientation = PO_Portrait;
+    if(orientation == PageOrientation::Auto){
+        if(width > height) orientation = PageOrientation::Landscape;
+        else               orientation = PageOrientation::Portrait;
     }
 
     // Centre on standard sizes
     switch(pageSize){
-        case PS_A3:
-            if(orientation == PO_Landscape){
+        case PageSize::A3:
+            if(orientation == PageOrientation::Landscape){
                 paperWidth  = 420/25.4*72.0;
                 paperHeight = 297/25.4*72.0;
             }else{
@@ -667,8 +667,8 @@ void Engine::setMediaBox(
             }
             break;
 
-        case PS_A4:
-            if(orientation == PO_Landscape){
+        case PageSize::A4:
+            if(orientation == PageOrientation::Landscape){
                 paperWidth  = 297/25.4*72.0;
                 paperHeight = 210/25.4*72.0;
             }else{
@@ -677,8 +677,8 @@ void Engine::setMediaBox(
             }
             break;
 
-        case PS_Letter:
-            if(orientation == PO_Landscape){
+        case PageSize::Letter:
+            if(orientation == PageOrientation::Landscape){
                 paperWidth  = 11.0*72.0;
                 paperHeight =  8.5*72.0;
             }else{
@@ -784,8 +784,8 @@ int Engine::run(const char* fileName, const char* title){
         page->pageSize    = nextPageSize;
         page->orientation = nextOrientation;
         page->scaleToFit  = nextScaleToFit;
-        nextPageSize      = PS_Tight;
-        nextOrientation   = PO_Auto;
+        nextPageSize      = PageSize::Tight;
+        nextOrientation   = PageOrientation::Auto;
         nextScaleToFit    = false;
     }
     newPage = false;
@@ -806,8 +806,8 @@ int Engine::run(const char* fileName, const char* title){
 
         thePage->resources.addOpaque(opaque);
 
-        theContents->lineCap (pdf::Contents::csRound);
-        theContents->lineJoin(pdf::Contents::jsRound);
+        theContents->lineCap (pdf::Contents::CapStyle::Round);
+        theContents->lineJoin(pdf::Contents::JoinStyle::Round);
         theContents->use_mm();
 
         thePageUsed = true;

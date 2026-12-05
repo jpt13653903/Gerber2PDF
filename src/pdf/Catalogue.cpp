@@ -28,8 +28,8 @@ Catalogue::Catalogue(){
     pages    = 0;
     outlines = 0;
 
-    setPageLayout(SinglePage);
-    setPageMode  (UseOutlines);
+    setPageLayout(PageLayout::SinglePage);
+    setPageMode  (PageMode::UseOutlines);
 
     update();
 }
@@ -58,29 +58,29 @@ void Catalogue::setOutlines(Outlines* outlines){
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setPageLayout(PAGE_LAYOUT layout){
+void Catalogue::setPageLayout(PageLayout layout){
     switch(layout){
-        case SinglePage:
+        case PageLayout::SinglePage:
             pageLayout.set("SinglePage");
             break;
 
-        case OneColumn:
+        case PageLayout::OneColumn:
             pageLayout.set("OneColumn");
             break;
 
-        case TwoColumnLeft:
+        case PageLayout::TwoColumnLeft:
             pageLayout.set("TwoColumnLeft");
             break;
 
-        case TwoColumnRight:
+        case PageLayout::TwoColumnRight:
             pageLayout.set("TwoColumnRight");
             break;
 
-        case TwoPageLeft:
+        case PageLayout::TwoPageLeft:
             pageLayout.set("TwoPageLeft");
             break;
 
-        case TwoPageRight:
+        case PageLayout::TwoPageRight:
             pageLayout.set("TwoPageRight");
             break;
 
@@ -92,21 +92,21 @@ void Catalogue::setPageLayout(PAGE_LAYOUT layout){
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::setPageMode(PAGE_MODE mode){
+void Catalogue::setPageMode(PageMode mode){
     switch(mode){
-        case UseNone:
+        case PageMode::UseNone:
             pageMode.set("UseNone");
             break;
 
-        case UseOutlines:
+        case PageMode::UseOutlines:
             pageMode.set("UseOutlines");
             break;
 
-        case UseThumbs:
+        case PageMode::UseThumbs:
             pageMode.set("UseThumbs");
             break;
 
-        case FullScreen:
+        case PageMode::FullScreen:
             pageMode.set("FullScreen");
             break;
 

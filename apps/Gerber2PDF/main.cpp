@@ -344,16 +344,16 @@ static bool stringStart(const char* string, const char* start){
                 engine.nameIsFilename = true;
 
             }else if(stringStart(argv[arg]+1, "page_size=")){
-                if     (!strcmp(argv[arg]+11, "extents")) engine.pageSize = Engine::PS_Extents;
-                else if(!strcmp(argv[arg]+11, "A3"     )) engine.pageSize = Engine::PS_A3;
-                else if(!strcmp(argv[arg]+11, "A4"     )) engine.pageSize = Engine::PS_A4;
-                else if(!strcmp(argv[arg]+11, "letter" )) engine.pageSize = Engine::PS_Letter;
+                if     (!strcmp(argv[arg]+11, "extents")) engine.pageSize = Engine::PageSize::Extents;
+                else if(!strcmp(argv[arg]+11, "A3"     )) engine.pageSize = Engine::PageSize::A3;
+                else if(!strcmp(argv[arg]+11, "A4"     )) engine.pageSize = Engine::PageSize::A4;
+                else if(!strcmp(argv[arg]+11, "letter" )) engine.pageSize = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
 
             }else if(stringStart(argv[arg]+1, "orientation=")){
-                if     (!strcmp(argv[arg]+13, "portrait" )) engine.orientation = Engine::PO_Portrait;
-                else if(!strcmp(argv[arg]+13, "landscape")) engine.orientation = Engine::PO_Landscape;
+                if     (!strcmp(argv[arg]+13, "portrait" )) engine.orientation = Engine::PageOrientation::Portrait;
+                else if(!strcmp(argv[arg]+13, "landscape")) engine.orientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
 
@@ -361,16 +361,16 @@ static bool stringStart(const char* string, const char* start){
                 engine.scaleToFit = true;
 
             }else if(stringStart(argv[arg]+1, "next_page_size=")){
-                if     (!strcmp(argv[arg]+16, "extents")) engine.nextPageSize = Engine::PS_Extents;
-                else if(!strcmp(argv[arg]+16, "A3"     )) engine.nextPageSize = Engine::PS_A3;
-                else if(!strcmp(argv[arg]+16, "A4"     )) engine.nextPageSize = Engine::PS_A4;
-                else if(!strcmp(argv[arg]+16, "letter" )) engine.nextPageSize = Engine::PS_Letter;
+                if     (!strcmp(argv[arg]+16, "extents")) engine.nextPageSize = Engine::PageSize::Extents;
+                else if(!strcmp(argv[arg]+16, "A3"     )) engine.nextPageSize = Engine::PageSize::A3;
+                else if(!strcmp(argv[arg]+16, "A4"     )) engine.nextPageSize = Engine::PageSize::A4;
+                else if(!strcmp(argv[arg]+16, "letter" )) engine.nextPageSize = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
 
             }else if(stringStart(argv[arg]+1, "next_orientation=")){
-                if     (!strcmp(argv[arg]+18, "portrait" )) engine.nextOrientation = Engine::PO_Portrait;
-                else if(!strcmp(argv[arg]+18, "landscape")) engine.nextOrientation = Engine::PO_Landscape;
+                if     (!strcmp(argv[arg]+18, "portrait" )) engine.nextOrientation = Engine::PageOrientation::Portrait;
+                else if(!strcmp(argv[arg]+18, "landscape")) engine.nextOrientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
 

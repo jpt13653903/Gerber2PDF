@@ -33,7 +33,7 @@ Font::Font(const char* name){
 
     Font::name.set(name);
 
-    setFont(Times_Roman);
+    setFont(StandardFont::TimesRoman);
 }
 //------------------------------------------------------------------------------
 
@@ -47,52 +47,52 @@ void Font::update(){
 }
 //------------------------------------------------------------------------------
 
-void Font::setFont(FONT font){
+void Font::setFont(StandardFont font){
     switch(font){
-        case Times_Roman:
+        case StandardFont::TimesRoman:
             baseFont.set("Times-Roman");
             break;
-        case Times_Bold:
+        case StandardFont::TimesBold:
             baseFont.set("Times-Bold");
             break;
-        case Times_Italic:
+        case StandardFont::TimesItalic:
             baseFont.set("Times-Italic");
             break;
-        case Times_BoldItalic:
+        case StandardFont::TimesBoldItalic:
             baseFont.set("Times-BoldItalic");
             break;
 
-        case Helvetica:
+        case StandardFont::Helvetica:
             baseFont.set("Helvetica");
             break;
-        case Helvetica_Bold:
+        case StandardFont::HelveticaBold:
             baseFont.set("Helvetica-Bold");
             break;
-        case Helvetica_Oblique:
+        case StandardFont::HelveticaOblique:
             baseFont.set("Helvetica-Oblique");
             break;
-        case Helvetica_BoldOblique:
+        case StandardFont::HelveticaBoldOblique:
             baseFont.set("Helvetica-BoldOblique");
             break;
 
-        case Courier:
+        case StandardFont::Courier:
             baseFont.set("Courier");
             break;
-        case Courier_Bold:
+        case StandardFont::CourierBold:
             baseFont.set("Courier-Bold");
             break;
-        case Courier_Oblique:
+        case StandardFont::CourierOblique:
             baseFont.set("Courier-Oblique");
             break;
-        case Courier_BoldOblique:
+        case StandardFont::CourierBoldOblique:
             baseFont.set("Courier-BoldOblique");
             break;
 
-        case Symbol:
+        case StandardFont::Symbol:
             baseFont.set("Symbol");
             winANSI = false;
             break;
-        case ZapfDingbats:
+        case StandardFont::ZapfDingbats:
             baseFont.set("ZapfDingbats");
             winANSI = false;
             break;

@@ -24,52 +24,52 @@
 //------------------------------------------------------------------------------
 
 namespace gerber {
-    enum UNIT{
-        guInches,
-        guMillimeters
+    enum class Unit{
+        Inches,
+        Millimeters
     };
     //--------------------------------------------------------------------------
 
-    enum INTERPOLATION{
-        giLinear,
-        giLinear10X,
-        giLinear0_1X,
-        giLinear0_01X,
-        giClockwiseCircular,
-        giCounterclockwiseCircular
+    enum class Interpolation{
+        Linear,
+        Linear10X,
+        Linear0_1X,
+        Linear0_01X,
+        ClockwiseCircular,
+        CounterclockwiseCircular
     };
     //--------------------------------------------------------------------------
 
-    enum EXPOSURE{
-        geOn,
-        geOff,
-        geFlash
+    enum class Exposure{
+        On,
+        Off,
+        Flash
     };
     //--------------------------------------------------------------------------
 
-    enum COMMAND{
+    enum class Command{
         // Begin Path
-        gcRectangle,
-        gcCircle,
-        gcBeginLine,
+        Rectangle,
+        Circle,
+        BeginLine,
 
         // Continue Path
-        gcLine,
-        gcArc,
+        Line,
+        Arc,
 
         // Close Path
-        gcClose,
+        Close,
 
         // Render Path
-        gcStroke,
-        gcFill,
-        gcErase, // Used for "exposure off" aperture primitives
+        Stroke,
+        Fill,
+        Erase, // Used for "exposure off" aperture primitives
 
         // Other
-        gcBeginOutline, // The aperture does not matter
-        gcEndOutline,   // The aperture matters again
-        gcApertureSelect,
-        gcFlash
+        BeginOutline, // The aperture does not matter
+        EndOutline,   // The aperture matters again
+        ApertureSelect,
+        Flash
     };
 }
 //------------------------------------------------------------------------------

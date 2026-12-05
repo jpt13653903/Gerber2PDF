@@ -27,7 +27,7 @@ using namespace gerber;
 
 Aperture::Aperture(){
     code = 0;
-    type = tCircle;
+    type = Type::Circle;
 
     dimensionX = -1.0;
     dimensionY = -1.0;
@@ -59,7 +59,7 @@ Aperture::~Aperture(){
 //------------------------------------------------------------------------------
 
 void Aperture::circle(double d){
-    type       = tCircle;
+    type       = Type::Circle;
     dimensionX = d;
 
     left   = -d/2.0;
@@ -70,7 +70,7 @@ void Aperture::circle(double d){
 //------------------------------------------------------------------------------
 
 void Aperture::rectangle(double w, double h){
-    type       = tRectangle;
+    type       = Type::Rectangle;
     dimensionX = w;
     dimensionY = h;
 
@@ -82,7 +82,7 @@ void Aperture::rectangle(double w, double h){
 //------------------------------------------------------------------------------
 
 void Aperture::obround(double w, double h){
-    type       = tObround;
+    type       = Type::Obround;
     dimensionX = w;
     dimensionY = h;
 
@@ -94,7 +94,7 @@ void Aperture::obround(double w, double h){
 //------------------------------------------------------------------------------
 
 void Aperture::polygon(double w, int n, double a){
-    type       = tPolygon;
+    type       = Type::Polygon;
     dimensionX = w;
     sideCount  = n;
     rotation   = a;
@@ -129,14 +129,14 @@ void Aperture::useMacro(
 
     x = y = 0.0;
 
-    type       = tMacro;
+    type       = Type::Macro;
     renderList =  macro->render(modifiers, modifierCount);
 
     // Calculate bounding box
     render = renderList;
     while(render){
         switch(render->command){
-            case gcRectangle:
+            case Command::Rectangle:
                 l = render->X;
                 b = render->Y;
                 r = render->X + render->W;
@@ -145,7 +145,7 @@ void Aperture::useMacro(
                 y = b;
                 break;
 
-            case gcCircle:
+            case Command::Circle:
                 l = render->X - render->W/2.0;
                 b = render->Y - render->W/2.0;
                 r = render->X + render->W/2.0;
@@ -154,7 +154,7 @@ void Aperture::useMacro(
                 y = 0.0;
                 break;
 
-            case gcBeginLine:
+            case Command::BeginLine:
                 l = render->X;
                 b = render->Y;
                 r = render->X;
@@ -163,7 +163,7 @@ void Aperture::useMacro(
                 y = b;
                 break;
 
-            case gcLine:
+            case Command::Line:
                 l = render->X;
                 b = render->Y;
                 r = render->X;
@@ -172,7 +172,7 @@ void Aperture::useMacro(
                 y = b;
                 break;
 
-            case gcArc:
+            case Command::Arc:
                 c = x - render->X;   // Start relative to center
                 d = y - render->Y;   // End relative to center
                 e = sqrt(c*c + d*d); // Radius
@@ -212,17 +212,17 @@ void Aperture::useMacro(
 //------------------------------------------------------------------------------
 
 bool Aperture::solidObround(){
-    return(type == tObround && holeX < 0.0 && holeY < 0.0);
+    return(type == Type::Obround && holeX < 0.0 && holeY < 0.0);
 }
 //------------------------------------------------------------------------------
 
 bool Aperture::solidCircle(){
-    return(type == tCircle && holeX < 0.0 && holeY < 0.0);
+    return(type == Type::Circle && holeX < 0.0 && holeY < 0.0);
 }
 //------------------------------------------------------------------------------
 
 bool Aperture::solidRectangle(){
-    return(type == tRectangle && holeX < 0.0 && holeY < 0.0);
+    return(type == Type::Rectangle && holeX < 0.0 && holeY < 0.0);
 }
 //------------------------------------------------------------------------------
 
@@ -242,13 +242,13 @@ void Aperture::renderHole(){
     if(holeX > 0.0){
         if(holeY < 0.0){
             render = new Render;
-            render->command = gcBeginLine;
+            render->command = Command::BeginLine;
             render->X       = holeX/2.0;
             render->Y       = 0.0;
             add(render);
 
             render = new Render;
-            render->command = gcArc;
+            render->command = Command::Arc;
             render->X       =    0.0;
             render->Y       =    0.0;
             render->A       = -360.0;
@@ -256,31 +256,31 @@ void Aperture::renderHole(){
 
         }else{
             render = new Render;
-            render->command = gcBeginLine;
+            render->command = Command::BeginLine;
             render->X       =  holeX/2.0;
             render->Y       = -holeY/2.0;
             add(render);
 
             render = new Render;
-            render->command = gcLine;
+            render->command = Command::Line;
             render->X       = -holeX/2.0;
             render->Y       = -holeY/2.0;
             add(render);
 
             render = new Render;
-            render->command = gcLine;
+            render->command = Command::Line;
             render->X       = -holeX/2.0;
             render->Y       =  holeY/2.0;
             add(render);
 
             render = new Render;
-            render->command = gcLine;
+            render->command = Command::Line;
             render->X       = holeX/2.0;
             render->Y       = holeY/2.0;
             add(render);
 
             render = new Render;
-            render->command = gcClose;
+            render->command = Command::Close;
             add(render);
         }
     }
@@ -297,26 +297,26 @@ void Aperture::renderObround(){
         t = dimensionX/2.0 - r;
 
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       =  t;
         render->Y       = -r;
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       =     t;
         render->Y       =   0.0;
         render->A       = 180.0;
         add(render);
 
         render = new Render;
-        render->command = gcLine;
+        render->command = Command::Line;
         render->X       = -t;
         render->Y       =  r;
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       =    -t;
         render->Y       =   0.0;
         render->A       = 180.0;
@@ -327,26 +327,26 @@ void Aperture::renderObround(){
         t = dimensionY/2.0 - r;
 
         render = new Render;
-        render->command = gcBeginLine;
+        render->command = Command::BeginLine;
         render->X       = r;
         render->Y       = t;
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       =   0.0;
         render->Y       =     t;
         render->A       = 180.0;
         add(render);
 
         render = new Render;
-        render->command = gcLine;
+        render->command = Command::Line;
         render->X       = -r;
         render->Y       = -t;
         add(render);
 
         render = new Render;
-        render->command = gcArc;
+        render->command = Command::Arc;
         render->X       =   0.0;
         render->Y       =    -t;
         render->A       = 180.0;
@@ -354,13 +354,13 @@ void Aperture::renderObround(){
     }
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 
     renderHole();
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 }
 //------------------------------------------------------------------------------
@@ -369,7 +369,7 @@ void Aperture::renderCircle(){
     Render* render;
 
     render = new Render;
-    render->command = gcCircle;
+    render->command = Command::Circle;
     render->X       = 0.0;
     render->Y       = 0.0;
     render->W       = dimensionX;
@@ -378,7 +378,7 @@ void Aperture::renderCircle(){
     renderHole();
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 }
 //------------------------------------------------------------------------------
@@ -397,27 +397,27 @@ void Aperture::renderPolygon(){
     lim = 2.0*pi - da/2.0;
 
     render = new Render;
-    render->command = gcBeginLine;
+    render->command = Command::BeginLine;
     render->X       = r*cos(rot);
     render->Y       = r*sin(rot);
     add(render);
 
     for(a = da; a < lim; a += da){
         render = new Render;
-        render->command = gcLine;
+        render->command = Command::Line;
         render->X       = r*cos(a+rot);
         render->Y       = r*sin(a+rot);
         add(render);
     }
 
     render = new Render;
-    render->command = gcClose;
+    render->command = Command::Close;
     add(render);
 
     renderHole();
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 }
 //------------------------------------------------------------------------------
@@ -426,7 +426,7 @@ void Aperture::renderRectangle(){
     Render* render;
 
     render = new Render;
-    render->command = gcRectangle;
+    render->command = Command::Rectangle;
     render->X       = -dimensionX/2.0;
     render->Y       = -dimensionY/2.0;
     render->W       =  dimensionX;
@@ -436,30 +436,30 @@ void Aperture::renderRectangle(){
     renderHole();
 
     render = new Render;
-    render->command = gcFill;
+    render->command = Command::Fill;
     add(render);
 }
 //------------------------------------------------------------------------------
 
 void Aperture::renderAperture(){
     switch(type){
-        case tCircle:
+        case Type::Circle:
             renderCircle();
             break;
 
-        case tRectangle:
+        case Type::Rectangle:
             renderRectangle();
             break;
 
-        case tObround:
+        case Type::Obround:
             renderObround();
             break;
 
-        case tPolygon:
+        case Type::Polygon:
             renderPolygon();
             break;
 
-        case tMacro:
+        case Type::Macro:
         default:
             break;
     }

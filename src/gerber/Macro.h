@@ -53,33 +53,33 @@ namespace gerber {
 
     class Macro {
         private:
-            enum PRIMITIVE{
-                pComment       =  0,
-                pCircle        =  1,
-                pLineVector    =  2,
-                pLineVector2   = 20,
-                pLineCenter    = 21,
-                pLineLowerLeft = 22,
-                pEndOfFile     =  3,
-                pOutline       =  4,
-                pPolygon       =  5,
-                pMoire         =  6,
-                pThermal       =  7,
-                pAssignment    = -1,
+            enum class Primitive{
+                Comment       =  0,
+                Circle        =  1,
+                LineVector    =  2,
+                LineVector2   = 20,
+                LineCenter    = 21,
+                LineLowerLeft = 22,
+                EndOfFile     =  3,
+                Outline       =  4,
+                Polygon       =  5,
+                Moire         =  6,
+                Thermal       =  7,
+                Assignment    = -1,
             };
 
-            enum OPERATOR{
-                opAdd,
-                opSubtract,
-                opMultiply,
-                opDivide,
+            enum class Operator{
+                Add,
+                Subtract,
+                Multiply,
+                Divide,
 
-                opVariable,
-                opLiteral
+                Variable,
+                Literal
             };
 
             struct OperatorItem{
-                OPERATOR      operation;
+                Operator      operation;
                 OperatorItem* left;
                 OperatorItem* right;
 
@@ -93,7 +93,7 @@ namespace gerber {
             };
 
             struct PrimitiveItem{
-                PRIMITIVE      primitive;
+                Primitive      primitive;
                 OperatorItem** modifier; // Modifier Tree for each modifier in the array
                 int            modifierCount;
                 int            index;    // Used for assignment primitives

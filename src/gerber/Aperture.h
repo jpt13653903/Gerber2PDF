@@ -36,15 +36,15 @@ namespace gerber {
 
     class Aperture{
         private:
-            enum TYPE{
-                tCircle,
-                tRectangle,
-                tObround,
-                tPolygon,
-                tMacro
+            enum class Type{
+                Circle,
+                Rectangle,
+                Obround,
+                Polygon,
+                Macro
             };
 
-            TYPE type;
+            Type type;
 
             Render* renderList;
             Render* lastRender;

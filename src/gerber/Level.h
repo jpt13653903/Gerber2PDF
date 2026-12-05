@@ -40,7 +40,7 @@ namespace gerber {
             Render* lastRender; // Last render command used for easy additions
 
             void    add   (Render*  render );
-            Render* addNew(COMMAND command);
+            Render* addNew(Command command);
 
             bool   path; // Busy with path definition
             bool   outlineFill;
@@ -90,7 +90,7 @@ namespace gerber {
         //----------------------------------------------------------------------
 
         public: // Public interface
-            Level(Level* previousLevel, UNIT units);
+            Level(Level* previousLevel, Unit units);
            ~Level();
 
             Level* next;
@@ -115,9 +115,9 @@ namespace gerber {
 
             double X, Y, I, J;
 
-            UNIT          units;
-            EXPOSURE      exposure;
-            INTERPOLATION interpolation;
+            Unit          units;
+            Exposure      exposure;
+            Interpolation interpolation;
 
             void apertureSelect(Aperture* aperture, unsigned lineNumber);
 

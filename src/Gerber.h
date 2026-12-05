@@ -80,7 +80,7 @@ class Gerber{
         double offsetA, offsetB;
         double scaleA , scaleB;
 
-        gerber::UNIT units;
+        gerber::Unit units;
 
         std::map<int, gerber::Aperture*> apertures;
 

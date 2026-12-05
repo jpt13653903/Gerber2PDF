@@ -31,21 +31,21 @@
 namespace pdf {
     class Font : public Indirect{
         public:
-            enum FONT{
-                Times_Roman,
-                Times_Bold,
-                Times_Italic,
-                Times_BoldItalic,
+            enum class StandardFont{
+                TimesRoman,
+                TimesBold,
+                TimesItalic,
+                TimesBoldItalic,
 
                 Helvetica,
-                Helvetica_Bold,
-                Helvetica_Oblique,
-                Helvetica_BoldOblique,
+                HelveticaBold,
+                HelveticaOblique,
+                HelveticaBoldOblique,
 
                 Courier,
-                Courier_Bold,
-                Courier_Oblique,
-                Courier_BoldOblique,
+                CourierBold,
+                CourierOblique,
+                CourierBoldOblique,
 
                 Symbol,
                 ZapfDingbats,
@@ -72,7 +72,7 @@ namespace pdf {
             // Load an AFM file into the Metrics for kerning to work
             FontMetrics metrics;
 
-            void setFont   (FONT font);
+            void setFont   (StandardFont font);
             void setWinANSI(); // Also calls Metrics.SetWinANSI
     };
 }

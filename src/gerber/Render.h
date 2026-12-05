@@ -38,7 +38,7 @@ namespace gerber {
     public:
         Render();
 
-        COMMAND command;
+        Command command;
 
         double X, Y, W, H, A; // W and H used for D, Dx and Dy; A in degrees
         struct{

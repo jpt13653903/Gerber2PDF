@@ -23,7 +23,7 @@ using namespace gerber;
 //------------------------------------------------------------------------------
 
 Render::Render(){
-    command = gcBeginLine;
+    command = Command::BeginLine;
 
     X = Y = W = H = A = 0.0;
     end.X = end.Y = 0.0;
