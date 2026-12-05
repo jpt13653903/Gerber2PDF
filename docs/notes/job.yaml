@@ -1,4 +1,4 @@
-# Run with `Gerber2PDF -job=job.yaml`
+# Run with `Gerber2PDF job.yaml`
 
 warnings: false
 silent_exit: true

@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=./job.schema.yaml
+#
+# Annotated Gerber2PDF job file, listing every key.
+# Run with `Gerber2PDF job.example.yaml`
+
+#--- Program behaviour ---------------------------------------------------------
+
+# silent_exit: false         # [optional, default: false]
+                             #   Disables the pause on exit
+# warnings: true             # [optional, default: true]
+                             #   Enables deprecated feature warnings
+
+#--- Output --------------------------------------------------------------------
+
+# output: Output             # [optional, default: name of the last Gerber file]
+                             #   Output filename, excluding the `.pdf` extension
+# cmyk: false                # [optional, default: false]
+                             #   Makes the output PDF use the CMYK colour space
+                             #   `colour` is still RGBA.  Use `colour_cmyk` to
+                             #   specify colour in CMYKA instead.
+
+#--- PDF Bookmark Options ------------------------------------------------------
+
+# name_is_filename: false    # [optional, default: false]
+                             #   Forces the PDF bookmark to use the filename
+                             #   instead of the IN or LN commands
+
+#--- Page defaults (each page can override these) ------------------------------
+
+# page_size: tight           # [optional, default: tight]
+                             #   tight | extents | A3 | A4 | letter
+# orientation: auto          # [optional, default: auto]
+                             #   auto | portrait | landscape
+                             #   (standard paper sizes only)
+# scale_to_fit: false        # [optional, default: false]
+                             #   (standard paper sizes only)
+# background: [255, 255, 255, 0]
+                             # [optional, default: transparent]
+                             #   R,G,B[,A] 0..255; opaque if A >= 128
+# background_cmyk: [0, 0, 0, 0, 0]
+                             # [optional, instead of background]
+                             #   C,M,Y,K[,A] 0..100; opaque if A >= 50
+
+#--- Definitions ---------------------------------------------------------------
+
+# [optional] Not read by Gerber2PDF: defines YAML anchors for the layers below.
+colours:
+  - &copper  [  0, 128,   0]
+  - &mask    [135, 157, 175, 200]
+  - &silk    [191, 191,   0, 200]
+  - &drill   [255, 255, 255]
+  - &outline [  0,   0,   0]
+
+#--- Pages Array ---------------------------------------------------------------
+
+pages:                       # [required] At least one page, in order
+
+  # A page definition
+  - # name: top_copper       # [optional, default: name of the first layer]
+    # page_size: tight       # [optional, default: global page_size]
+    # orientation: auto      # [optional, default: global orientation]
+    # scale_to_fit: false    # [optional, default: global scale_to_fit]
+    # background: [255, 255, 255, 0]
+                             # [optional, default: global background]
+                             #   or use background_cmyk: C,M,Y,K[,A] 0..100
+    # mirror: false          # [optional, default: false]
+                             #   Default for the layers of this page
+                             #   each layer can override this
+
+    combine:                 # [required] Layers, drawn in order (last on top)
+
+      # A layer definition, with every key shown
+      - file: top_copper.grb # [required] Relative to this job file
+        # colour: *copper    # [optional, default: [0, 0, 0, 255]]
+                             #   R,G,B[,A] 0..255
+                             #   or use colour_cmyk: C,M,Y,K[,A] 0..100
+        # mirror: false      # [optional, default: the page's mirror]
+        # strokes_to_fills: false
+                             # [optional, default: false]
+                             #   Fill closed outlines, e.g. a board outline
+
+      - file: top_solder_mask.grb
+        # colour: *mask
+      - file: top_silk.grb
+        # colour: *silk
+      - file: drill_file.drl.grb
+        # colour: *drill
+      - file: board_outline.grb
+        # colour: *outline
+
+  # Shorthand page list: one page per file, default colour
+  - top_silk.grb
+  - bottom_silk.grb
+  - top_copper.grb
+  - bottom_copper.grb
+  - top_solder_mask.grb
+  - bottom_solder_mask.grb
+  - drill_file.drl.grb
+  - board_outline.grb
