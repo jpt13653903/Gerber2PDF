@@ -43,6 +43,17 @@ submodules are initialised and up to date.
 
 ## Changes:
 
+#### 2026-12-30 (draft of what's planned...)
+
+- Version-bump to 2.0
+- A rewrite of the parser, PDF exporter, engine, etc.
+- Command-line switches are deprecated, but still supported for backwards compatibility.
+- Job description should now be done by means of a YAML file.
+- The "clear" polarity now draws proper transparency
+- Reworked the PDF bookmarks
+- Net, pad and component attribute information is now used to generate more PDF bookmarks
+- Multiple layers on a page are now PDF layers, so the viewer can show and / or hide them individually
+
 #### 2026-07-19
 
 - Version-bump to 1.14
