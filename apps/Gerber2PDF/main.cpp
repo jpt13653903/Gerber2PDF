@@ -84,8 +84,7 @@ static bool string_start(const char* string, const char* start){
     int main(int argc, const char** argv){
 #endif
 
-    // No longer required on newer Windows terminals
-    // setupTerminal();
+    setup_terminal();
 
     Engine engine;
 
