@@ -1,0 +1,90 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # allow manual runs from the Actions tab
+  workflow_call:     # used by release.yml
+    inputs:
+      skip_macos:
+        description: "Skip the macOS compile check"
+        type: boolean
+        default: false
+
+# A newer push to the same ref cancels a build that is still running.
+# The "build-" prefix keeps this group separate from release.yml's own group
+# when this workflow is called from there.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Keep LF line endings
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            make
+            mingw-w64-x86_64-gcc
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gerber2PDF-windows-${{ github.ref_name }}
+          path: bin/Gerber2PDF.exe
+          if-no-files-found: error
+          retention-days: 1
+
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build
+        run: make -j"$(nproc)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gerber2PDF-linux-${{ github.ref_name }}
+          path: bin/Gerber2PDF
+          if-no-files-found: error
+          retention-days: 1
+
+  build-macos:
+    if: ${{ !inputs.skip_macos }}
+    runs-on: macos-latest      # Apple Silicon (arm64)
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Xcode's command-line tools provide g++ (Apple clang) and GNU make
+      - name: Build
+        run: make -j"$(sysctl -n hw.ncpu)"
