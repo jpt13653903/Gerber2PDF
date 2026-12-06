@@ -58,17 +58,32 @@ jobs:
       - name: Build
         run: make -j"$(nproc)"
 
-      - name: Stage asset
-        run: |
-          mkdir -p dist
-          cp bin/Gerber2PDF bin/Gerber2PDF
-
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: Gerber2PDF-linux-${{ github.ref_name }}
           path: bin/Gerber2PDF
           if-no-files-found: error
+
+  # Compile check only: the binary is not uploaded or released.  The release
+  # job does not wait for it, so a macOS-only failure does not hold back the
+  # Windows and Linux release, but it still shows up red in the Actions tab.
+  build-macos:
+    runs-on: macos-latest      # Apple Silicon (arm64)
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Xcode's command-line tools provide g++ (Apple clang) and GNU make
+      - name: Build
+        run: make -j"$(sysctl -n hw.ncpu)"
+
+      - name: Smoke test
+        run: |
+          file bin/Gerber2PDF
+          ./bin/Gerber2PDF < /dev/null | head -n 2
 
   release:
     needs: [build-windows, build-linux]
@@ -112,7 +127,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -l dist
-          ASSETS="bin/Gerber2PDF.exe bin/Gerber2PDF"
+          ASSETS="dist/Gerber2PDF.exe dist/Gerber2PDF"
 
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG already exists; replacing its assets"
