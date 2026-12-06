@@ -1,6 +1,6 @@
 echo off
 
-"..\..\Engine\bin\Gerber2pdf.exe"                                    ^
+"..\..\Engine\bin\Gerber2PDF.exe"                                    ^
   -nowarnings                                                        ^
   -silentexit                                                        ^
   -page_size=extents                                                 ^

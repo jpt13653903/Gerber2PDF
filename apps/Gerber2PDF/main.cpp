@@ -24,7 +24,7 @@
 bool silent_exit = false;
 //------------------------------------------------------------------------------
 
-static int pause(){
+static int pauseOnExit(){
     if(silent_exit) return 0;
     printf("\nPress Enter to continue\n");
     char c;
@@ -179,7 +179,7 @@ static bool string_start(const char* string, const char* start){
             "first Gerber of that page.  These override the \"global\" options.\n",
             MAJOR_VERSION, MINOR_VERSION // These are defined in the Makefile
         );
-        pause();
+        pauseOnExit();
         return 0;
     }
 
@@ -398,7 +398,7 @@ static bool string_start(const char* string, const char* start){
 
         result = engine.run(file_name.c_str(), argv[arg]);
         if(result){
-            pause();
+            pauseOnExit();
             return result;
         }
     }
@@ -420,7 +420,7 @@ static bool string_start(const char* string, const char* start){
 
     engine.finish(output_file_name.c_str());
 
-    pause();
+    pauseOnExit();
     return 0;
 }
 //------------------------------------------------------------------------------

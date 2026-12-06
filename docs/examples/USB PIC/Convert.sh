@@ -1,4 +1,4 @@
-../../Engine/bin/Gerber2pdf                                          \
+../../Engine/bin/Gerber2PDF                                          \
   -nowarnings                                                        \
   -page_size=extents                                                 \
   -silentexit                                                        \

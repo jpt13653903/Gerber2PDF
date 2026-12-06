@@ -28,7 +28,7 @@ Libraries  += -lz
 
 Version = -DMAJOR_VERSION=2 -DMINOR_VERSION=0
 
-Source  += $(shell find external/toolbox/cpp -iname "*.cpp")
+Source  += $(shell find external/toolbox/Cpp -iname "*.cpp")
 Source  += $(shell find src                  -iname "*.cpp")
 
 Objects := $(Source:%.cpp=$(obj)/%.o)

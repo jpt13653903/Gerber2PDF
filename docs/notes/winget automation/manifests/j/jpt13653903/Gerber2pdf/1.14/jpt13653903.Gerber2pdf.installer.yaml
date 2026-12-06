@@ -8,7 +8,7 @@ Commands:
 ReleaseDate: 2025-09-28
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/jpt13653903/Gerber2PDF/releases/download/Version_1.14/Gerber2pdf.exe
+    InstallerUrl: https://github.com/jpt13653903/Gerber2PDF/releases/download/Version_1.14/Gerber2PDF.exe
     InstallerSha256: 04B2DB18979B1FFD5CD5ABBAB579D72FFF597DFD3BFED89615D91657440B6D9C
 ManifestType: installer
 ManifestVersion: 1.10.0
