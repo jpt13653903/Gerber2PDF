@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Opaque.h"
+#include "pdf/Opaque.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

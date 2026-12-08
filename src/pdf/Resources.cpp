@@ -18,8 +18,8 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Resources.h"
-#include "Form.h"
+#include "pdf/Resources.h"
+#include "pdf/Form.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

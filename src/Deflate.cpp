@@ -23,8 +23,8 @@
 //------------------------------------------------------------------------------
 
 #include "zlib/zlib.h"
-#include "Platform.h"
-#include "fancy_print_macros.h"
+#include "toolbox/Platform.h"
+#include "toolbox/fancy_print_macros.h"
 #include "Deflate.h"
 //------------------------------------------------------------------------------
 

@@ -22,9 +22,9 @@
 #define PDF_Form_h
 //------------------------------------------------------------------------------
 
-#include "Contents.h"
-#include "Rectangle.h"
-#include "Resources.h"
+#include "pdf/Contents.h"
+#include "pdf/Rectangle.h"
+#include "pdf/Resources.h"
 //------------------------------------------------------------------------------
 
 // Form XObject

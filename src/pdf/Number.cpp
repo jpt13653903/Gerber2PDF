@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Number.h"
+#include "pdf/Number.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

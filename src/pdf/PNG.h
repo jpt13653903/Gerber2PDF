@@ -22,9 +22,9 @@
 #define PDF_PNG_h
 //------------------------------------------------------------------------------
 
-#include "Image.h"
-#include "FileWrapper.h"
-#include "fancy_print_macros.h"
+#include "pdf/Image.h"
+#include "toolbox/FileWrapper.h"
+#include "toolbox/fancy_print_macros.h"
 //------------------------------------------------------------------------------
 
 // Image XObject

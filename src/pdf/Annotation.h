@@ -22,9 +22,9 @@
 #define PDF_Annotation_h
 //------------------------------------------------------------------------------
 
-#include "Dictionary.h"
-#include "Rectangle.h"
-#include "Name.h"
+#include "pdf/Dictionary.h"
+#include "pdf/Rectangle.h"
+#include "pdf/Name.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

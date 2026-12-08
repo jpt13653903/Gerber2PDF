@@ -25,10 +25,10 @@
 #define PDF_Hyperlink_h
 //------------------------------------------------------------------------------
 
-#include "Page.h"
-#include "Dest.h"
+#include "pdf/Page.h"
+#include "pdf/Dest.h"
 #include "pdf/String.h"
-#include "Annotation.h"
+#include "pdf/Annotation.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

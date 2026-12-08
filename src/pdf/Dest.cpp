@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Dest.h"
+#include "pdf/Dest.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

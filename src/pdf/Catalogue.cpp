@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Catalogue.h"
+#include "pdf/Catalogue.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

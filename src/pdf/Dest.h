@@ -22,10 +22,10 @@
 #define PDF_Dest_h
 //------------------------------------------------------------------------------
 
-#include "Page.h"
-#include "Name.h"
-#include "Array.h"
-#include "Number.h"
+#include "pdf/Page.h"
+#include "pdf/Name.h"
+#include "pdf/Array.h"
+#include "pdf/Number.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

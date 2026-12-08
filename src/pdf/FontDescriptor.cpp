@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "FontDescriptor.h"
+#include "pdf/FontDescriptor.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

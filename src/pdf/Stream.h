@@ -22,9 +22,9 @@
 #define PDF_Stream_h
 //------------------------------------------------------------------------------
 
-#include "Indirect.h"
-#include "Number.h"
-#include "Dictionary.h"
+#include "pdf/Indirect.h"
+#include "pdf/Number.h"
+#include "pdf/Dictionary.h"
 #include "Deflate.h"
 //------------------------------------------------------------------------------
 

@@ -26,8 +26,8 @@
 #include <math.h>
 //------------------------------------------------------------------------------
 
-#include "Macro.h"
-#include "Render.h"
+#include "gerber/Macro.h"
+#include "gerber/Render.h"
 //------------------------------------------------------------------------------
 
 namespace gerber {

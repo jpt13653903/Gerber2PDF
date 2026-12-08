@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Rectangle.h"
+#include "pdf/Rectangle.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -22,9 +22,9 @@
 #define PDF_FontFile_h
 //------------------------------------------------------------------------------
 
-#include "Stream.h"
-#include "FileWrapper.h"
-#include "fancy_print_macros.h"
+#include "pdf/Stream.h"
+#include "toolbox/FileWrapper.h"
+#include "toolbox/fancy_print_macros.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

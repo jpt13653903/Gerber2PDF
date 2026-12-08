@@ -22,11 +22,11 @@
 #define PDF_Resources_h
 //------------------------------------------------------------------------------
 
-#include "Font.h"
-#include "Image.h"
-#include "Stream.h"
-#include "Opaque.h"
-#include "Dictionary.h"
+#include "pdf/Font.h"
+#include "pdf/Image.h"
+#include "pdf/Stream.h"
+#include "pdf/Opaque.h"
+#include "pdf/Dictionary.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

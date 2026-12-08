@@ -25,11 +25,11 @@
 #include <math.h>
 //------------------------------------------------------------------------------
 
-#include "Stream.h"
-#include "Array.h"
-#include "Number.h"
+#include "pdf/Stream.h"
+#include "pdf/Array.h"
+#include "pdf/Number.h"
 #include "pdf/String.h"
-#include "Opaque.h"
+#include "pdf/Opaque.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

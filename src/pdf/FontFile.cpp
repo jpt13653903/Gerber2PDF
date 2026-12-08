@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "FontFile.h"
+#include "pdf/FontFile.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Indirect.h"
+#include "pdf/Indirect.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -22,9 +22,9 @@
 #define PDF_OutlineItems_h
 //------------------------------------------------------------------------------
 
-#include "Outlines.h"
-#include "Dest.h"
-#include "Page.h"
+#include "pdf/Outlines.h"
+#include "pdf/Dest.h"
+#include "pdf/Page.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

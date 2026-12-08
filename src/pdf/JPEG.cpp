@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "JPEG.h"
+#include "pdf/JPEG.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

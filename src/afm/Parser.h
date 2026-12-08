@@ -22,8 +22,8 @@
 #define AFM_Parser_h
 //------------------------------------------------------------------------------
 
-#include "FileWrapper.h"
-#include "fancy_print_macros.h"
+#include "toolbox/FileWrapper.h"
+#include "toolbox/fancy_print_macros.h"
 //------------------------------------------------------------------------------
 
 namespace afm {

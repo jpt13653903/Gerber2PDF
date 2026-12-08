@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Parser.h"
+#include "afm/Parser.h"
 using namespace afm;
 //------------------------------------------------------------------------------
 

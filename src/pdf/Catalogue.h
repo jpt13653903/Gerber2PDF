@@ -22,10 +22,10 @@
 #define PDF_Catalogue_h
 //------------------------------------------------------------------------------
 
-#include "Indirect.h"
-#include "Dictionary.h"
-#include "Pages.h"
-#include "Outlines.h"
+#include "pdf/Indirect.h"
+#include "pdf/Dictionary.h"
+#include "pdf/Pages.h"
+#include "pdf/Outlines.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

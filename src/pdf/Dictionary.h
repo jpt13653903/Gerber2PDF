@@ -22,8 +22,8 @@
 #define PDF_Dictionary_h
 //------------------------------------------------------------------------------
 
-#include "Object.h"
-#include "Name.h"
+#include "pdf/Object.h"
+#include "pdf/Name.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

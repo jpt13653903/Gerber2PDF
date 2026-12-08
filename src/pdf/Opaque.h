@@ -22,8 +22,8 @@
 #define PDF_Opaque_h
 //------------------------------------------------------------------------------
 
-#include "Indirect.h"
-#include "Dictionary.h"
+#include "pdf/Indirect.h"
+#include "pdf/Dictionary.h"
 //------------------------------------------------------------------------------
 
 // Remember to add this to the pdf indirect list and the resource of the page

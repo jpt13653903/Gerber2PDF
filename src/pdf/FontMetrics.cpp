@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "FontMetrics.h"
+#include "pdf/FontMetrics.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

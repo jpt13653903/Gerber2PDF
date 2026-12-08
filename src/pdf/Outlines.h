@@ -22,8 +22,8 @@
 #define PDF_Outlines_h
 //------------------------------------------------------------------------------
 
-#include "Indirect.h"
-#include "Dictionary.h"
+#include "pdf/Indirect.h"
+#include "pdf/Dictionary.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

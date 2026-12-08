@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "OutlineItems.h"
+#include "pdf/OutlineItems.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Type3Font.h"
+#include "pdf/Type3Font.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

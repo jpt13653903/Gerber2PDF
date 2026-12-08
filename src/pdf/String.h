@@ -24,8 +24,8 @@
 #define PDF_String_h
 //------------------------------------------------------------------------------
 
-#include "Object.h"
-#include "Unicode.h"
+#include "pdf/Object.h"
+#include "toolbox/Unicode.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

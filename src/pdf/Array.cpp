@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Array.h"
+#include "pdf/Array.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -18,10 +18,10 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Contents.h"
-#include "Font.h"
-#include "Form.h"
-#include "Image.h"
+#include "pdf/Contents.h"
+#include "pdf/Font.h"
+#include "pdf/Form.h"
+#include "pdf/Image.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Aperture.h"
+#include "gerber/Aperture.h"
 using namespace gerber;
 //------------------------------------------------------------------------------
 

@@ -22,8 +22,8 @@
 #define PDF_H
 //------------------------------------------------------------------------------
 
-#include "FileWrapper.h"
-#include "fancy_print_macros.h"
+#include "toolbox/FileWrapper.h"
+#include "toolbox/fancy_print_macros.h"
 
 #include "pdf/Array.h"
 #include "pdf/Bool.h"

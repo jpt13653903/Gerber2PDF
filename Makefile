@@ -14,7 +14,7 @@ else
 endif
 #-------------------------------------------------------------------------------
 
-Includes += -Iexternal/toolbox/toolbox
+Includes += -Iexternal/toolbox
 Includes += -Iexternal
 Includes += -Isrc
 #-------------------------------------------------------------------------------

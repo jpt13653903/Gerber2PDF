@@ -22,15 +22,15 @@
 #define PDF_Page_h
 //------------------------------------------------------------------------------
 
-#include "Rectangle.h"
-#include "Indirect.h"
-#include "Name.h"
-#include "Number.h"
-#include "Pages.h"
-#include "Stream.h"
-#include "Contents.h"
-#include "Resources.h"
-#include "Annotation.h"
+#include "pdf/Rectangle.h"
+#include "pdf/Indirect.h"
+#include "pdf/Name.h"
+#include "pdf/Number.h"
+#include "pdf/Pages.h"
+#include "pdf/Stream.h"
+#include "pdf/Contents.h"
+#include "pdf/Resources.h"
+#include "pdf/Annotation.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

@@ -22,9 +22,9 @@
 #define PDF_Font_h
 //------------------------------------------------------------------------------
 
-#include "Indirect.h"
-#include "Dictionary.h"
-#include "FontMetrics.h"
+#include "pdf/Indirect.h"
+#include "pdf/Dictionary.h"
+#include "pdf/FontMetrics.h"
 //------------------------------------------------------------------------------
 
 // The standard 14 fonts

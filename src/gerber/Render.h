@@ -24,8 +24,8 @@
 //------------------------------------------------------------------------------
 
 #include <stdio.h>
-#include "Enums.h"
-#include "Aperture.h"
+#include "gerber/Enums.h"
+#include "gerber/Aperture.h"
 //------------------------------------------------------------------------------
 
 // Unless specified otherwise, render counter-clockwise

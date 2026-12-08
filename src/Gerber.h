@@ -26,8 +26,8 @@
 #include <map>
 //------------------------------------------------------------------------------
 
-#include "FileWrapper.h"
-#include "fancy_print_macros.h"
+#include "toolbox/FileWrapper.h"
+#include "toolbox/fancy_print_macros.h"
 
 #include "gerber/Aperture.h"
 #include "gerber/Level.h"

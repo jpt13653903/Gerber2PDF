@@ -22,8 +22,8 @@
 #define PDF_Type1Font_h
 //------------------------------------------------------------------------------
 
-#include "Font.h"
-#include "FontDescriptor.h"
+#include "pdf/Font.h"
+#include "pdf/FontDescriptor.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

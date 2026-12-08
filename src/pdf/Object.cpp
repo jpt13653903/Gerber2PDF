@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Object.h"
+#include "pdf/Object.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

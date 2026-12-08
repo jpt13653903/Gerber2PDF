@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Dictionary.h"
+#include "pdf/Dictionary.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

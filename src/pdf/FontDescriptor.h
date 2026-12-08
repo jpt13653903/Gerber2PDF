@@ -22,11 +22,11 @@
 #define PDF_FontDescriptor_h
 //------------------------------------------------------------------------------
 
-#include "Dictionary.h"
-#include "Indirect.h"
-#include "FontMetrics.h"
-#include "Rectangle.h"
-#include "FontFile.h"
+#include "pdf/Dictionary.h"
+#include "pdf/Indirect.h"
+#include "pdf/FontMetrics.h"
+#include "pdf/Rectangle.h"
+#include "pdf/FontFile.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

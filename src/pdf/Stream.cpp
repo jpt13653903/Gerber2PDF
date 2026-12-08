@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Stream.h"
+#include "pdf/Stream.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

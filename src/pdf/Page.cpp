@@ -18,7 +18,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Page.h"
+#include "pdf/Page.h"
 using namespace pdf;
 //------------------------------------------------------------------------------
 

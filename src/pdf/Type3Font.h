@@ -49,11 +49,11 @@
 #define PDF_Type3Font_h
 //------------------------------------------------------------------------------
 
-#include "Font.h"
-#include "Array.h"
-#include "Contents.h"
-#include "Resources.h"
-#include "FontDescriptor.h"
+#include "pdf/Font.h"
+#include "pdf/Array.h"
+#include "pdf/Contents.h"
+#include "pdf/Resources.h"
+#include "pdf/FontDescriptor.h"
 
 #include "afm/Parser.h"
 //------------------------------------------------------------------------------
