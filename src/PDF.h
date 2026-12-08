@@ -23,6 +23,7 @@
 //------------------------------------------------------------------------------
 
 #include "FileWrapper.h"
+#include "fancy_print_macros.h"
 
 #include "pdf/Array.h"
 #include "pdf/Bool.h"
@@ -57,7 +58,7 @@ class PDF{
 
         pdf::Indirect info;
 
-        FileWrapper file;
+        toolbox::FileWrapper file;
 
     public:
         PDF();

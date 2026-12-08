@@ -120,7 +120,7 @@ void PDF::write_pdf(const char* file_name){
         size.value = 1;
     }
 
-    if(file.open(file_name, FileWrapper::Access::Create)){
+    if(file.open(file_name, toolbox::FileWrapper::Access::Create)){
         // Header
         file_pointer += file.write("%" PDF_Version "\n", 9);
         file_pointer += file.write("%\x85\x9A\xF0\xC7\n", 6);
@@ -201,7 +201,7 @@ void PDF::write_pdf(const char* file_name){
         file_pointer += file.write("\n%%EOF\n", 7);
         file.close();
     }else{
-        error("%s", getErrorString(GetLastError()));
+        error("%s", toolbox::get_error_string(GetLastError()));
     }
 
     delete[] buffer;

@@ -77,14 +77,14 @@ static bool string_start(const char* string, const char* start){
         std::string argv_string[0x1000];
         const char* argv[0x1000];
         for(int n = 0; n < argc; n++){
-            argv_string[n] = utfConverter.toUtf8((const char16_t*)wargv[n]);
+            argv_string[n] = toolbox::unicode::to_utf8((const char16_t*)wargv[n]);
             argv       [n] = argv_string[n].c_str();
         }
 #else
     int main(int argc, const char** argv){
 #endif
 
-    setup_terminal();
+    toolbox::setup_terminal();
 
     Engine engine;
 
@@ -387,7 +387,7 @@ static bool string_start(const char* string, const char* start){
         }
         #if defined(WINVER)
             if(file_name[1] != '\\' && file_name[1] != ':'){
-                file_name.insert(0, utfConverter.toUtf8((const char16_t*)path));
+                file_name.insert(0, toolbox::unicode::to_utf8((const char16_t*)path));
             }
         #elif defined(NIX)
             if(file_name[0] != '/'){
@@ -407,7 +407,7 @@ static bool string_start(const char* string, const char* start){
     }else{
         #if defined(WINVER)
             if(output_file_name[1] != '\\' && output_file_name[1] != ':'){
-                output_file_name.insert(0, utfConverter.toUtf8((const char16_t*)path));
+                output_file_name.insert(0, toolbox::unicode::to_utf8((const char16_t*)path));
             }
         #elif defined(NIX)
             if(output_file_name[0] != '/'){

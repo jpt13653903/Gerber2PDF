@@ -27,6 +27,7 @@
 //------------------------------------------------------------------------------
 
 #include "FileWrapper.h"
+#include "fancy_print_macros.h"
 
 #include "gerber/Aperture.h"
 #include "gerber/Level.h"
@@ -34,7 +35,7 @@
 
 class Gerber{
     private:
-        FileWrapper file;
+        toolbox::FileWrapper file;
 
         char*    buffer;
         unsigned length;

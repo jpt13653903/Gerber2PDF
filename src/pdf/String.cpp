@@ -91,7 +91,7 @@ void String::set(
 void String::set_unicode(const char* string){
     bool has_unicode = false;
 
-    u16string utf16 = utfConverter.toUtf16(string);
+    u16string utf16 = toolbox::unicode::to_utf16(string);
 
     std::string utf16_be;
 

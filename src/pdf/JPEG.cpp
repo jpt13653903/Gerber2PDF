@@ -128,10 +128,10 @@ void JPEG::get_sizes(const unsigned char* buffer, unsigned length){
 bool JPEG::load_from_file(const char* filename){
     int   length;
     char* buffer;
-    FileWrapper file;
+    toolbox::FileWrapper file;
 
-    if(file.open(filename, FileWrapper::Access::Read)){
-        length = file.getSize();
+    if(file.open(filename, toolbox::FileWrapper::Access::Read)){
+        length = file.get_size();
         buffer = new char[length];
         file.read(buffer, length);
         add_binary((unsigned char*)buffer, length);
@@ -141,7 +141,7 @@ bool JPEG::load_from_file(const char* filename){
         return true;
 
     }else{
-        error("%s", getErrorString(GetLastError()));
+        error("%s", toolbox::get_error_string(GetLastError()));
     }
 
     return false;

@@ -14,7 +14,7 @@ else
 endif
 #-------------------------------------------------------------------------------
 
-Includes += -Iexternal/toolbox/Cpp
+Includes += -Iexternal/toolbox/toolbox
 Includes += -Iexternal
 Includes += -Isrc
 #-------------------------------------------------------------------------------
@@ -22,18 +22,18 @@ Includes += -Isrc
 LibInclude += -L$(obj)
 Libraries  += -lEngine
 
+LibInclude += -Lexternal/toolbox/lib
+Libraries  += -ltoolbox
+
 LibInclude += -Lexternal/zlib
 Libraries  += -lz
 #-------------------------------------------------------------------------------
 
 Version = -DMAJOR_VERSION=2 -DMINOR_VERSION=0
 
-Source  += $(shell find external/toolbox/Cpp -iname "*.cpp")
-Source  += $(shell find src                  -iname "*.cpp")
+Source  += $(shell find src -iname "*.cpp")
 
 Objects := $(Source:%.cpp=$(obj)/%.o)
-
-Headers  = $(shell find . -iname "*.h")
 #-------------------------------------------------------------------------------
 
 .PHONY: clean all FORCE
@@ -43,6 +43,7 @@ all: $(Output)
 
 clean:
 	rm -rf $(Output) $(obj)
+	$(MAKE) -C external/toolbox clean
 	cd external/zlib; git clean -xdf
 
 FORCE:
@@ -50,16 +51,20 @@ FORCE:
 
 # Binaries
 
-$(Output): apps/Gerber2PDF/main.cpp apps/Gerber2PDF/main.h $(obj)/libEngine.a external/zlib/zlib.h external/zlib/libz.a $(Resources)
+$(Output): apps/Gerber2PDF/main.cpp $(obj)/libEngine.a external/toolbox/lib/libtoolbox.a external/zlib/zlib.h external/zlib/libz.a $(Resources)
 	mkdir -p bin
-	$(CXX) $(Options) $(Version) $(Includes) $< -s $(Resources) $(LibInclude) $(Libraries) -o $@
+	$(CXX) $(Options) $(Version) -MMD -MP -MF $(obj)/main.d -MT $@ $(Includes) $< -s $(Resources) $(LibInclude) $(Libraries) -o $@
 #-------------------------------------------------------------------------------
 
 # Libraries
 
 $(obj)/libEngine.a: $(Objects)
 	mkdir -p $(@D)
+	rm -f $@
 	ar -rcs $@ $(Objects)
+
+external/toolbox/lib/libtoolbox.a: FORCE
+	$(MAKE) -C external/toolbox CXX=$(CXX)
 
 ifeq ($(OS), Windows_NT)
 external/zlib/libz.a: FORCE
@@ -74,9 +79,9 @@ endif
 
 # Objects
 
-$(obj)/%.o: %.cpp $(Headers)
+$(obj)/%.o: %.cpp
 	mkdir -p $(@D)
-	$(CXX) $(Options) $(Version) $(Defines) -c $(Includes) $< -o $@
+	$(CXX) $(Options) $(Version) $(Defines) -MMD -MP -c $(Includes) $< -o $@
 #-------------------------------------------------------------------------------
 
 # Resources
@@ -84,5 +89,8 @@ $(obj)/%.o: %.cpp $(Headers)
 $(obj)/%.res: %.rc
 	mkdir -p $(@D)
 	windres.exe -J rc -O coff -i $< -o $@
+#-------------------------------------------------------------------------------
+
+-include $(Objects:.o=.d) $(obj)/main.d
 #-------------------------------------------------------------------------------
 

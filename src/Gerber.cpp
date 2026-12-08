@@ -1749,8 +1749,8 @@ bool Gerber::load_gerber(const char* file_name){
 
     start_of_level = false;
 
-    if(file.open(file_name, FileWrapper::Access::Read)){
-        length      = file.getSize();
+    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
+        length      = file.get_size();
         buffer      = new char[length];
         index       = 0;
         line_number = 1;
@@ -1761,7 +1761,7 @@ bool Gerber::load_gerber(const char* file_name){
         return b;
 
     }else{
-        error("%s", getErrorString(GetLastError()));
+        error("%s", toolbox::get_error_string(GetLastError()));
     }
 
     return false;

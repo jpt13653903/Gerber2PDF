@@ -77,10 +77,10 @@ void FontFile::calculate_lengths(char* buffer, int length){
 bool FontFile::load_pfb(const char* file_name){
     int   length;
     char* buffer;
-    FileWrapper file;
+    toolbox::FileWrapper file;
 
-    if(file.open(file_name, FileWrapper::Access::Read)){
-        length = file.getSize();
+    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
+        length = file.get_size();
         buffer = new char[length];
         file.read(buffer, length);
         add_binary((unsigned char*)buffer, length);
@@ -90,7 +90,7 @@ bool FontFile::load_pfb(const char* file_name){
         return true;
 
     }else{
-        error("%s", getErrorString(GetLastError()));
+        error("%s", toolbox::get_error_string(GetLastError()));
     }
 
     return false;

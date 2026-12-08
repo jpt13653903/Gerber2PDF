@@ -23,12 +23,13 @@
 //------------------------------------------------------------------------------
 
 #include "FileWrapper.h"
+#include "fancy_print_macros.h"
 //------------------------------------------------------------------------------
 
 namespace afm {
     class Parser{
         private:
-            FileWrapper file;
+            toolbox::FileWrapper file;
             char*       buffer;
             unsigned    index;
             unsigned    length;

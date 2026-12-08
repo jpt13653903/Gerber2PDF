@@ -24,6 +24,7 @@
 
 #include "Stream.h"
 #include "FileWrapper.h"
+#include "fancy_print_macros.h"
 //------------------------------------------------------------------------------
 
 namespace pdf {

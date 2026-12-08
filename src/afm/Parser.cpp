@@ -37,16 +37,16 @@ Parser::~Parser(){
 bool Parser::open(const char* file_name){
     bool b;
 
-    if(file.open(file_name, FileWrapper::Access::Read)){
+    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
         index  = 0;
-        length = file.getSize();
+        length = file.get_size();
         buffer = new char[length];
         b = (file.read(buffer, length) == length);
         file.close();
         return b;
 
     }else{
-        error("%s", getErrorString(GetLastError()));
+        error("%s", toolbox::get_error_string(GetLastError()));
     }
 
     return false;

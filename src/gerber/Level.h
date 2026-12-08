@@ -27,7 +27,8 @@
 //------------------------------------------------------------------------------
 
 #include <stdio.h>
-#include "General.h"
+#include "Platform.h"
+#include "fancy_print_macros.h"
 #include "gerber/Globals.h"
 #include "gerber/Enums.h"
 #include "gerber/Render.h"
