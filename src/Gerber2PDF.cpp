@@ -18,415 +18,634 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>
 //==============================================================================
 
-#include "Engine.h"
+#include <memory>
+#include <string>
+#include <vector>
 
+#include "Job.h"
+
+#include "toolbox/FancyPrint.h"
+#include "toolbox/FileWrapper.h"
 #include "toolbox/Platform.h"
 #include "toolbox/Terminal.h"
 #include "toolbox/Unicode.h"
-
-#include "gerber/Globals.h"
+#include "toolbox/Yaml.h"
 //------------------------------------------------------------------------------
 
-bool silent_exit = false;
+using std::vector;
+using std::string;
+using std::unique_ptr;
+
+using toolbox::FileWrapper;
+using toolbox::Yaml;
+using toolbox::unicode::to_utf8;
 //------------------------------------------------------------------------------
 
-static int pauseOnExit(){
-    if(silent_exit) return 0;
-    printf("\nPress Enter to continue\n");
-    char c;
-    return scanf("%c", &c);
+Job job;
+//------------------------------------------------------------------------------
+
+namespace exit_code{
+    static const int Success    = 0;
+    static const int Failure    = 1;
+    static const int UsageError = 2;
 }
 //------------------------------------------------------------------------------
 
-static bool get_int(const char* buffer, int* index, int* result){
-    *result = 0;
-    while(buffer[*index]){
-        if(buffer[*index] >= '0' && buffer[*index] <= '9'){
-            *result = 10*(*result) + buffer[*index] - '0';
+static void print_help()
+{
+    printf(
+        "Gerber2PDF, Version %d.%d\n"
+        "Built on " __DATE__ " at " __TIME__ "\n"
+        "\n"
+        "Copyright (C) John-Philip Taylor\n"
+        "jpt13653903@gmail.com\n"
+        "\n"
+        "This program is free software: you can redistribute it and/or modify\n"
+        "it under the terms of the GNU General Public License as published by\n"
+        "the Free Software Foundation, either version 3 of the License, or\n"
+        "(at your option) any later version.\n"
+        "\n"
+        "This program is distributed in the hope that it will be useful,\n"
+        "but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+        "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
+        "GNU General Public License for more details.\n"
+        "\n"
+        "You should have received a copy of the GNU General Public License\n"
+        "along with this program.  If not, see <http://www.gnu.org/licenses/>\n"
+        "\n"
+        "Usage: Gerber2PDF [-silentexit] [-nowarnings] [-CMYK] ...\n"
+        "       [-output=output_file_name] ...\n"
+        "       [-background=R,G,B[,A]] [-backgroundCMYK=C,M,Y,K[,A]] ...\n"
+        "       [-strokes2fills] [-name_is_filename] ...\n"
+        "       [-page_size=extents|A3|A4|letter] ...\n"
+        "       [-orientation=portrait|landscape] [-scale_to_fit] ...\n"
+        "       [-next_page_size=extents|A3|A4|letter] ...\n"
+        "       [-next_orientation=portrait|landscape] [-next_scale_to_fit] ...\n"
+        "       file_1 [-combine] file_2 file_3 file_4...\n"
+        "       [-colour=R,G,B[,A]] [-colourCMYK=C,M,Y,K[,A]] [-mirror] ...\n"
+        "       [-nomirror] [-nocombine] ... file_N\n"
+        "\n"
+        "Example: Gerber2PDF -output=My_Project\n"
+        "         top_silk.grb bottom_silk.grb\n"
+        "         top_copper.grb inner_copper_1.grb\n"
+        "         inner_copper_2.grb bottom_copper.grb\n"
+        "         bottom_solder_mask.grb top_solder_mask.grb\n"
+        "         board_outline.grb\n"
+        "         -combine -mirror\n"
+        "         -colour=255,0,0     bottom_copper.grb\n"
+        "         -colour=0,128,0,200 bottom_solder_mask.grb\n"
+        "         -colour=0,0,255     board_outline.grb\n"
+        "         -combine -nomirror\n"
+        "         -colour=255,0,0     top_copper.grb\n"
+        "         -colour=0,128,0,200 top_solder_mask.grb\n"
+        "         -colour=0,0,255     board_outline.grb\n"
+        "\n"
+        "The -silentexit option disables the pause on exit.\n"
+        "The -nowarnings option disables deprecated feature warnings.\n"
+        "\n"
+        "The -CMYK option translates the output PDF to use the CMYK colour space.\n"
+        "The colours can still be specified using -colour and -background,\n"
+        "but this is not quite accurate.  For more accurate colour control,\n"
+        "use -colourCMYK and -backgroundCMYK instead.\n"
+        "\n"
+        "The -colour (in RGB) uses components in the range 0 to 255, whereas\n"
+        "the -colourCMYK uses components in the range 0 to 100.  This is true\n"
+        "for the Alpha component as well.\n"
+        "\n"
+        "The optional -background colour is either transparent or opaque.  The\n"
+        "threshold is 50%% (i.e. A=128 for RGB and A=50 for CMYK).\n"
+        "Set it just before the target page is created.\n"
+        "\n"
+        "The -strokes2fills option converts all strokes to fills for the next\n"
+        "file, thereby converting outlines to areas.  It resets to default\n"
+        "after that file.\n"
+        "\n"
+        "The -name_is_filename option forces the PDF bookmarks to use\n"
+        "the filename instead of the IN or LN commands.\n"
+        "\n"
+        "The -page_size option takes global effect and can have one of 4 values:\n"
+        "  \"extents\", \"A3\", \"A4\" or \"letter\"\n"
+        "\n"
+        "The -orientation and -scale_to_fit options only take effect\n"
+        "on standard paper sizes (i.e. A3, A4 and letter).\n"
+        "\n"
+        "The -next_page_size, -next_orientation and -next_scale_to_fit options\n"
+        "only take effect for the next page created.  Define before calling the\n"
+        "first Gerber of that page.  These override the \"global\" options.\n",
+        MAJOR_VERSION, MINOR_VERSION // These are defined in the Makefile
+    );
+}
+//------------------------------------------------------------------------------
 
-        }else if(buffer[*index] == ','){
-            (*index)++;
+static bool get_int(const string& buffer, int& index, int& result){
+    result = 0;
+    while(buffer[index]){
+        if(buffer[index] >= '0' && buffer[index] <= '9'){
+            result = 10*result + buffer[index] - '0';
+
+        }else if(buffer[index] == ','){
+            index++;
             return true;
 
         }else{
             return false;
         }
-        (*index)++;
+        index++;
     }
     return true;
 }
 //------------------------------------------------------------------------------
 
-static bool string_start(const char* string, const char* start){
-    int j;
-    for(j = 0; string[j] && start[j]; j++){
-        if(string[j] != start[j]) return false;
-    }
-    return !start[j];
+static bool scale_rgb(int R, int G, int B, int A, Job::Colour& result)
+{
+    if(R < 0 || R > 255) return false;
+    if(G < 0 || G > 255) return false;
+    if(B < 0 || B > 255) return false;
+    if(A < 0 || A > 255) return false;
+
+    result.use_cmyk = false;
+    result.R = R/255.0;
+    result.G = G/255.0;
+    result.B = B/255.0;
+    result.A = A/255.0;
+    return true;
 }
 //------------------------------------------------------------------------------
 
-#ifdef NIX
-    static unsigned long GetCurrentDirectory(
-        unsigned long buffer_length,
-        char*         buffer
-    ){
-        if(!getcwd(buffer, buffer_length)) return 0;
-        return strlen(buffer);
+static bool extract_rgb(const string& value, Job::Colour& result)
+{
+    int i = 0;
+    int R, G, B, A;
+
+    if(!get_int(value, i, R)) return false;
+    if(!get_int(value, i, G)) return false;
+    if(!get_int(value, i, B)) return false;
+    if(value[i]){
+        if(!get_int(value, i, A)) return false;
+    }else{
+        A = 255;
     }
-#endif
+    return scale_rgb(R, G, B, A, result);
+}
 //------------------------------------------------------------------------------
 
-#ifdef WINVER
-    int wmain(int argc, const wchar_t** wargv){
-        if(argc > 0x1000) argc = 0x1000;
-        std::string argv_string[0x1000];
-        const char* argv[0x1000];
-        for(int n = 0; n < argc; n++){
-            argv_string[n] = toolbox::unicode::to_utf8((const char16_t*)wargv[n]);
-            argv       [n] = argv_string[n].c_str();
-        }
-#else
-    int main(int argc, const char** argv){
-#endif
+static bool extract_rgb(const Yaml& value, Job::Colour& result)
+{
+    int R, G, B, A;
 
-    toolbox::setup_terminal();
+    if(value.items.size() >= 3){
+        R = value[0]->number;
+        G = value[1]->number;
+        B = value[2]->number;
+        A = 1;
+    }else{
+        return false;
+    }
+    if(value.items.size() == 4)
+        A = value[3]->number;
 
-    Engine engine;
+    return scale_rgb(R, G, B, A, result);
+}
+//------------------------------------------------------------------------------
 
-    int j;
-    int result;
+static bool scale_cmyk(int C, int M, int Y, int K, int A, Job::Colour& result)
+{
+    if(C < 0 || C > 100) return false;
+    if(M < 0 || M > 100) return false;
+    if(Y < 0 || Y > 100) return false;
+    if(K < 0 || K > 100) return false;
+    if(A < 0 || A > 100) return false;
 
-    std::string output_file_name;
-    std::string file_name;
+    result.use_cmyk = true;
+    result.C = C/100.0;
+    result.M = M/100.0;
+    result.Y = Y/100.0;
+    result.K = K/100.0;
+    result.A = A/100.0;
+    return true;
+}
+//------------------------------------------------------------------------------
 
-    int arg;
+static bool extract_cmyk(const string& value, Job::Colour& result)
+{
+    int i = 0;
+    int C, M, Y, K, A;
 
-    if(argc < 2){
-        printf(
-            "Gerber2PDF, Version %d.%d\n"
-            "Built on " __DATE__ " at " __TIME__ "\n"
-            "\n"
-            "Copyright (C) John-Philip Taylor\n"
-            "jpt13653903@gmail.com\n"
-            "\n"
-            "This program is free software: you can redistribute it and/or modify\n"
-            "it under the terms of the GNU General Public License as published by\n"
-            "the Free Software Foundation, either version 3 of the License, or\n"
-            "(at your option) any later version.\n"
-            "\n"
-            "This program is distributed in the hope that it will be useful,\n"
-            "but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
-            "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\n"
-            "GNU General Public License for more details.\n"
-            "\n"
-            "You should have received a copy of the GNU General Public License\n"
-            "along with this program.  If not, see <http://www.gnu.org/licenses/>\n"
-            "\n"
-            "Usage: Gerber2PDF [-silentexit] [-nowarnings] [-CMYK] ...\n"
-            "       [-output=output_file_name] ...\n"
-            "       [-background=R,G,B[,A]] [-backgroundCMYK=C,M,Y,K[,A]] ...\n"
-            "       [-strokes2fills] [-name_is_filename] ...\n"
-            "       [-page_size=extents|A3|A4|letter] ...\n"
-            "       [-orientation=portrait|landscape] [-scale_to_fit] ...\n"
-            "       [-next_page_size=extents|A3|A4|letter] ...\n"
-            "       [-next_orientation=portrait|landscape] [-next_scale_to_fit] ...\n"
-            "       file_1 [-combine] file_2 file_3 file_4...\n"
-            "       [-colour=R,G,B[,A]] [-colourCMYK=C,M,Y,K[,A]] [-mirror] ...\n"
-            "       [-nomirror] [-nocombine] ... file_N\n"
-            "\n"
-            "Example: Gerber2PDF -output=My_Project\n"
-            "         top_silk.grb bottom_silk.grb\n"
-            "         top_copper.grb inner_copper_1.grb\n"
-            "         inner_copper_2.grb bottom_copper.grb\n"
-            "         bottom_solder_mask.grb top_solder_mask.grb\n"
-            "         board_outline.grb\n"
-            "         -combine -mirror\n"
-            "         -colour=255,0,0     bottom_copper.grb\n"
-            "         -colour=0,128,0,200 bottom_solder_mask.grb\n"
-            "         -colour=0,0,255     board_outline.grb\n"
-            "         -combine -nomirror\n"
-            "         -colour=255,0,0     top_copper.grb\n"
-            "         -colour=0,128,0,200 top_solder_mask.grb\n"
-            "         -colour=0,0,255     board_outline.grb\n"
-            "\n"
-            "The -silentexit option disables the pause on exit.\n"
-            "The -nowarnings option disables deprecated feature warnings.\n"
-            "\n"
-            "The -CMYK option translates the output PDF to use the CMYK colour space.\n"
-            "The colours can still be specified using -colour and -background,\n"
-            "but this is not quite accurate.  For more accurate colour control,\n"
-            "use -colourCMYK and -backgroundCMYK instead.\n"
-            "\n"
-            "The -colour (in RGB) uses components in the range 0 to 255, whereas\n"
-            "the -colourCMYK uses components in the range 0 to 100.  This is true\n"
-            "for the Alpha component as well.\n"
-            "\n"
-            "The optional -background colour is either transparent or opaque.  The\n"
-            "threshold is 50%% (i.e. A=128 for RGB and A=50 for CMYK).\n"
-            "Set it just before the target page is created.\n"
-            "\n"
-            "The -strokes2fills option converts all strokes to fills for the next\n"
-            "file, thereby converting outlines to areas.  It resets to default\n"
-            "after that file.\n"
-            "\n"
-            "The -name_is_filename option forces the PDF bookmarks to use\n"
-            "the filename instead of the IN or LN commands.\n"
-            "\n"
-            "The -page_size option takes global effect and can have one of 4 values:\n"
-            "  \"extents\", \"A3\", \"A4\" or \"letter\"\n"
-            "\n"
-            "The -orientation and -scale_to_fit options only take effect\n"
-            "on standard paper sizes (i.e. A3, A4 and letter).\n"
-            "\n"
-            "The -next_page_size, -next_orientation and -next_scale_to_fit options\n"
-            "only take effect for the next page created.  Define before calling the\n"
-            "first Gerber of that page.  These override the \"global\" options.\n",
-            MAJOR_VERSION, MINOR_VERSION // These are defined in the Makefile
-        );
-        pauseOnExit();
-        return 0;
+    if(!get_int(value, i, C)) return false;
+    if(!get_int(value, i, M)) return false;
+    if(!get_int(value, i, Y)) return false;
+    if(!get_int(value, i, K)) return false;
+    if(value[i]){
+        if(!get_int(value, i, A)) return false;
+    }else{
+        A = 100;
+    }
+    return scale_cmyk(C, M, Y, K, A, result);
+}
+//------------------------------------------------------------------------------
+
+static bool extract_cmyk(const Yaml& value, Job::Colour& result)
+{
+    int C, M, Y, K, A;
+    if(value.items.size() >= 4){
+        C = value[0]->number;
+        M = value[1]->number;
+        Y = value[2]->number;
+        K = value[3]->number;
+        A = 100;
+    }else{
+        return false;
+    }
+    if(value.items.size() == 5)
+        A = value[4]->number;
+
+    return scale_cmyk(C, M, Y, K, A, result);
+}
+//------------------------------------------------------------------------------
+
+static Job::PageSize extract_page_size(const string& value)
+{
+    if     (value == "tight"  ) return Job::PageSize::Tight;
+    else if(value == "extents") return Job::PageSize::Extents;
+    else if(value == "A3"     ) return Job::PageSize::A3;
+    else if(value == "A4"     ) return Job::PageSize::A4;
+    else if(value == "letter" ) return Job::PageSize::Letter;
+    else error("Error: Only \"tight\", \"extents\", \"A3\", \"A4\" and \"letter\" page sizes are supported");
+    return Job::PageSize::Default;
+}
+//------------------------------------------------------------------------------
+
+static Job::Orientation extract_orientation(const string& value)
+{
+    if     (value == "auto"     ) return Job::Orientation::Auto;
+    else if(value == "portrait" ) return Job::Orientation::Portrait;
+    else if(value == "landscape") return Job::Orientation::Landscape;
+    else error("Error: Only \"auto\", \"portrait\" and \"landscape\" orientations are supported");
+    return Job::Orientation::Default;
+}
+//------------------------------------------------------------------------------
+
+static bool merge_yaml(const string& filename)
+{
+    info("Merging %s", filename.c_str());
+
+    FileWrapper file;
+    uint64_t filesize;
+
+    unique_ptr<uint8_t[]> buffer(file.read_all(filename.c_str(), &filesize));
+    if(!buffer){
+        error("Cannot open \"%s\" for reading", filename.c_str());
+        return false;
     }
 
-    #if defined(WINVER)
-        wchar_t path[0x100];
-        GetCurrentDirectory(0x100, path);
-        for(j = 0; path[j]; j++);
+    Yaml data;
+    if(!data.parse((const char*)buffer.get())) return false;
 
-        if(path[j-1] != L'\\'){
-            path[j++] = L'\\';
-            path[j  ] = 0;
+    Job::Colour light = {false, {{1, 1, 1}}, 0};
+    Job::Colour dark  = {false, {{0, 0, 0}}, 1};
+
+    for(auto& [key, value]: data.objects){
+        if(key == "silent_exit")
+            job.silent_exit = value->type == Yaml::Type::True;
+
+        else if(key == "warnings")
+            job.warnings = value->type == Yaml::Type::True;
+
+        else if(key == "output")
+            job.output = value->string;
+
+        else if(key == "cmyk")
+            job.cmyk = value->type == Yaml::Type::True;
+
+        else if(key == "name_is_filename")
+            job.name_is_filename = value->type == Yaml::Type::True;
+
+        else if(key == "page_size")
+            job.page_size = extract_page_size(value->string);
+
+        else if(key == "orientation")
+            job.orientation = extract_orientation(value->string);
+
+        else if(key == "scale_to_fit")
+            job.scale_to_fit = value->type == Yaml::Type::True;
+
+        else if(key == "background"){
+            light.use_cmyk = false;
+            if(value->items.size() >= 3){
+                light.R = (*value)[0]->number;
+                light.G = (*value)[1]->number;
+                light.B = (*value)[2]->number;
+            }
+            if(value->items.size() == 4)
+                light.A = (*value)[3]->number < 0.5 ? 0 : 1;
         }
-    #elif defined(NIX)
-        char path[0x100];
-        GetCurrentDirectory(0x100, path);
-        for(j = 0; path[j]; j++);
-
-        if(path[j-1] != '/'){
-            path[j++] = '/';
-            path[j  ] = 0;
+        else if(key == "background_cmyk"){
+            light.use_cmyk = true;
+            if(value->items.size() >= 4){
+                light.C = (*value)[0]->number;
+                light.M = (*value)[1]->number;
+                light.Y = (*value)[2]->number;
+                light.K = (*value)[3]->number;
+            }
+            if(value->items.size() == 5)
+                light.A = (*value)[4]->number < 0.5 ? 0 : 1;
         }
-    #endif
+        else if(key == "colours")
+            /* ignore */;
+        else if(key == "pages")
+            /* do later */;
+        else
+            warning("Unknown YAML key %s", key.c_str());
+    }
+    Yaml* pages = data["pages"];
+    if(pages){
+        for(auto& yaml_page: pages->items){
+            Job::Page page;
+            page.page_size    = job.page_size;
+            page.orientation  = job.orientation;
+            page.scale_to_fit = job.scale_to_fit;
+            page.background   = light;
 
-    // For each argument...
-    for(arg = 1; arg < argc; arg++){
+            switch(yaml_page->type){
+                case Yaml::Type::String:{
+                    Job::File file;
+                    file.file   = yaml_page->string;
+                    file.colour = dark;
+                    page.combine.push_back(file);
+                    job.pages.push_back(page);
+                    break;
+                }
+                case Yaml::Type::Object:{
+                    for(auto& [key, value]: yaml_page->objects){
+                        if(key == "name")
+                            page.name = value->string;
+
+                        else if(key == "page_size")
+                            page.page_size = extract_page_size(value->string);
+
+                        else if(key == "orientation")
+                            page.orientation = extract_orientation(value->string);
+
+                        else if(key == "scale_to_fit")
+                            page.scale_to_fit = value->type == Yaml::Type::True;
+
+                        else if(key == "background"){
+                            extract_rgb(*value, page.background);
+                            page.background.A = page.background.A < 0.5 ? 0 : 1;
+                        }
+                        else if(key == "background_cmyk"){
+                            extract_cmyk(*value, page.background);
+                            page.background.A = page.background.A < 0.5 ? 0 : 1;
+                        }
+                        else if(key == "mirror")
+                            page.mirror = value->type == Yaml::Type::True;
+
+                        else if(key == "combine")
+                            /* do later */;
+
+                        else
+                            warning("Unknown page property %s", key.c_str());
+                    }
+                    Yaml* file_list = (*yaml_page)["combine"];
+                    if(file_list){
+                        for(auto& yaml_file: file_list->items){
+                            Job::File file;
+                            file.colour = dark;
+                            file.mirror = page.mirror;
+                            for(auto& [key, value]: yaml_file->objects){
+                                if(key == "file")
+                                    file.file = value->string;
+
+                                else if(key == "colour")
+                                    extract_rgb(*value, file.colour);
+
+                                else if(key == "colour_cmyk")
+                                    extract_cmyk(*value, file.colour);
+
+                                else if(key == "mirror")
+                                    file.mirror = value->type == Yaml::Type::True;
+
+                                else if(key == "strokes_to_fills")
+                                    file.strokes_to_fills = value->type == Yaml::Type::True;
+
+                                else
+                                    warning("Unknown file property %s", key.c_str());
+                            }
+                            page.combine.push_back(file);
+                        }
+                    }
+                    job.pages.push_back(page);
+                    break;
+                }
+
+                default:
+                    break;
+            }
+        }
+    }
+    return true;
+}
+//------------------------------------------------------------------------------
+
+static bool parse_commandline(vector<string> argv)
+{
+    Job job_state;
+
+    Job::Colour light = {false, {{1, 1, 1}}, 0};
+    Job::Colour dark  = {false, {{0, 0, 0}}, 1};
+
+    Job::PageSize    next_page_size   = Job::PageSize::Default;
+    Job::Orientation next_orientation = Job::Orientation::Default;
+    bool next_scale_to_fit        = false;
+    bool strokes_to_fills = false;
+
+    bool mirror   = false;
+    bool combine  = false;
+    bool new_page = true;
+
+    string last_gerber;
+
+    int n = 0;
+    for(auto& arg: argv){
+        info("arg[%d] = %s", n++, arg.c_str());
         // Check for options
-        if(argv[arg][0] == '-'){
-            if(string_start(argv[arg]+1, "output=")){
-                output_file_name.assign(argv[arg]+8);
-
-            }else if(string_start(argv[arg]+1, "colour=")){
-                int i = 8;
-                int R, G, B, A;
-                if(!get_int(argv[arg], &i, &R)) continue;
-                if(!get_int(argv[arg], &i, &G)) continue;
-                if(!get_int(argv[arg], &i, &B)) continue;
-                if(argv[arg][i]){
-                    if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
-                    A = 255;
-                }
-                if(R < 0 || R > 255) continue;
-                if(G < 0 || G > 255) continue;
-                if(B < 0 || B > 255) continue;
-                if(A < 0 || A > 255) continue;
-                engine.dark.use_cmyk = false;
-                engine.dark.R = R/255.0;
-                engine.dark.G = G/255.0;
-                engine.dark.B = B/255.0;
-                engine.dark.A = A/255.0;
-
-            }else if(string_start(argv[arg]+1, "colourCMYK=")){
-                int i = 12;
-                int C, M, Y, K, A;
-                if(!get_int(argv[arg], &i, &C)) continue;
-                if(!get_int(argv[arg], &i, &M)) continue;
-                if(!get_int(argv[arg], &i, &Y)) continue;
-                if(!get_int(argv[arg], &i, &K)) continue;
-                if(argv[arg][i]){
-                    if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
-                    A = 100;
-                }
-                if(C < 0 || C > 100) continue;
-                if(M < 0 || M > 100) continue;
-                if(Y < 0 || Y > 100) continue;
-                if(K < 0 || K > 100) continue;
-                if(A < 0 || A > 100) continue;
-                engine.dark.use_cmyk = true;
-                engine.dark.C = C/100.0;
-                engine.dark.M = M/100.0;
-                engine.dark.Y = Y/100.0;
-                engine.dark.K = K/100.0;
-                engine.dark.A = A/100.0;
-
-            }else if(string_start(argv[arg]+1, "background=")){
-                int i = 12;
-                int R, G, B, A;
-                if(!get_int(argv[arg], &i, &R)) continue;
-                if(!get_int(argv[arg], &i, &G)) continue;
-                if(!get_int(argv[arg], &i, &B)) continue;
-                if(argv[arg][i]){
-                    if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
-                    A = 255;
-                }
-                if(R < 0 || R > 255) continue;
-                if(G < 0 || G > 255) continue;
-                if(B < 0 || B > 255) continue;
-                if(A < 0 || A > 255) continue;
-                engine.light.use_cmyk = false;
-                if(A < 128){
-                    engine.light.R = 1.0;
-                    engine.light.G = 1.0;
-                    engine.light.B = 1.0;
-                    engine.light.A = 0.0;
-                }else{
-                    engine.light.R = R/255.0;
-                    engine.light.G = G/255.0;
-                    engine.light.B = B/255.0;
-                    engine.light.A =     1.0;
+        if(arg[0] == '-'){
+            if(arg.starts_with("-job=")){
+                if(
+                    merge_yaml(arg.substr(5)) &&
+                    job.pages.size() &&
+                    job.pages.back().combine.size() &&
+                    job.pages.back().combine.back().file.size()
+                ){
+                    last_gerber = job.pages.back().combine.back().file;
                 }
 
-            }else if(string_start(argv[arg]+1, "backgroundCMYK=")){
-                int i = 16;
-                int C, M, Y, K, A;
-                if(!get_int(argv[arg], &i, &C)) continue;
-                if(!get_int(argv[arg], &i, &M)) continue;
-                if(!get_int(argv[arg], &i, &Y)) continue;
-                if(!get_int(argv[arg], &i, &K)) continue;
-                if(argv[arg][i]){
-                    if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
-                    A = 100;
-                }
-                if(C < 0 || C > 100) continue;
-                if(M < 0 || M > 100) continue;
-                if(Y < 0 || Y > 100) continue;
-                if(K < 0 || K > 100) continue;
-                if(A < 0 || A > 100) continue;
-                engine.light.use_cmyk = true;
-                if(A < 50){
-                    engine.light.C = 0.0;
-                    engine.light.M = 0.0;
-                    engine.light.Y = 0.0;
-                    engine.light.K = 0.0;
-                    engine.light.A = 0.0;
-                }else{
-                    engine.light.C = C/100.0;
-                    engine.light.M = M/100.0;
-                    engine.light.Y = Y/100.0;
-                    engine.light.K = K/100.0;
-                    engine.light.A = 1.0;
-                }
+            }else if(arg.starts_with("-output=")){
+                job.output = arg.substr(8);
 
-            }else if(!strcmp(argv[arg]+1, "combine")){
-                engine.combine = true;
-                engine.new_page = true;
+            }else if(arg.starts_with("-colour=")){
+                extract_rgb(arg.substr(8), dark);
 
-            }else if(!strcmp(argv[arg]+1, "nocombine")){
-                engine.combine = false;
+            }else if(arg.starts_with("-colourCMYK=")){
+                extract_cmyk(arg.substr(12), dark);
 
-            }else if(!strcmp(argv[arg]+1, "mirror")){
-                engine.mirror = true;
+            }else if(arg.starts_with("-background=")){
+                extract_rgb(arg.substr(12), light);
+                light.A = light.A < 0.5 ? 0 : 1;
 
-            }else if(!strcmp(argv[arg]+1, "nomirror")){
-                engine.mirror = false;
+            }else if(arg.starts_with("-backgroundCMYK=")){
+                extract_cmyk(arg.substr(16), light);
+                light.A = light.A < 0.5 ? 0 : 1;
 
-            }else if(!strcmp(argv[arg]+1, "nowarnings")){
-                gerber::warnings = false;
+            }else if(arg == "-combine"){
+                combine  = true;
+                new_page = true;
 
-            }else if(!strcmp(argv[arg]+1, "silentexit")){
-                silent_exit = true;
+            }else if(arg == "-nocombine"){
+                combine = false;
 
-            }else if(!strcmp(argv[arg]+1, "CMYK")){
-                engine.use_cmyk = true;
+            }else if(arg == "-mirror"){
+                mirror = true;
 
-            }else if(!strcmp(argv[arg]+1, "strokes2fills")){
-                engine.convert_strokes_to_fills = true;
+            }else if(arg == "-nomirror"){
+                mirror = false;
 
-            }else if(!strcmp(argv[arg]+1, "name_is_filename")){
-                engine.name_is_filename = true;
+            }else if(arg == "-nowarnings"){
+                job.warnings = false;
 
-            }else if(string_start(argv[arg]+1, "page_size=")){
-                if     (!strcmp(argv[arg]+11, "extents")) engine.page_size = Engine::PageSize::Extents;
-                else if(!strcmp(argv[arg]+11, "A3"     )) engine.page_size = Engine::PageSize::A3;
-                else if(!strcmp(argv[arg]+11, "A4"     )) engine.page_size = Engine::PageSize::A4;
-                else if(!strcmp(argv[arg]+11, "letter" )) engine.page_size = Engine::PageSize::Letter;
-                else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
-                                        "       page sizes are supported\n");
+            }else if(arg == "-silentexit"){
+                job.silent_exit = true;
 
-            }else if(string_start(argv[arg]+1, "orientation=")){
-                if     (!strcmp(argv[arg]+13, "portrait" )) engine.orientation = Engine::PageOrientation::Portrait;
-                else if(!strcmp(argv[arg]+13, "landscape")) engine.orientation = Engine::PageOrientation::Landscape;
-                else printf("Error: Only \"portrait\" and \"landscape\"\n"
-                                        "       orientations are supported\n");
+            }else if(arg == "-CMYK"){
+                job.cmyk = true;
 
-            }else if(!strcmp(argv[arg]+1, "scale_to_fit")){
-                engine.scale_to_fit = true;
+            }else if(arg == "-strokes2fills"){
+                strokes_to_fills = true;
 
-            }else if(string_start(argv[arg]+1, "next_page_size=")){
-                if     (!strcmp(argv[arg]+16, "extents")) engine.next_page_size = Engine::PageSize::Extents;
-                else if(!strcmp(argv[arg]+16, "A3"     )) engine.next_page_size = Engine::PageSize::A3;
-                else if(!strcmp(argv[arg]+16, "A4"     )) engine.next_page_size = Engine::PageSize::A4;
-                else if(!strcmp(argv[arg]+16, "letter" )) engine.next_page_size = Engine::PageSize::Letter;
-                else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
-                                        "       page sizes are supported\n");
+            }else if(arg == "-name_is_filename"){
+                job.name_is_filename = true;
 
-            }else if(string_start(argv[arg]+1, "next_orientation=")){
-                if     (!strcmp(argv[arg]+18, "portrait" )) engine.next_orientation = Engine::PageOrientation::Portrait;
-                else if(!strcmp(argv[arg]+18, "landscape")) engine.next_orientation = Engine::PageOrientation::Landscape;
-                else printf("Error: Only \"portrait\" and \"landscape\"\n"
-                                        "       orientations are supported\n");
+            }else if(arg.starts_with("-page_size=")){
+                job.page_size = extract_page_size(arg.substr(11));
+                if(job.page_size == Job::PageSize::Default)
+                    job.page_size = Job::PageSize::Tight;
 
-            }else if(!strcmp(argv[arg]+1, "next_scale_to_fit")){
-                engine.next_scale_to_fit = true;
+            }else if(arg.starts_with("-orientation=")){
+                job.orientation = extract_orientation(arg.substr(13));
+                if(job.orientation == Job::Orientation::Default)
+                    job.orientation = Job::Orientation::Auto;
+
+            }else if(arg == "-scale_to_fit"){
+                job.scale_to_fit = true;
+
+            }else if(arg.starts_with("-next_page_size=")){
+                next_page_size = extract_page_size(arg.substr(16));
+
+            }else if(arg.starts_with("-next_orientation=")){
+                next_orientation = extract_orientation(arg.substr(18));
+
+            }else if(arg == "-next_scale_to_fit"){
+                next_scale_to_fit = true;
             }
             continue; // handle the next argument
         }
 
-        // Read the gerber
-        file_name.assign(argv[arg]);
-        if(file_name.length() < 2){
-            engine.convert_strokes_to_fills = false;
-            continue;
-        }
-        #if defined(WINVER)
-            if(file_name[1] != '\\' && file_name[1] != ':'){
-                file_name.insert(0, toolbox::unicode::to_utf8((const char16_t*)path));
-            }
-        #elif defined(NIX)
-            if(file_name[0] != '/'){
-                file_name.insert(0, path);
-            }
-        #endif
+        if(arg.size() > 1){
+            Job::File file;
+            file.file = arg;
+            last_gerber = arg;
+            file.colour = dark;
+            file.mirror = mirror;
+            file.strokes_to_fills = strokes_to_fills;
+            strokes_to_fills = false;
 
-        result = engine.run(file_name.c_str(), argv[arg]);
-        if(result){
-            pauseOnExit();
-            return result;
+            if(new_page || !combine){
+                Job::Page page;
+                new_page = false;
+
+                if(next_page_size == Job::PageSize::Default)
+                    page.page_size = job.page_size;
+                else
+                    page.page_size = next_page_size;
+                next_page_size = Job::PageSize::Default;
+
+                if(next_orientation == Job::Orientation::Default)
+                    page.orientation = job.orientation;
+                else
+                    page.orientation = next_orientation;
+                next_orientation = Job::Orientation::Default;
+
+                if(next_scale_to_fit)
+                    page.scale_to_fit = true;
+                else
+                    page.scale_to_fit = job.scale_to_fit;
+                next_scale_to_fit = false;
+
+                page.background = light;
+
+                page.mirror = mirror;
+
+                page.combine.push_back(file);
+                job.pages.push_back(page);
+            }else{
+                job.pages.back().combine.push_back(file);
+            }
         }
     }
 
-    if(!output_file_name.length()){
-        output_file_name.assign(file_name.c_str());
-    }else{
-        #if defined(WINVER)
-            if(output_file_name[1] != '\\' && output_file_name[1] != ':'){
-                output_file_name.insert(0, toolbox::unicode::to_utf8((const char16_t*)path));
-            }
-        #elif defined(NIX)
-            if(output_file_name[0] != '/'){
-                output_file_name.insert(0, path);
-            }
-        #endif
+    if(job.output.empty()){
+        if(last_gerber.size() > 1)
+            job.output = last_gerber;
+        else
+            job.output = "Output";
     }
-    output_file_name.append(".pdf");
+    job.output.append(".pdf");
 
-    engine.finish(output_file_name.c_str());
+    return true;
+}
+//------------------------------------------------------------------------------
 
-    pauseOnExit();
-    return 0;
+static bool parse_commandline(int argc, const wchar_t** wargv)
+{
+    vector<string> argv_string;
+    argv_string.reserve(argc);
+    for(int n = 1; n < argc; n++){
+        argv_string.push_back(to_utf8((const char16_t*)wargv[n]));
+    }
+    return parse_commandline(argv_string);
+}
+//------------------------------------------------------------------------------
+
+static bool parse_commandline(int argc, const char** argv)
+{
+    vector<string> argv_string;
+    argv_string.reserve(argc);
+    for(int n = 1; n < argc; n++){
+        argv_string.push_back(argv[n]);
+    }
+    return parse_commandline(argv_string);
+}
+//------------------------------------------------------------------------------
+
+#ifdef WINVER
+    int wmain(int argc, const wchar_t** argv)
+#else
+    int main(int argc, const char** argv)
+#endif
+{
+    toolbox::setup_terminal();
+
+    if(argc < 2){
+        print_help();
+        toolbox::pause();
+        return exit_code::Success;
+    }
+
+    if(!parse_commandline(argc, argv)) return exit_code::UsageError;
+    info("Job Description:\n\n%s\n", job.stringify().c_str());
+
+    if(!job.silent_exit) toolbox::pause();
+    return exit_code::Success;
 }
 //------------------------------------------------------------------------------
 

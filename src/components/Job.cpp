@@ -1,0 +1,136 @@
+//==============================================================================
+// Copyright (C) John-Philip Taylor
+// jpt13653903@gmail.com
+//
+// This file is part of Gerber2PDF
+//
+// This file is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>
+//==============================================================================
+
+#include "Job.h"
+//------------------------------------------------------------------------------
+
+using std::string;
+//------------------------------------------------------------------------------
+
+bool Job::Colour::operator== (Colour& colour)
+{
+    if(use_cmyk){
+        return C == colour.C &&
+               M == colour.M &&
+               Y == colour.Y &&
+               K == colour.K &&
+               A == colour.A;
+    }else{
+        return R == colour.R &&
+               G == colour.G &&
+               B == colour.B &&
+               A == colour.A;
+    }
+}
+//------------------------------------------------------------------------------
+
+static string operator+=(string& result, bool value)
+{
+    return result += value ? "true" : "false";
+}
+//------------------------------------------------------------------------------
+
+static string operator+=(string& result, Job::PageSize value)
+{
+    switch(value){
+        case Job::PageSize::Default: return result += "Default";
+        case Job::PageSize::Tight:   return result += "Tight";
+        case Job::PageSize::Extents: return result += "Extents";
+        case Job::PageSize::A3:      return result += "A3";
+        case Job::PageSize::A4:      return result += "A4";
+        case Job::PageSize::Letter:  return result += "Letter";
+        default: return "Unknown";
+    }
+}
+//------------------------------------------------------------------------------
+
+static string operator+=(string& result, Job::Orientation value)
+{
+    switch(value){
+        case Job::Orientation::Default:   return result += "Default";
+        case Job::Orientation::Auto:      return result += "Auto";
+        case Job::Orientation::Portrait:  return result += "Portrait";
+        case Job::Orientation::Landscape: return result += "Landscape";
+        default: return "Unknown";
+    }
+}
+//------------------------------------------------------------------------------
+
+static string operator+=(string& result, double value)
+{
+    char buffer[32];
+    snprintf(buffer, 32, "%f", value);
+    return result += buffer;
+}
+//------------------------------------------------------------------------------
+
+static string operator+=(string& result, Job::Colour value)
+{
+    if(value.use_cmyk){
+        result += "CMYK: [ ";
+        result += value.C; result += ", ";
+        result += value.M; result += ", ";
+        result += value.Y; result += ", ";
+        result += value.K; result += "]; A = ";
+        result += value.A;
+    }else{
+        result += "RGB: [ ";
+        result += value.R; result += ", ";
+        result += value.G; result += ", ";
+        result += value.B; result += "]; A = ";
+        result += value.A;
+    }
+    return result;
+}
+//------------------------------------------------------------------------------
+
+string Job::stringify()
+{
+    string result;
+
+    result +=   "silent_exit:       "; result += silent_exit;
+    result += "\nwarnings:          "; result += warnings;
+    result += "\noutput:            "; result += output;
+    result += "\ncmyk:              "; result += cmyk;
+    result += "\nname_is_filename:  "; result += name_is_filename;
+    result += "\npage_size:         "; result += page_size;
+    result += "\norientation:       "; result += orientation;
+    result += "\nscale_to_fit:      "; result += scale_to_fit;
+
+    result += "\npages:";
+    for(auto& page: pages){
+        result += "\n  - name:         "; result += page.name;
+        result += "\n    page_size:    "; result += page.page_size;
+        result += "\n    orientation:  "; result += page.orientation;
+        result += "\n    scale_to_fit: "; result += page.scale_to_fit;
+        result += "\n    background:   "; result += page.background;
+        result += "\n    mirror:       "; result += page.mirror;
+
+        result += "\n    combine:";
+        for(auto& file: page.combine){
+            result += "\n    - file:             "; result += file.file;
+            result += "\n      colour:           "; result += file.colour;
+            result += "\n      mirror:           "; result += file.mirror;
+            result += "\n      strokes_to_fills: "; result += file.strokes_to_fills;
+        }
+    }
+    return result;
+}
+//------------------------------------------------------------------------------
