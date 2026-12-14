@@ -1,0 +1,32 @@
+G04 FlashText test: block aperture with glyph regions*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: one flash of D11 carrying FlashText L1; regions inside the block are its image*
+%TA.FlashText,L1,C,R,Courier,1.0,Layer number (L1 is top)*%
+%ABD11*%
+G36*
+X0Y0D02*
+X600000Y0D01*
+X600000Y150000D01*
+X150000Y150000D01*
+X150000Y1000000D01*
+X0Y1000000D01*
+X0Y0D01*
+G37*
+G36*
+X900000Y0D02*
+X1050000Y0D01*
+X1050000Y1000000D01*
+X900000Y1000000D01*
+X900000Y0D01*
+G37*
+%AB*%
+%TD*%
+D11*
+X5000000Y5000000D03*
+M02*

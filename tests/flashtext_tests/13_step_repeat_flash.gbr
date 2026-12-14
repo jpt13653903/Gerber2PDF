@@ -1,0 +1,17 @@
+G04 FlashText test: step and repeat*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: 3x2 = 6 flash instances, each carrying FlashText P*
+%TA.FlashText,P,C,R,,,Panel marker*%
+%ADD13R,1.000000X0.500000*%
+%TD*%
+%SRX3Y2I5.000000J3.000000*%
+D13*
+X5000000Y5000000D03*
+%SR*%
+M02*

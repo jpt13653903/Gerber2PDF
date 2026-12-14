@@ -1,0 +1,32 @@
+name: Publish to WinGet
+
+on:
+  release:
+    types: [released]        # full releases only; skips drafts and pre-releases
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. Version_1.14)"
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # Tags look like "Version_1.14"; WinGet needs just "1.14"
+      - name: Work out version
+        id: v
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#Version_}" >> "$GITHUB_OUTPUT"
+
+      - uses: vedantmgoyal9/winget-releaser@main   # consider pinning to a commit SHA
+        with:
+          identifier: jpt13653903.Gerber2PDF
+          version: ${{ steps.v.outputs.version }}
+          release-tag: ${{ steps.v.outputs.tag }}
+          installers-regex: '\.exe$'               # ignore the Linux binary
+          max-versions-to-keep: 5
+          token: ${{ secrets.WINGET_TOKEN }}

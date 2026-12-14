@@ -1,0 +1,24 @@
+G04 FlashText test: draws are not tagged*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: D01 draws have NO FlashText (D10 defined before TA); the following region DOES*
+%ADD10C,0.150000*%
+%TA.FlashText,STROKE,C,R,,,Should not attach to draws*%
+D10*
+X5000000Y5000000D02*
+X5000000Y6000000D01*
+X5600000Y6000000D01*
+G36*
+X8000000Y5000000D02*
+X9000000Y5000000D01*
+X9000000Y6000000D01*
+X8000000Y6000000D01*
+X8000000Y5000000D01*
+G37*
+%TD*%
+M02*

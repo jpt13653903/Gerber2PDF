@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'Version_[0-9]+.[0-9]+'   # e.g. Version_1.14 (not Version_1.14.1)
+
+# Never cancel a release half-way: a second push of the same tag waits
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Windows and Linux builds come from build.yml; their artifacts belong to
+  # this run, so the release job can download them.
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      skip_macos: true # compile check only; checked on master already
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write  # needed to create the release and upload assets
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Both artifacts land side by side in dist/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Gerber2PDF-*-${{ github.ref_name }}
+          path: dist
+          merge-multiple: true
+
+      # Title: subject line of the tagged commit
+      # Notes: body of the tagged commit message (everything after the subject)
+      - name: Prepare release notes
+        id: notes
+        run: |
+          git log -1 --format=%s > title.txt
+          git log -1 --format=%b > notes.md
+
+          # Trim trailing blank lines
+          sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' notes.md
+
+          if [ -s notes.md ]; then
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Tagged commit has no message body; using generated notes"
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          ASSETS="dist/Gerber2PDF.exe dist/Gerber2PDF"
+
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; replacing its assets"
+            gh release upload "$TAG" $ASSETS --clobber
+          elif [ "${{ steps.notes.outputs.generate }}" = "true" ]; then
+            gh release create "$TAG" $ASSETS \
+              --verify-tag --title "$(cat title.txt)" --generate-notes
+          else
+            gh release create "$TAG" $ASSETS \
+              --verify-tag --title "$(cat title.txt)" --notes-file notes.md
+          fi

@@ -1,0 +1,16 @@
+G04 FlashText test: standard aperture flashed twice*
+%TF.GenerationSoftware,FlashTextTestSuite,gen_tests,1.0*%
+%TF.FileFunction,Legend,Top*%
+%TF.FilePolarity,Positive*%
+%FSLAX36Y36*%
+%MOMM*%
+%LPD*%
+G01*
+G04 Expect: both D03 flashes carry FlashText TP1*
+%TA.FlashText,TP1,C,R,,,Test point label*%
+%ADD10C,1.000000*%
+%TD*%
+D10*
+X5000000Y5000000D03*
+X10000000Y5000000D03*
+M02*

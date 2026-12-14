@@ -1,2 +1,13 @@
+.vs
+.vscode
+*.bak
 *.swp
+~*
+
+bin
+obj_win
+obj_lin
+
+# To generate, use `make | py -m compiledb`
+compile_commands.json
 

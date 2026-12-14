@@ -1,0 +1,221 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: gerber2pdf/job.schema.yaml
+title: Gerber2PDF job
+description: >
+  Describes a PDF to generate from a set of Gerber files: global options,
+  followed by a list of pages.  Run with `Gerber2PDF job.yaml`.
+type: object
+additionalProperties: false
+required: [pages]
+
+properties:
+
+  #--- Program behaviour -------------------------------------------------------
+
+  silent_exit:
+    type: boolean
+    default: false
+    description: >
+      Exit without waiting for Enter.  Equivalent to `-silentexit`.
+
+  warnings:
+    type: boolean
+    default: true
+    description: >
+      Print warnings about deprecated Gerber features.
+      Equivalent to the absence of `-nowarnings`.
+
+  #--- Output ------------------------------------------------------------------
+
+  output:
+    type: string
+    minLength: 1
+    description: >
+      Output file name, without the ".pdf" extension.  Relative paths are
+      relative to the job file.  Defaults to the name of the last Gerber file
+      processed.
+
+  cmyk:
+    type: boolean
+    default: false
+    description: >
+      Write the PDF in the CMYK colour space instead of RGB.  RGB colours
+      are converted approximately; use the `*_cmyk` colour keys for accurate
+      control.  Equivalent to `-CMYK`.
+
+  #--- PDF Bookmark Options ----------------------------------------------------
+
+  name_is_filename:
+    type: boolean
+    default: false
+    description: >
+      Use the file name for layer bookmarks, instead of the name in the Gerber
+      file (IN or LN command).  Equivalent to `-name_is_filename`.
+
+  #--- Page defaults (can be overridden per page) -------------------------------
+
+  page_size:
+    $ref: '#/$defs/page_size'
+    default: tight
+    description: >
+      Default page size of all pages.  Equivalent to `-page_size`.
+      `tight`: each page fits its own content.
+      `extents`: all pages are the size of the combined extents of every page.
+      `A3`, `A4`, `letter`: standard paper, with the image centred.
+
+  orientation:
+    $ref: '#/$defs/orientation'
+    default: auto
+    description: >
+      Default page orientation.  Only applies to standard paper sizes.
+      Equivalent to `-orientation`.
+
+  scale_to_fit:
+    type: boolean
+    default: false
+    description: >
+      Scale the image to fit the paper.  Only applies to standard paper sizes.
+      Equivalent to `-scale_to_fit`.
+
+  background:
+    $ref: '#/$defs/colour_rgb'
+    default: [255, 255, 255, 0]
+    description: >
+      Default page background, as R,G,B[,A] in the range 0 to 255.  The
+      background is either transparent or opaque: alpha below 128 means no
+      background.  Equivalent to `-background`.  Do not combine with
+      `background_cmyk`.
+
+  background_cmyk:
+    $ref: '#/$defs/colour_cmyk'
+    description: >
+      As `background`, but C,M,Y,K[,A] in the range 0 to 100 (opaque if alpha
+      is 50 or more).  Equivalent to `-backgroundCMYK`. Do not combine with
+      `background`.
+
+  #--- Definitions -------------------------------------------------------------
+
+  colours:
+    description: >
+      Not read by Gerber2PDF.  A place to define YAML anchors for colours,
+      which layers can then reference with aliases, e.g. `colour: *copper`.
+
+  #--- Content -----------------------------------------------------------------
+
+  pages:
+    type: array
+    minItems: 1
+    description: >
+      The pages of the PDF, in order.  Each item is either a page definition
+      or, as shorthand, a Gerber file name, which creates a page containing
+      only that file, in the default colour.
+    items:
+      oneOf:
+        - $ref: '#/$defs/file_name'
+        - $ref: '#/$defs/page'
+
+not:
+  required: [background, background_cmyk]
+
+$defs:
+
+  file_name:
+    type: string
+    minLength: 1
+    description: >
+      Path to a Gerber file.  Relative paths are relative to the job file.
+
+  page_size:
+    enum: [tight, extents, A3, A4, letter]
+
+  orientation:
+    enum: [auto, portrait, landscape]
+
+  colour_rgb:
+    description: R,G,B[,A], each in the range 0 to 255.  A defaults to 255.
+    type: array
+    minItems: 3
+    maxItems: 4
+    items: { type: integer, minimum: 0, maximum: 255 }
+
+  colour_cmyk:
+    description: C,M,Y,K[,A], each in the range 0 to 100.  A defaults to 100.
+    type: array
+    minItems: 4
+    maxItems: 5
+    items: { type: number, minimum: 0, maximum: 100 }
+
+  page:
+    type: object
+    additionalProperties: false
+    required: [combine]
+    description: A single PDF page, with one or more layers drawn on top of one another.
+    properties:
+      name:
+        type: string
+        description: >
+          Page bookmark title.  Defaults to the name of the first layer.
+      page_size:
+        $ref: '#/$defs/page_size'
+        description: Overrides the global `page_size` for this page.
+      orientation:
+        $ref: '#/$defs/orientation'
+        description: Overrides the global `orientation` for this page.
+      scale_to_fit:
+        type: boolean
+        description: Overrides the global `scale_to_fit` for this page.
+      background:
+        $ref: '#/$defs/colour_rgb'
+        description: Overrides the global background for this page.
+      background_cmyk:
+        $ref: '#/$defs/colour_cmyk'
+        description: Overrides the global background for this page.
+      mirror:
+        type: boolean
+        default: false
+        description: >
+          Mirror the page horizontally, e.g. to view the bottom side from below.
+          This is the default for the layers of this page; each layer can
+          override it.
+      combine:
+        type: array
+        minItems: 1
+        description: >
+          The layers of this page, drawn in order (later layers on top).
+          Each item is a layer definition.
+        items:
+          $ref: '#/$defs/layer'
+    not:
+      required: [background, background_cmyk]
+
+  layer:
+    type: object
+    additionalProperties: false
+    required: [file]
+    description: One Gerber file, drawn on a page.
+    properties:
+      file:
+        $ref: '#/$defs/file_name'
+      colour:
+        $ref: '#/$defs/colour_rgb'
+        default: [0, 0, 0, 255]
+        description: >
+          Layer colour as R,G,B[,A] in the range 0 to 255.  Equivalent to
+          `-colour`.  Do not combine with `colour_cmyk`.
+      colour_cmyk:
+        $ref: '#/$defs/colour_cmyk'
+        description: >
+          Layer colour as C,M,Y,K[,A] in the range 0 to 100.  Equivalent to
+          `-colourCMYK`.
+      mirror:
+        type: boolean
+        description: >
+          Mirror this layer horizontally.  Defaults to the page's `mirror`.
+      strokes_to_fills:
+        type: boolean
+        default: false
+        description: >
+          Convert closed outlines (strokes) to filled areas, e.g. to fill a
+          board outline.  Equivalent to `-strokes2fills`.
+    not:
+      required: [colour, colour_cmyk]
