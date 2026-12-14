@@ -22,7 +22,7 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 #include "toolbox/FancyPrint.h"
 //------------------------------------------------------------------------------
 
@@ -81,9 +81,9 @@ void FontFile::calculate_lengths(char* buffer, int length){
 bool FontFile::load_pfb(const char* file_name){
     int   length;
     char* buffer;
-    toolbox::FileWrapper file;
+    toolbox::File file;
 
-    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
+    if(file.open(file_name, toolbox::File::Access::Read)){
         length = file.get_size();
         buffer = new char[length];
         file.read(buffer, length);

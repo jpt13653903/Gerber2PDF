@@ -22,13 +22,13 @@
 #define afm_Parser_h
 //------------------------------------------------------------------------------
 
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 //------------------------------------------------------------------------------
 
 namespace afm {
     class Parser{
         private:
-            toolbox::FileWrapper file;
+            toolbox::File file;
             char*       buffer;
             unsigned    index;
             unsigned    length;

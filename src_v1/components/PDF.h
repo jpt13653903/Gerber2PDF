@@ -22,7 +22,7 @@
 #define PDF_h
 //------------------------------------------------------------------------------
 
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 
 #include "pdf/Catalogue.h"
 #include "pdf/Type1Font.h"
@@ -42,7 +42,7 @@ class PDF{
 
         pdf::Indirect info;
 
-        toolbox::FileWrapper file;
+        toolbox::File file;
 
     public:
         PDF();

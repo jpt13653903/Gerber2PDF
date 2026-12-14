@@ -40,7 +40,7 @@ Parser::~Parser(){
 bool Parser::open(const char* file_name){
     bool b;
 
-    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
+    if(file.open(file_name, toolbox::File::Access::Read)){
         index  = 0;
         length = file.get_size();
         buffer = new char[length];

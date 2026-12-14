@@ -22,7 +22,7 @@
 using namespace pdf;
 //------------------------------------------------------------------------------
 
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 #include "toolbox/FancyPrint.h"
 //------------------------------------------------------------------------------
 
@@ -205,9 +205,9 @@ void PNG::decode(const unsigned char* buffer, unsigned length){
 bool PNG::load_from_file(const char* filename){
     int   length;
     char* buffer;
-    toolbox::FileWrapper file;
+    toolbox::File file;
 
-    if(file.open(filename, toolbox::FileWrapper::Access::Read)){
+    if(file.open(filename, toolbox::File::Access::Read)){
         length = file.get_size();
         buffer = new char[length];
         file.read(buffer, length);

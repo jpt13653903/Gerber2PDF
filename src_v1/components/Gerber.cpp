@@ -1757,7 +1757,7 @@ bool Gerber::load_gerber(const char* file_name){
 
     start_of_level = false;
 
-    if(file.open(file_name, toolbox::FileWrapper::Access::Read)){
+    if(file.open(file_name, toolbox::File::Access::Read)){
         length      = file.get_size();
         buffer      = new char[length];
         index       = 0;

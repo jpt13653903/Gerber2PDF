@@ -25,7 +25,7 @@
 #include <map>
 //------------------------------------------------------------------------------
 
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 
 #include "gerber/Aperture.h"
 #include "gerber/Level.h"
@@ -33,7 +33,7 @@
 
 class Gerber{
     private:
-        toolbox::FileWrapper file;
+        toolbox::File file;
 
         char*    buffer;
         unsigned length;

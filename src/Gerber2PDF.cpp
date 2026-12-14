@@ -25,7 +25,7 @@
 #include "Job.h"
 
 #include "toolbox/FancyPrint.h"
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 #include "toolbox/Platform.h"
 #include "toolbox/Terminal.h"
 #include "toolbox/Unicode.h"
@@ -36,7 +36,7 @@ using std::vector;
 using std::string;
 using std::unique_ptr;
 
-using toolbox::FileWrapper;
+using toolbox::File;
 using toolbox::Yaml;
 using toolbox::unicode::to_utf8;
 //------------------------------------------------------------------------------
@@ -289,7 +289,7 @@ static bool merge_yaml(const string& filename)
 {
     info("Merging %s", filename.c_str());
 
-    FileWrapper file;
+    File file;
     uint64_t filesize;
 
     unique_ptr<uint8_t[]> buffer(file.read_all(filename.c_str(), &filesize));

@@ -130,7 +130,7 @@ void PDF::write_pdf(const char* file_name){
         size.value = 1;
     }
 
-    if(file.open(file_name, toolbox::FileWrapper::Access::Create)){
+    if(file.open(file_name, toolbox::File::Access::Create)){
         // Header
         char buf[0x10];
         snprintf(buf, 0x10, "%%%s\n", PDF_Version);
