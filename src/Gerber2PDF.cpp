@@ -197,7 +197,7 @@ static bool extract_rgb(const Yaml& value, Job::Colour& result)
         R = value[0]->number;
         G = value[1]->number;
         B = value[2]->number;
-        A = 1;
+        A = 255;
     }else{
         return false;
     }
@@ -287,8 +287,6 @@ static Job::Orientation extract_orientation(const string& value)
 
 static bool merge_yaml(const string& filename)
 {
-    info("Merging %s", filename.c_str());
-
     File file;
     uint64_t filesize;
 
@@ -465,10 +463,7 @@ static bool parse_commandline(vector<string> argv)
 
     string last_gerber;
 
-    int n = 0;
     for(auto& arg: argv){
-        info("arg[%d] = %s", n++, arg.c_str());
-        // Check for options
         if(arg[0] == '-'){
             if(arg.starts_with("-job=")){
                 if(
@@ -605,26 +600,30 @@ static bool parse_commandline(vector<string> argv)
 }
 //------------------------------------------------------------------------------
 
-static bool parse_commandline(int argc, const wchar_t** wargv)
-{
-    vector<string> argv_string;
-    argv_string.reserve(argc);
-    for(int n = 1; n < argc; n++){
-        argv_string.push_back(to_utf8((const char16_t*)wargv[n]));
+#ifdef WINVER
+    static bool parse_commandline(int argc, const wchar_t** wargv)
+    {
+        vector<string> argv_string;
+        argv_string.reserve(argc);
+        for(int n = 1; n < argc; n++){
+            argv_string.push_back(to_utf8((const char16_t*)wargv[n]));
+        }
+        return parse_commandline(argv_string);
     }
-    return parse_commandline(argv_string);
-}
+#endif
 //------------------------------------------------------------------------------
 
-static bool parse_commandline(int argc, const char** argv)
-{
-    vector<string> argv_string;
-    argv_string.reserve(argc);
-    for(int n = 1; n < argc; n++){
-        argv_string.push_back(argv[n]);
+#ifdef NIX
+    static bool parse_commandline(int argc, const char** argv)
+    {
+        vector<string> argv_string;
+        argv_string.reserve(argc);
+        for(int n = 1; n < argc; n++){
+            argv_string.push_back(argv[n]);
+        }
+        return parse_commandline(argv_string);
     }
-    return parse_commandline(argv_string);
-}
+#endif
 //------------------------------------------------------------------------------
 
 #ifdef WINVER

@@ -21,6 +21,8 @@
 #include "Job.h"
 //------------------------------------------------------------------------------
 
+#include <math.h>
+
 using std::string;
 //------------------------------------------------------------------------------
 
@@ -73,10 +75,10 @@ static string operator+=(string& result, Job::Orientation value)
 }
 //------------------------------------------------------------------------------
 
-static string operator+=(string& result, double value)
+static string operator+=(string& result, int value)
 {
     char buffer[32];
-    snprintf(buffer, 32, "%f", value);
+    snprintf(buffer, 32, "%d", value);
     return result += buffer;
 }
 //------------------------------------------------------------------------------
@@ -85,17 +87,17 @@ static string operator+=(string& result, Job::Colour value)
 {
     if(value.use_cmyk){
         result += "CMYK: [ ";
-        result += value.C; result += ", ";
-        result += value.M; result += ", ";
-        result += value.Y; result += ", ";
-        result += value.K; result += "]; A = ";
-        result += value.A;
+        result += (int)round(value.C*100.0); result += ", ";
+        result += (int)round(value.M*100.0); result += ", ";
+        result += (int)round(value.Y*100.0); result += ", ";
+        result += (int)round(value.K*100.0); result += " ]; A = ";
+        result += (int)round(value.A*100.0);
     }else{
         result += "RGB: [ ";
-        result += value.R; result += ", ";
-        result += value.G; result += ", ";
-        result += value.B; result += "]; A = ";
-        result += value.A;
+        result += (int)round(value.R*255); result += ", ";
+        result += (int)round(value.G*255); result += ", ";
+        result += (int)round(value.B*255); result += " ]; A = ";
+        result += (int)round(value.A*255);
     }
     return result;
 }
