@@ -1,45 +1,30 @@
-//==============================================================================
-// Copyright (C) John-Philip Taylor
-// jpt13653903@gmail.com
-//
-// This file is part of a library that conforms to the ZLib and Deflate
-// standards
-//
-// This file is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>
-//==============================================================================
+/*------------------------------------------------------------------------------
 
-// The EBNF used for parsing is:
-//  Macro          = Primitive "*" {Primitive "*"};
-//  Primitive      = Comment     | Circle         | Line_Vector |
-//                   Line_Center | Line_LowerLeft | Outline     |
-//                   Polygon     | Moire          | Thermal     |
-//                   Assignment  ;
-//  Comment        =  "0"         {"," Modifier};
-//  Circle         =  "1"         {"," Modifier};
-//  Line_Vector    = ("2" | "20") {"," Modifier};
-//  Line_Center    =  "21"        {"," Modifier};
-//  Line_LowerLeft =  "22"        {"," Modifier};
-//  Outline        =  "4"         {"," Modifier};
-//  Polygon        =  "5"         {"," Modifier};
-//  Moire          =  "6"         {"," Modifier};
-//  Thermal        =  "7"         {"," Modifier};
-//  Assignment     = Variable "=" Modifier;
-//  Modifier       = Term   {("+" | "-"      ) Term};
-//  Term           = Factor {("x" | "X" | "/") Factor};
-//  Factor         = ["+" | "-"] (("(" Modifier ")") | Variable | Float);
-//  Variable       = "$" Integer;
-//------------------------------------------------------------------------------
+SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+--------------------------------------------------------------------------------
+
+The EBNF used for parsing is:
+  Macro          = Primitive "*" {Primitive "*"};
+  Primitive      = Comment     | Circle         | Line_Vector |
+                   Line_Center | Line_LowerLeft | Outline     |
+                   Polygon     | Moire          | Thermal     |
+                   Assignment  ;
+  Comment        =  "0"         {"," Modifier};
+  Circle         =  "1"         {"," Modifier};
+  Line_Vector    = ("2" | "20") {"," Modifier};
+  Line_Center    =  "21"        {"," Modifier};
+  Line_LowerLeft =  "22"        {"," Modifier};
+  Outline        =  "4"         {"," Modifier};
+  Polygon        =  "5"         {"," Modifier};
+  Moire          =  "6"         {"," Modifier};
+  Thermal        =  "7"         {"," Modifier};
+  Assignment     = Variable "=" Modifier;
+  Modifier       = Term   {("+" | "-"      ) Term};
+  Term           = Factor {("x" | "X" | "/") Factor};
+  Factor         = ["+" | "-"] (("(" Modifier ")") | Variable | Float);
+  Variable       = "$" Integer;
+------------------------------------------------------------------------------*/
 
 #ifndef gerber_Macro_h
 #define gerber_Macro_h

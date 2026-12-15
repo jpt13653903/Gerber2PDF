@@ -1,49 +1,34 @@
-//==============================================================================
-// Copyright (C) John-Philip Taylor
-// jpt13653903@gmail.com
-//
-// This file is part of a library
-//
-// This file is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>
-//==============================================================================
+/*------------------------------------------------------------------------------
 
-// The s3f file format:
-//  File     = Header "StartFontGlyphs" count {GlyphDef} "EndFontGlyphs";
-//  Header   = The "afm" file format until the EndFontMetrics tag;
-//  GlyphDef = "StartGlyph" name Graphics "EndGlyph";
-//  Graphics = Operator {Argument};
-//  Operator:
-//
-//   CS      Cap Style  1 = Round
-//   JS      Join Style 1 = Round
-//   LW      Line width 1 argument
-//
-//   Rect    Rectangle  x y w h
-//   Circ    Circle     x y r
-//   Ellipse Ellipse    x y rx ry
-//   BL      Begin Line x y
-//
-//   L       Line         x y
-//   A       Arc          x y a
-//   B       Cubic Bezier c1x c1y c2x c2y x y
-//   C       Close
-//
-//   S       Stroke
-//   F       Fill
-//   FS      Fill and Stroke
+SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+--------------------------------------------------------------------------------
 
-//------------------------------------------------------------------------------
+The s3f file format:
+ File     = Header "StartFontGlyphs" count {GlyphDef} "EndFontGlyphs";
+ Header   = The "afm" file format until the EndFontMetrics tag;
+ GlyphDef = "StartGlyph" name Graphics "EndGlyph";
+ Graphics = Operator {Argument};
+ Operator:
+
+  CS      Cap Style  1 = Round
+  JS      Join Style 1 = Round
+  LW      Line width 1 argument
+
+  Rect    Rectangle  x y w h
+  Circ    Circle     x y r
+  Ellipse Ellipse    x y rx ry
+  BL      Begin Line x y
+
+  L       Line         x y
+  A       Arc          x y a
+  B       Cubic Bezier c1x c1y c2x c2y x y
+  C       Close
+
+  S       Stroke
+  F       Fill
+  FS      Fill and Stroke
+------------------------------------------------------------------------------*/
 
 #ifndef pdf_Type3Font_h
 #define pdf_Type3Font_h
