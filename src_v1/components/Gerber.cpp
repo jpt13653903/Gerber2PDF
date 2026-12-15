@@ -400,7 +400,7 @@ bool Gerber::g_code(){
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G70\n", line_number);
             }
-                          units = Unit::Inches;
+                           units = Unit::Inches;
             current_level->units = Unit::Inches;
             return true;
 
@@ -408,7 +408,7 @@ bool Gerber::g_code(){
             if(warnings){
                 printf("Line %d - Warning: Deprecated code: G71\n", line_number);
             }
-                          units = Unit::Millimeters;
+                           units = Unit::Millimeters;
             current_level->units = Unit::Millimeters;
             return true;
 
@@ -445,8 +445,8 @@ bool Gerber::g_code(){
 //------------------------------------------------------------------------------
 
 bool Gerber::d_code(){
-    int               code;
-    unsigned          i = index;
+    int       code;
+    unsigned  i = index;
     Level*    level;
     Aperture* aperture;
 
