@@ -4,3 +4,6 @@
 [submodule "external/zlib"]
 	path = src/external/zlib
 	url = https://github.com/madler/zlib.git
+[submodule "issues"]
+	path = issues
+	url = https://github.com/jpt13653903/Gerber2PDF-Issues.git
