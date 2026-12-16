@@ -1,0 +1,1924 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/PageMode /UseOC
+/OCProperties <<
+/OCGs [5 0 R 10 0 R 15 0 R 20 0 R 25 0 R 30 0 R 35 0 R 40 0 R 45 0 R 50 0 R]
+/D << /Name (Layers) /Order [5 0 R 10 0 R 15 0 R 20 0 R 25 0 R 30 0 R 35 0 R 40 0 R 45 0 R 50 0 R] /ON [5 0 R 10 0 R 15 0 R 20 0 R 25 0 R 30 0 R 35 0 R 40 0 R 45 0 R 50 0 R] /BaseState /ON >>
+>>
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Kids [59 0 R 60 0 R 61 0 R 62 0 R]
+/Count 4
+>>
+endobj
+3 0 obj
+<<
+/Title (Soft-masked layer playground)
+/Producer (hand-written generator)
+>>
+endobj
+4 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+>>
+endobj
+5 0 obj
+<<
+/Type /OCG
+/Name (Layer 1 - Checkerboard)
+>>
+endobj
+6 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 20 20]
+/XStep 20
+/YStep 20
+/Resources << >>
+/Length 34
+>>
+stream
+1 g
+0 0 10 10 re
+10 10 10 10 re
+f
+
+endstream
+endobj
+7 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P1 6 0 R >>
+>>
+/Length 83
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+10 10 180 180 re
+W n
+/Pattern cs
+/P1 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+8 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 7 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+9 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 5 0 R
+/Resources <<
+/ExtGState << /GS1 8 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS1 gs
+0.85 0.10 0.10 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+10 0 obj
+<<
+/Type /OCG
+/Name (Layer 2 - Diagonal lines)
+>>
+endobj
+11 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 12 12]
+/XStep 12
+/YStep 12
+/Resources << >>
+/Length 58
+>>
+stream
+1 G
+3 w
+0 J
+-3 -3 m 15 15 l
+3 -9 m 21 9 l
+-9 3 m 9 21 l
+S
+
+endstream
+endobj
+12 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P2 11 0 R >>
+>>
+/Length 202
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+192 100 m
+192 150.812 150.812 192 100 192 c
+49.1884 192 8 150.812 8 100 c
+8 49.1884 49.1884 8 100 8 c
+150.812 8 192 49.1884 192 100 c
+h
+W n
+/Pattern cs
+/P2 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+13 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 12 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+14 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 10 0 R
+/Resources <<
+/ExtGState << /GS2 13 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS2 gs
+0.10 0.65 0.15 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+15 0 obj
+<<
+/Type /OCG
+/Name (Layer 3 - Horizontal stripes)
+>>
+endobj
+16 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 10 10]
+/XStep 10
+/YStep 10
+/Resources << >>
+/Length 18
+>>
+stream
+1 g
+0 0 10 4 re
+f
+
+endstream
+endobj
+17 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P3 16 0 R >>
+>>
+/Length 164
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+15 10 22 180 re
+51 10 22 180 re
+87 10 22 180 re
+123 10 22 180 re
+159 10 22 180 re
+10 85 180 30 re
+W n
+/Pattern cs
+/P3 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+18 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 17 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+19 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 15 0 R
+/Resources <<
+/ExtGState << /GS3 18 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS3 gs
+0.10 0.25 0.90 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+20 0 obj
+<<
+/Type /OCG
+/Name (Layer 4 - Dot grid)
+>>
+endobj
+21 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 12 12]
+/XStep 12
+/YStep 12
+/Resources << >>
+/Length 144
+>>
+stream
+1 g
+9.5 6 m
+9.5 7.93305 7.93305 9.5 6 9.5 c
+4.06695 9.5 2.5 7.93305 2.5 6 c
+2.5 4.06695 4.06695 2.5 6 2.5 c
+7.93305 2.5 9.5 4.06695 9.5 6 c
+h
+f
+
+endstream
+endobj
+22 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P4 21 0 R >>
+>>
+/Length 238
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+100.000 195.000 m
+76.489 132.361 l
+9.650 129.357 l
+61.958 87.639 l
+44.160 23.143 l
+100.000 60.000 l
+155.840 23.143 l
+138.042 87.639 l
+190.350 129.357 l
+123.511 132.361 l
+h
+W n
+/Pattern cs
+/P4 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+23 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 22 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+24 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 20 0 R
+/Resources <<
+/ExtGState << /GS4 23 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS4 gs
+0.95 0.55 0.05 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+25 0 obj
+<<
+/Type /OCG
+/Name (Layer 5 - Crosshatch)
+>>
+endobj
+26 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 14 14]
+/XStep 14
+/YStep 14
+/Resources << >>
+/Length 100
+>>
+stream
+1 G
+1.5 w
+-2 -2 m 16 16 l
+-9 5 m 9 23 l
+5 -9 m 23 9 l
+-2 16 m 16 -2 l
+-9 9 m 9 -9 l
+5 23 m 23 5 l
+S
+
+endstream
+endobj
+27 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P5 26 0 R >>
+>>
+/Length 341
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+192 100 m
+192 150.812 150.812 192 100 192 c
+49.1884 192 8 150.812 8 100 c
+8 49.1884 49.1884 8 100 8 c
+150.812 8 192 49.1884 192 100 c
+h
+150 100 m
+150 127.615 127.615 150 100 150 c
+72.385 150 50 127.615 50 100 c
+50 72.385 72.385 50 100 50 c
+127.615 50 150 72.385 150 100 c
+h
+W* n
+/Pattern cs
+/P5 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+28 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 27 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+29 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 25 0 R
+/Resources <<
+/ExtGState << /GS5 28 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS5 gs
+0.75 0.10 0.80 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+30 0 obj
+<<
+/Type /OCG
+/Name (Layer 6 - Bricks)
+>>
+endobj
+31 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 24 12]
+/XStep 24
+/YStep 12
+/Resources << >>
+/Length 43
+>>
+stream
+1 g
+1 1 22 4 re
+0 7 11 4 re
+13 7 11 4 re
+f
+
+endstream
+endobj
+32 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P6 31 0 R >>
+>>
+/Length 170
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+195.000 100.000 m
+147.500 182.272 l
+52.500 182.272 l
+5.000 100.000 l
+52.500 17.728 l
+147.500 17.728 l
+h
+W n
+/Pattern cs
+/P6 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+33 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 32 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+34 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 30 0 R
+/Resources <<
+/ExtGState << /GS6 33 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS6 gs
+0.05 0.75 0.80 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+35 0 obj
+<<
+/Type /OCG
+/Name (Layer 7 - Vertical stripes)
+>>
+endobj
+36 0 obj
+<<
+/Type /Pattern
+/PatternType 1
+/PaintType 1
+/TilingType 1
+/BBox [0 0 8 8]
+/XStep 8
+/YStep 8
+/Resources << >>
+/Length 17
+>>
+stream
+1 g
+0 0 3 8 re
+f
+
+endstream
+endobj
+37 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/Pattern << /P7 36 0 R >>
+>>
+/Length 119
+>>
+stream
+0 g
+0 0 200 200 re
+f
+q
+30.000 20.000 m
+170.000 20.000 l
+100.000 185.000 l
+h
+W n
+/Pattern cs
+/P7 scn
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+38 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 37 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+39 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 35 0 R
+/Resources <<
+/ExtGState << /GS7 38 0 R >>
+>>
+/Length 47
+>>
+stream
+q
+/GS7 gs
+0.40 0.30 0.10 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+40 0 obj
+<<
+/Type /OCG
+/Name (Combined 1 - Lighten)
+>>
+endobj
+41 0 obj
+<<
+/Type /ExtGState
+/BM /Lighten
+>>
+endobj
+42 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/XObject << /M1 7 0 R /M2 12 0 R >>
+/ExtGState << /BM1 41 0 R >>
+>>
+/Length 22
+>>
+stream
+/M1 Do
+/BM1 gs
+/M2 Do
+
+endstream
+endobj
+43 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 42 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+44 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 40 0 R
+/Resources <<
+/ExtGState << /GSC1 43 0 R >>
+>>
+/Length 48
+>>
+stream
+q
+/GSC1 gs
+0.55 0.15 0.45 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+45 0 obj
+<<
+/Type /OCG
+/Name (Combined 2 - Multiply)
+>>
+endobj
+46 0 obj
+<<
+/Type /ExtGState
+/BM /Multiply
+>>
+endobj
+47 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/XObject << /M1 7 0 R /M2 12 0 R >>
+/ExtGState << /BM2 46 0 R >>
+>>
+/Length 22
+>>
+stream
+/M1 Do
+/BM2 gs
+/M2 Do
+
+endstream
+endobj
+48 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 47 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+49 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 45 0 R
+/Resources <<
+/ExtGState << /GSC2 48 0 R >>
+>>
+/Length 48
+>>
+stream
+q
+/GSC2 gs
+0.10 0.35 0.55 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+50 0 obj
+<<
+/Type /OCG
+/Name (Combined 3 - Difference)
+>>
+endobj
+51 0 obj
+<<
+/Type /ExtGState
+/BM /Difference
+>>
+endobj
+52 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceGray /I true /K false >>
+/Resources <<
+/XObject << /M1 7 0 R /M2 12 0 R >>
+/ExtGState << /BM3 51 0 R >>
+>>
+/Length 22
+>>
+stream
+/M1 Do
+/BM3 gs
+/M2 Do
+
+endstream
+endobj
+53 0 obj
+<<
+/Type /ExtGState
+/SMask <<
+/Type /Mask
+/S /Luminosity
+/G 52 0 R
+/BC [0]
+>>
+/ca 0.7
+/CA 0.7
+/BM /Normal
+>>
+endobj
+54 0 obj
+<<
+/Type /XObject
+/Subtype /Form
+/FormType 1
+/BBox [0 0 200 200]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB /I false /K false >>
+/OC 50 0 R
+/Resources <<
+/ExtGState << /GSC3 53 0 R >>
+>>
+/Length 48
+>>
+stream
+q
+/GSC3 gs
+0.60 0.40 0.00 rg
+0 0 200 200 re
+f
+Q
+
+endstream
+endobj
+55 0 obj
+<<
+
+/Length 1538
+>>
+stream
+0 g
+BT
+/F1 18 Tf
+40 760 Td
+(Soft-masked layers: stacked) Tj
+ET
+BT
+/F1 9 Tf
+40 744 Td
+(Each layer: hard on/off luminosity SMask; a 70% alpha coloured rectangle is painted through it.) Tj
+ET
+q
+1.0000 0.0000 -0.0000 1.0000 50 360 cm
+/L1 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 90 385 cm
+/L2 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 130 410 cm
+/L3 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 170 435 cm
+/L4 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 210 460 cm
+/L5 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 250 485 cm
+/L6 Do
+Q
+q
+1.0000 0.0000 -0.0000 1.0000 290 510 cm
+/L7 Do
+Q
+0 g
+BT
+/F1 12 Tf
+40 330 Td
+(Pairs (same XObjects, scaled 0.5) and rotated repeats) Tj
+ET
+q
+0.5000 0.0000 -0.0000 0.5000 40 175 cm
+/L1 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 80 200 cm
+/L2 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 110 180 cm
+/L4 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 225 175 cm
+/L2 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 265 200 cm
+/L3 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 295 180 cm
+/L5 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 410 175 cm
+/L3 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 450 200 cm
+/L4 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 480 180 cm
+/L6 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 40 25 cm
+/L4 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 80 50 cm
+/L5 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 110 30 cm
+/L7 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 225 25 cm
+/L5 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 265 50 cm
+/L6 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 295 30 cm
+/L1 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 410 25 cm
+/L6 Do
+Q
+q
+0.5000 0.0000 -0.0000 0.5000 450 50 cm
+/L7 Do
+Q
+q
+0.3031 0.1750 -0.1750 0.3031 480 30 cm
+/L2 Do
+Q
+
+endstream
+endobj
+56 0 obj
+<<
+
+/Length 3708
+>>
+stream
+0 g
+BT
+/F1 16 Tf
+40 760 Td
+(Legend: mask group | layer alone | layer over every other layer) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 650 cm
+/M1 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 650 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 652 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 654 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 656 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 658 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 660 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 662 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 650 cm
+/L1 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 690 Td
+(Layer 1 - Checkerboard) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 550 cm
+/M2 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 550 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 550 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 554 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 556 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 558 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 560 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 562 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 550 cm
+/L2 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 590 Td
+(Layer 2 - Diagonal lines) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 450 cm
+/M3 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 450 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 450 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 452 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 456 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 458 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 460 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 462 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 450 cm
+/L3 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 490 Td
+(Layer 3 - Horizontal stripes) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 350 cm
+/M4 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 350 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 350 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 352 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 354 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 358 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 360 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 362 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 350 cm
+/L4 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 390 Td
+(Layer 4 - Dot grid) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 250 cm
+/M5 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 250 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 250 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 252 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 254 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 256 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 260 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 262 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 250 cm
+/L5 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 290 Td
+(Layer 5 - Crosshatch) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 150 cm
+/M6 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 150 cm
+/L6 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 150 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 152 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 154 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 156 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 158 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 296 162 cm
+/L7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 150 cm
+/L6 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 190 Td
+(Layer 6 - Bricks) Tj
+ET
+q
+0.4500 0.0000 -0.0000 0.4500 40 50 cm
+/M7 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 150 50 cm
+/L7 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 260 50 cm
+/L1 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 266 52 cm
+/L2 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 272 54 cm
+/L3 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 278 56 cm
+/L4 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 284 58 cm
+/L5 Do
+Q
+q
+0.4000 0.0000 -0.0000 0.4000 290 60 cm
+/L6 Do
+Q
+q
+0.4500 0.0000 -0.0000 0.4500 290 50 cm
+/L7 Do
+Q
+0 g
+BT
+/F1 10 Tf
+410 90 Td
+(Layer 7 - Vertical stripes) Tj
+ET
+
+endstream
+endobj
+57 0 obj
+<<
+
+/Length 3273
+>>
+stream
+0 g
+BT
+/F1 18 Tf
+40 760 Td
+(Wallpaper: every layer called many times) Tj
+ET
+q
+0.5500 0.0000 -0.0000 0.5500 20 20 cm
+/L1 Do
+Q
+q
+0.5359 0.1237 -0.1237 0.5359 100 20 cm
+/L2 Do
+Q
+q
+0.4943 0.2411 -0.2411 0.4943 180 20 cm
+/L3 Do
+Q
+q
+0.4274 0.3461 -0.3461 0.4274 260 20 cm
+/L4 Do
+Q
+q
+0.3386 0.4334 -0.4334 0.3386 340 20 cm
+/L5 Do
+Q
+q
+0.2324 0.4985 -0.4985 0.2324 420 20 cm
+/L6 Do
+Q
+q
+0.1144 0.5380 -0.5380 0.1144 500 20 cm
+/L7 Do
+Q
+q
+0.5499 0.0096 -0.0096 0.5499 50 100 cm
+/L1 Do
+Q
+q
+0.5337 0.1331 -0.1331 0.5337 130 100 cm
+/L2 Do
+Q
+q
+0.4901 0.2497 -0.2497 0.4901 210 100 cm
+/L3 Do
+Q
+q
+0.4213 0.3535 -0.3535 0.4213 290 100 cm
+/L4 Do
+Q
+q
+0.3310 0.4392 -0.4392 0.3310 370 100 cm
+/L5 Do
+Q
+q
+0.2237 0.5025 -0.5025 0.2237 450 100 cm
+/L6 Do
+Q
+q
+0.1049 0.5399 -0.5399 0.1049 530 100 cm
+/L7 Do
+Q
+q
+0.5497 0.0192 -0.0192 0.5497 20 180 cm
+/L1 Do
+Q
+q
+0.5313 0.1424 -0.1424 0.5313 100 180 cm
+/L2 Do
+Q
+q
+0.4856 0.2582 -0.2582 0.4856 180 180 cm
+/L3 Do
+Q
+q
+0.4151 0.3608 -0.3608 0.4151 260 180 cm
+/L4 Do
+Q
+q
+0.3233 0.4450 -0.4450 0.3233 340 180 cm
+/L5 Do
+Q
+q
+0.2149 0.5063 -0.5063 0.2149 420 180 cm
+/L6 Do
+Q
+q
+0.0955 0.5416 -0.5416 0.0955 500 180 cm
+/L7 Do
+Q
+q
+0.5492 0.0288 -0.0288 0.5492 50 260 cm
+/L1 Do
+Q
+q
+0.5287 0.1516 -0.1516 0.5287 130 260 cm
+/L2 Do
+Q
+q
+0.4810 0.2666 -0.2666 0.4810 210 260 cm
+/L3 Do
+Q
+q
+0.4087 0.3680 -0.3680 0.4087 290 260 cm
+/L4 Do
+Q
+q
+0.3155 0.4505 -0.4505 0.3155 370 260 cm
+/L5 Do
+Q
+q
+0.2060 0.5100 -0.5100 0.2060 450 260 cm
+/L6 Do
+Q
+q
+0.0860 0.5432 -0.5432 0.0860 530 260 cm
+/L7 Do
+Q
+q
+0.5487 0.0384 -0.0384 0.5487 20 340 cm
+/L1 Do
+Q
+q
+0.5260 0.1608 -0.1608 0.5260 100 340 cm
+/L2 Do
+Q
+q
+0.4763 0.2750 -0.2750 0.4763 180 340 cm
+/L3 Do
+Q
+q
+0.4022 0.3751 -0.3751 0.4022 260 340 cm
+/L4 Do
+Q
+q
+0.3076 0.4560 -0.4560 0.3076 340 340 cm
+/L5 Do
+Q
+q
+0.1971 0.5135 -0.5135 0.1971 420 340 cm
+/L6 Do
+Q
+q
+0.0765 0.5446 -0.5446 0.0765 500 340 cm
+/L7 Do
+Q
+q
+0.5479 0.0479 -0.0479 0.5479 50 420 cm
+/L1 Do
+Q
+q
+0.5231 0.1700 -0.1700 0.5231 130 420 cm
+/L2 Do
+Q
+q
+0.4714 0.2833 -0.2833 0.4714 210 420 cm
+/L3 Do
+Q
+q
+0.3956 0.3821 -0.3821 0.3956 290 420 cm
+/L4 Do
+Q
+q
+0.2996 0.4613 -0.4613 0.2996 370 420 cm
+/L5 Do
+Q
+q
+0.1881 0.5168 -0.5168 0.1881 450 420 cm
+/L6 Do
+Q
+q
+0.0670 0.5459 -0.5459 0.0670 530 420 cm
+/L7 Do
+Q
+q
+0.5470 0.0575 -0.0575 0.5470 20 500 cm
+/L1 Do
+Q
+q
+0.5200 0.1791 -0.1791 0.5200 100 500 cm
+/L2 Do
+Q
+q
+0.4664 0.2915 -0.2915 0.4664 180 500 cm
+/L3 Do
+Q
+q
+0.3889 0.3889 -0.3889 0.3889 260 500 cm
+/L4 Do
+Q
+q
+0.2915 0.4664 -0.4664 0.2915 340 500 cm
+/L5 Do
+Q
+q
+0.1791 0.5200 -0.5200 0.1791 420 500 cm
+/L6 Do
+Q
+q
+0.0575 0.5470 -0.5470 0.0575 500 500 cm
+/L7 Do
+Q
+q
+0.5459 0.0670 -0.0670 0.5459 50 580 cm
+/L1 Do
+Q
+q
+0.5168 0.1881 -0.1881 0.5168 130 580 cm
+/L2 Do
+Q
+q
+0.4613 0.2996 -0.2996 0.4613 210 580 cm
+/L3 Do
+Q
+q
+0.3821 0.3956 -0.3956 0.3821 290 580 cm
+/L4 Do
+Q
+q
+0.2833 0.4714 -0.4714 0.2833 370 580 cm
+/L5 Do
+Q
+q
+0.1700 0.5231 -0.5231 0.1700 450 580 cm
+/L6 Do
+Q
+q
+0.0479 0.5479 -0.5479 0.0479 530 580 cm
+/L7 Do
+Q
+q
+0.5446 0.0765 -0.0765 0.5446 20 660 cm
+/L1 Do
+Q
+q
+0.5135 0.1971 -0.1971 0.5135 100 660 cm
+/L2 Do
+Q
+q
+0.4560 0.3076 -0.3076 0.4560 180 660 cm
+/L3 Do
+Q
+q
+0.3751 0.4022 -0.4022 0.3751 260 660 cm
+/L4 Do
+Q
+q
+0.2750 0.4763 -0.4763 0.2750 340 660 cm
+/L5 Do
+Q
+q
+0.1608 0.5260 -0.5260 0.1608 420 660 cm
+/L6 Do
+Q
+q
+0.0384 0.5487 -0.5487 0.0384 500 660 cm
+/L7 Do
+Q
+
+endstream
+endobj
+58 0 obj
+<<
+
+/Length 1121
+>>
+stream
+0 g
+BT
+/F1 16 Tf
+40 760 Td
+(Combining masks: new SMask group calls M1 + M2, one 70% rectangle on top) Tj
+ET
+BT
+/F1 9 Tf
+40 744 Td
+(Columns: combined mask group | combined layer (single transparency) | reference: L1 and L2 drawn separately (overlap double-darkens)) Tj
+ET
+q
+0.9000 0.0000 -0.0000 0.9000 40 520 cm
+/CM1 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 225 520 cm
+/C1 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 520 cm
+/L1 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 520 cm
+/L2 Do
+Q
+0 g
+BT
+/F1 10 Tf
+40 710 Td
+(Union: M1 then M2 with /BM /Lighten (max)) Tj
+ET
+q
+0.9000 0.0000 -0.0000 0.9000 40 285 cm
+/CM2 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 225 285 cm
+/C2 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 285 cm
+/L1 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 285 cm
+/L2 Do
+Q
+0 g
+BT
+/F1 10 Tf
+40 475 Td
+(Intersection: M1 then M2 with /BM /Multiply (a*b)) Tj
+ET
+q
+0.9000 0.0000 -0.0000 0.9000 40 50 cm
+/CM3 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 225 50 cm
+/C3 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 50 cm
+/L1 Do
+Q
+q
+0.9000 0.0000 -0.0000 0.9000 410 50 cm
+/L2 Do
+Q
+0 g
+BT
+/F1 10 Tf
+40 240 Td
+(XOR: M1 then M2 with /BM /Difference (|a-b|)) Tj
+ET
+
+endstream
+endobj
+59 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB >>
+/Resources <<
+/Font << /F1 4 0 R >>
+/XObject <<
+/L1 9 0 R
+/L2 14 0 R
+/L3 19 0 R
+/L4 24 0 R
+/L5 29 0 R
+/L6 34 0 R
+/L7 39 0 R
+/M1 7 0 R
+/M2 12 0 R
+/M3 17 0 R
+/M4 22 0 R
+/M5 27 0 R
+/M6 32 0 R
+/M7 37 0 R
+/C1 44 0 R
+/CM1 42 0 R
+/C2 49 0 R
+/CM2 47 0 R
+/C3 54 0 R
+/CM3 52 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents 55 0 R
+>>
+endobj
+60 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB >>
+/Resources <<
+/Font << /F1 4 0 R >>
+/XObject <<
+/L1 9 0 R
+/L2 14 0 R
+/L3 19 0 R
+/L4 24 0 R
+/L5 29 0 R
+/L6 34 0 R
+/L7 39 0 R
+/M1 7 0 R
+/M2 12 0 R
+/M3 17 0 R
+/M4 22 0 R
+/M5 27 0 R
+/M6 32 0 R
+/M7 37 0 R
+/C1 44 0 R
+/CM1 42 0 R
+/C2 49 0 R
+/CM2 47 0 R
+/C3 54 0 R
+/CM3 52 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents 56 0 R
+>>
+endobj
+61 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB >>
+/Resources <<
+/Font << /F1 4 0 R >>
+/XObject <<
+/L1 9 0 R
+/L2 14 0 R
+/L3 19 0 R
+/L4 24 0 R
+/L5 29 0 R
+/L6 34 0 R
+/L7 39 0 R
+/M1 7 0 R
+/M2 12 0 R
+/M3 17 0 R
+/M4 22 0 R
+/M5 27 0 R
+/M6 32 0 R
+/M7 37 0 R
+/C1 44 0 R
+/CM1 42 0 R
+/C2 49 0 R
+/CM2 47 0 R
+/C3 54 0 R
+/CM3 52 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents 57 0 R
+>>
+endobj
+62 0 obj
+<<
+/Type /Page
+/Parent 2 0 R
+/MediaBox [0 0 612 792]
+/Group << /Type /Group /S /Transparency /CS /DeviceRGB >>
+/Resources <<
+/Font << /F1 4 0 R >>
+/XObject <<
+/L1 9 0 R
+/L2 14 0 R
+/L3 19 0 R
+/L4 24 0 R
+/L5 29 0 R
+/L6 34 0 R
+/L7 39 0 R
+/M1 7 0 R
+/M2 12 0 R
+/M3 17 0 R
+/M4 22 0 R
+/M5 27 0 R
+/M6 32 0 R
+/M7 37 0 R
+/C1 44 0 R
+/CM1 42 0 R
+/C2 49 0 R
+/CM2 47 0 R
+/C3 54 0 R
+/CM3 52 0 R
+>>
+/ProcSet [/PDF /Text]
+>>
+/Contents 58 0 R
+>>
+endobj
+xref
+0 63
+0000000000 65535 f
+0000000015 00000 n
+0000000370 00000 n
+0000000449 00000 n
+0000000543 00000 n
+0000000640 00000 n
+0000000703 00000 n
+0000000899 00000 n
+0000001212 00000 n
+0000001335 00000 n
+0000001625 00000 n
+0000001691 00000 n
+0000001912 00000 n
+0000002347 00000 n
+0000002472 00000 n
+0000002765 00000 n
+0000002835 00000 n
+0000003016 00000 n
+0000003413 00000 n
+0000003538 00000 n
+0000003831 00000 n
+0000003891 00000 n
+0000004199 00000 n
+0000004670 00000 n
+0000004795 00000 n
+0000005088 00000 n
+0000005150 00000 n
+0000005414 00000 n
+0000005988 00000 n
+0000006113 00000 n
+0000006406 00000 n
+0000006464 00000 n
+0000006670 00000 n
+0000007073 00000 n
+0000007198 00000 n
+0000007491 00000 n
+0000007559 00000 n
+0000007735 00000 n
+0000008087 00000 n
+0000008212 00000 n
+0000008505 00000 n
+0000008567 00000 n
+0000008619 00000 n
+0000008912 00000 n
+0000009037 00000 n
+0000009332 00000 n
+0000009395 00000 n
+0000009448 00000 n
+0000009741 00000 n
+0000009866 00000 n
+0000010161 00000 n
+0000010226 00000 n
+0000010281 00000 n
+0000010574 00000 n
+0000010699 00000 n
+0000010994 00000 n
+0000012586 00000 n
+0000016348 00000 n
+0000019675 00000 n
+0000020850 00000 n
+0000021294 00000 n
+0000021738 00000 n
+0000022182 00000 n
+trailer
+<<
+/Size 63
+/Root 1 0 R
+/Info 3 0 R
+>>
+startxref
+22626
+%%EOF
