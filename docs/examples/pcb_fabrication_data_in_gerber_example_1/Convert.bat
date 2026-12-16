@@ -1,6 +1,6 @@
 echo off
 
-"..\..\Engine\bin\Gerber2PDF.exe"                                                     ^
+gerber2pdf                                                                            ^
   -nowarnings                                                                         ^
   -silentexit                                                                         ^
   -output=Output                                                                      ^

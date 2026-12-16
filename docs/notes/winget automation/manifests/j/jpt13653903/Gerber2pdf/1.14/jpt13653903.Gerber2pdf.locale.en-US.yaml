@@ -1,19 +1,19 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
 
-PackageIdentifier: jpt13653903.Gerber2PDF
+PackageIdentifier: jpt13653903.gerber2pdf
 PackageVersion: "1.14"
 PackageLocale: en-US
 Publisher: John-Philip Taylor
 PublisherUrl: https://github.com/jpt13653903
-PublisherSupportUrl: https://github.com/jpt13653903/Gerber2PDF/issues
+PublisherSupportUrl: https://github.com/jpt13653903/gerber2pdf/issues
 Author: John-Philip Taylor
-PackageName: Gerber2PDF
-PackageUrl: https://github.com/jpt13653903/Gerber2PDF
+PackageName: gerber2pdf
+PackageUrl: https://github.com/jpt13653903/gerber2pdf
 License: GPL-3.0   # check: use the SPDX id of your actual license
-LicenseUrl: https://github.com/jpt13653903/Gerber2PDF/blob/master/LICENSE
+LicenseUrl: https://github.com/jpt13653903/gerber2pdf/blob/master/LICENSE
 ShortDescription: Command-line tool that converts Gerber files to PDF for proofing and hobbyist printing.
 Description: |-
-  Gerber2PDF converts one or more RS-274-X2 Gerber files into a single vector PDF,
+  gerber2pdf converts one or more RS-274-X2 Gerber files into a single vector PDF,
   one layer per bookmarked page. Layers can optionally be combined onto one page,
   rendered in custom colours with transparency, and mirrored.
 Moniker: gerber2pdf
@@ -23,6 +23,6 @@ Tags:
   - pdf
   - electronics
   - cli
-ReleaseNotesUrl: https://github.com/jpt13653903/Gerber2PDF/releases/tag/Version_1.14
+ReleaseNotesUrl: https://github.com/jpt13653903/gerber2pdf/releases/tag/Version_1.14
 ManifestType: defaultLocale
 ManifestVersion: 1.10.0

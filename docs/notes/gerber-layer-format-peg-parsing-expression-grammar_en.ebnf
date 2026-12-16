@@ -43,7 +43,7 @@ format_spec = '%FS' ( 'L' | 'T' ) ( 'A' | 'I' )
               [ 'M' positive_integer ], (* Obsolete *)
               'X' coordinate_digits 'Y' coordinate_digits '*%' ;
 
-coordinate_digits          = /[1-6][5]/ ;
+coordinate_digits          = /[1-6][1-6]/ ;
 specify_absolute_format    = 'G90*' ; (* Obsolete *)
 specify_incremental_format = 'G91*' ; (* Obsolete *)
 

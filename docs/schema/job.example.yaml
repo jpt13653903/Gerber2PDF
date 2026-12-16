@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./job.schema.yaml
 #
-# Annotated Gerber2PDF job file, listing every key.
-# Run with `Gerber2PDF job.example.yaml`
+# Annotated gerber2pdf job file, listing every key.
+# Run with `gerber2pdf job.example.yaml`
 
 #--- Program behaviour ---------------------------------------------------------
 
@@ -43,7 +43,7 @@
 
 #--- Definitions ---------------------------------------------------------------
 
-# [optional] Not read by Gerber2PDF: defines YAML anchors for the layers below.
+# [optional] Not read by gerber2pdf: defines YAML anchors for the layers below.
 colours:
   - &copper  [  0, 128,   0]
   - &mask    [135, 157, 175, 200]

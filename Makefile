@@ -1,5 +1,5 @@
 Options += -std=c++20 -Wall -fexceptions -O2 -MMD -MP
-Output   = bin/Gerber2PDF
+Output   = bin/gerber2pdf
 
 ifeq ($(OS), Windows_NT)
   CXX       = x86_64-w64-mingw32-g++

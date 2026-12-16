@@ -24,7 +24,7 @@
 :: Initial Release
 
 :: Convert_to_pdf.bat
-:: This script uses Gerber2PDF to convert multiple gerber files from kicad into one pdf. Useful for etching
+:: This script uses gerber2pdf to convert multiple gerber files from kicad into one pdf. Useful for etching
 :: It checks for a bottom layer and for a top layer
 :: It also checks for a drill file (Excellon) and a NPTH file (non plated through hole).
 :: Colours and mirroring can be adjusted in Line 57 and 58 but it should work as it is.
@@ -38,8 +38,8 @@ SET parent=%~dp0 REM This is the path where the script is in
 
 cls
 :: Path to program
-SET g2p="C:\Program Files (x86)\Gerber2PDF\Gerber2PDF.exe"
-SET d2g="C:\Program Files (x86)\Gerber2PDF\Drill2Gerber.exe"
+SET g2p="C:\Program Files (x86)\gerber2pdf\gerber2pdf.exe"
+SET d2g="C:\Program Files (x86)\gerber2pdf\Drill2Gerber.exe"
 ::SET d2g="D:\my_documents\Downloads\Drill2Gerber\bin\Drill2Gerber.exe"
 
 REM +++++++++ CHANGE ME ++++++++++

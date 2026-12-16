@@ -1,9 +1,9 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: gerber2pdf/job.schema.yaml
-title: Gerber2PDF job
+title: gerber2pdf job
 description: >
   Describes a PDF to generate from a set of Gerber files: global options,
-  followed by a list of pages.  Run with `Gerber2PDF job.yaml`.
+  followed by a list of pages.  Run with `gerber2pdf job.yaml`.
 type: object
 additionalProperties: false
 required: [pages]
@@ -97,7 +97,7 @@ properties:
 
   colours:
     description: >
-      Not read by Gerber2PDF.  A place to define YAML anchors for colours,
+      Not read by gerber2pdf.  A place to define YAML anchors for colours,
       which layers can then reference with aliases, e.g. `colour: *copper`.
 
   #--- Content -----------------------------------------------------------------

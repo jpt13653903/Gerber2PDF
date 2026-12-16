@@ -9,13 +9,13 @@
 
 ## Examples
 
-- `Gerber2PDF -nowarnings job.yaml` should
+- `gerber2pdf -nowarnings job.yaml` should
    run `job.yaml` without warnings
-- `Gerber2PDF job.yaml top_silk.grb` should
+- `gerber2pdf job.yaml top_silk.grb` should
    add `top_silk.grb` to the page list of `job.yaml`
-- `Gerber2PDF job.yaml top_silk.grb` should
+- `gerber2pdf job.yaml top_silk.grb` should
    add `top_silk.grb` to the page list of `job.yaml`
-- `Gerber2PDF job1.yaml job2.yaml` should
+- `gerber2pdf job1.yaml job2.yaml` should
    Concatenate the pages of `job1.yaml` and `job2.yaml`.  Any attributes (like
    `warnings` and `output`) is taken from `job2.yaml`, if present.
 

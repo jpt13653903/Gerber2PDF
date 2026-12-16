@@ -164,7 +164,7 @@
 - Optimised for smaller PDF output by reusing previous Gerber conversions.
 - Added warnings for deprecated features (optionally disabled by
   the "-nowarnings" option).
-- Added an icon to Gerber2PDF.exe.
+- Added an icon to gerber2pdf.exe.
 - Fixed step-and-repeat bug
 
 #### 2014-06-20

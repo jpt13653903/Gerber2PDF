@@ -1016,7 +1016,7 @@ void Engine::finish(const char* output_file_name){
         pdf.catalogue.set_pages   (&pages);
         pdf.catalogue.set_outlines(&outlines);
 
-        pdf.author.set("gerber2pdf");
+        pdf.author.set("Gerber2PDF");
 
         printf("\nInfo: Writing %s\n", output_file_name);
         pdf.write_pdf(output_file_name);

@@ -7,7 +7,7 @@ and hobbyist printing purposes.
 
 To build from source for Windows, Linux, or macOS, see [Source](#source).
 
-Alternatively, download and run [Gerber2PDF.exe][Gerber2PDF] (Windows) or
+Alternatively, download and run [gerber2pdf.exe][Gerber2PDF] (Windows) or
 [Gerber2PDF] (Ubuntu Linux). This will display the copyright and usage
 information.
 
