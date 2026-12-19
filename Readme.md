@@ -63,8 +63,8 @@ but the YAML parser also accepts named constants in the following list:
   - `black`
   - `white`
 - Substrate:
-  - `fr4`
-  - `rogers`
+  - `base_fr4`
+  - `base_rogers`
 - Copper:
   - `copper`
 - Solder mask:

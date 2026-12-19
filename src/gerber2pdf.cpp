@@ -37,37 +37,6 @@ namespace exit_code{
 }
 //------------------------------------------------------------------------------
 
-static const Job::Colour black         = {false, {{0, 0, 0}}, 1};
-static const Job::Colour white         = {false, {{1, 1, 1}}, 1};
-
-static const Job::Colour fr4           = {false, {{196/255.0, 178/255.0, 112/255.0}}, 1.0};
-static const Job::Colour rogers        = {false, {{222/255.0, 214/255.0, 190/255.0}}, 1.0};
-
-static const Job::Colour copper        = {false, {{150/255.0,  90/255.0,  50/255.0}}, 1.0};
-
-static const Job::Colour mask_green    = {false, {{ 16/255.0,  93/255.0,  47/255.0}}, 0.8};
-static const Job::Colour mask_purple   = {false, {{ 64/255.0,  21/255.0, 122/255.0}}, 0.8};
-static const Job::Colour mask_red      = {false, {{170/255.0,  18/255.0,  28/255.0}}, 0.8};
-static const Job::Colour mask_yellow   = {false, {{232/255.0, 199/255.0,  22/255.0}}, 0.8};
-static const Job::Colour mask_blue     = {false, {{ 20/255.0,  62/255.0, 172/255.0}}, 0.8};
-static const Job::Colour mask_white    = {false, {{249/255.0, 248/255.0, 245/255.0}}, 0.8};
-static const Job::Colour mask_black    = {false, {{  4/255.0,   4/255.0,   9/255.0}}, 0.8};
-
-static const Job::Colour silk_white    = {false, {{245/255.0, 245/255.0, 240/255.0}}, 0.8};
-static const Job::Colour silk_black    = {false, {{ 20/255.0,  20/255.0,  20/255.0}}, 0.8};
-static const Job::Colour silk_yellow   = {false, {{240/255.0, 200/255.0,  30/255.0}}, 0.8};
-static const Job::Colour silk_red      = {false, {{200/255.0,  30/255.0,  30/255.0}}, 0.8};
-static const Job::Colour silk_blue     = {false, {{ 30/255.0,  80/255.0, 190/255.0}}, 0.8};
-static const Job::Colour silk_green    = {false, {{ 40/255.0, 150/255.0,  60/255.0}}, 0.8};
-static const Job::Colour silk_grey     = {false, {{140/255.0, 140/255.0, 140/255.0}}, 0.8};
-static const Job::Colour silk_metallic = {false, {{200/255.0, 200/255.0, 205/255.0}}, 0.8};
-
-static const Job::Colour finish_osp    = {false, {{218/255.0, 138/255.0, 103/255.0}}, 1.0};
-static const Job::Colour finish_hasl   = {false, {{192/255.0, 192/255.0, 192/255.0}}, 1.0};
-static const Job::Colour finish_silver = {false, {{200/255.0, 200/255.0, 205/255.0}}, 1.0};
-static const Job::Colour finish_enig   = {false, {{212/255.0, 175/255.0,  55/255.0}}, 1.0};
-//------------------------------------------------------------------------------
-
 static void print_help()
 {
     printf(
@@ -206,8 +175,59 @@ static bool extract_rgb(const string& value, Job::Colour& result)
 }
 //------------------------------------------------------------------------------
 
+static bool get_rgb_const(const string& name, Job::Colour& result)
+{
+    struct NamedColour{
+        const char* name;
+        Job::Colour value;
+    };
+    static const NamedColour colours[] = {
+        { "black",         {false, {{0, 0, 0}}, 1}},
+        { "white",         {false, {{1, 1, 1}}, 1}},
+
+        { "base_fr4",      {false, {{0.769, 0.698, 0.439}}, 1.0}},
+        { "base_rogers",   {false, {{0.871, 0.839, 0.745}}, 1.0}},
+
+        { "copper",        {false, {{0.588, 0.353, 0.196}}, 1.0}},
+
+        { "mask_green",    {false, {{0.063, 0.365, 0.184}}, 0.8}},
+        { "mask_purple",   {false, {{0.251, 0.082, 0.478}}, 0.8}},
+        { "mask_red",      {false, {{0.667, 0.071, 0.110}}, 0.8}},
+        { "mask_yellow",   {false, {{0.910, 0.780, 0.086}}, 0.8}},
+        { "mask_blue",     {false, {{0.078, 0.243, 0.675}}, 0.8}},
+        { "mask_white",    {false, {{0.976, 0.973, 0.961}}, 0.8}},
+        { "mask_black",    {false, {{0.016, 0.016, 0.035}}, 0.8}},
+
+        { "silk_white",    {false, {{0.961, 0.961, 0.941}}, 0.8}},
+        { "silk_black",    {false, {{0.078, 0.078, 0.078}}, 0.8}},
+        { "silk_yellow",   {false, {{0.941, 0.784, 0.118}}, 0.8}},
+        { "silk_red",      {false, {{0.784, 0.118, 0.118}}, 0.8}},
+        { "silk_blue",     {false, {{0.118, 0.314, 0.745}}, 0.8}},
+        { "silk_green",    {false, {{0.157, 0.588, 0.235}}, 0.8}},
+        { "silk_grey",     {false, {{0.549, 0.549, 0.549}}, 0.8}},
+        { "silk_metallic", {false, {{0.784, 0.784, 0.804}}, 0.8}},
+
+        { "finish_osp",    {false, {{0.855, 0.541, 0.404}}, 1.0}},
+        { "finish_hasl",   {false, {{0.753, 0.753, 0.753}}, 1.0}},
+        { "finish_silver", {false, {{0.784, 0.784, 0.804}}, 1.0}},
+        { "finish_enig",   {false, {{0.831, 0.686, 0.216}}, 1.0}}
+    };
+    for(const auto& colour: colours){
+        if(name == colour.name){
+            result = colour.value;
+            return true;
+        }
+    }
+    error("Unknown colour constant \"%s\"", name.c_str());
+    return false;
+}
+//------------------------------------------------------------------------------
+
 static bool extract_rgb(const Yaml& value, Job::Colour& result)
 {
+    if(value.type == Yaml::Type::String)
+        return get_rgb_const(value.string, result);
+
     int R, G, B, A;
 
     if(value.items.size() >= 3){
@@ -263,6 +283,9 @@ static bool extract_cmyk(const string& value, Job::Colour& result)
 
 static bool extract_cmyk(const Yaml& value, Job::Colour& result)
 {
+    if(value.type == Yaml::Type::String)
+        return get_rgb_const(value.string, result);
+
     int C, M, Y, K, A;
     if(value.items.size() >= 4){
         C = value[0]->number;
@@ -372,7 +395,7 @@ static bool merge_yaml(const string& filename)
         else if(key == "pages")
             /* do later */;
         else
-            warning("Unknown YAML key %s", key.c_str());
+            warning("Unknown YAML key \"%s\"", key.c_str());
     }
     Yaml* layers = data["layers"];
     if(layers){
@@ -411,7 +434,7 @@ static bool merge_yaml(const string& filename)
                         make_item.negative = value->type == Yaml::Type::True;
 
                     else
-                        warning("Unknown layer operation %s", operation.c_str());
+                        warning("Unknown layer operation \"%s\"", operation.c_str());
                 }
                 job.layers[name].push_back(make_item);
             }
@@ -485,7 +508,7 @@ static bool merge_yaml(const string& filename)
                             /* do later */;
 
                         else
-                            warning("Unknown page property %s", key.c_str());
+                            warning("Unknown page property \"%s\"", key.c_str());
                     }
                     Yaml* layers = (*yaml_page)["layers"];
                     if(layers){
@@ -517,7 +540,7 @@ static bool merge_yaml(const string& filename)
                                     layer.texture = value->string;
 
                                 else
-                                    warning("Unknown page layer property %s", key.c_str());
+                                    warning("Unknown page layer property \"%s\"", key.c_str());
                             }
                             page.layers.push_back(layer);
                         }

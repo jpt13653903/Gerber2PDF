@@ -10,33 +10,6 @@ colours: # These should be built-in presets
   - &finish [192, 192, 192]
   - &silk   [245, 245, 240, 200]
 
-  - &fr4           [196, 178, 112]
-  - &rogers        [222, 214, 190]
-
-  - &copper        [150,  90,  50]
-
-  - &mask_green    [ 16,  93,  47, 200]
-  - &mask_purple   [ 64,  21, 122, 200]
-  - &mask_red      [170,  18,  28, 200]
-  - &mask_yellow   [232, 199,  22, 200]
-  - &mask_blue     [ 20,  62, 172, 200]
-  - &mask_white    [249, 248, 245, 200]
-  - &mask_black    [  4,   4,   9, 200]
-
-  - &silk_white    [245, 245, 240, 200]
-  - &silk_black    [ 20,  20,  20, 200]
-  - &silk_yellow   [240, 200,  30, 200]
-  - &silk_red      [200,  30,  30, 200]
-  - &silk_blue     [ 30,  80, 190, 200]
-  - &silk_green    [ 40, 150,  60, 200]
-  - &silk_grey     [140, 140, 140, 200]
-  - &silk_metallic [200, 200, 205, 200]
-
-  - &finish_osp    [218, 138, 103]
-  - &finish_hasl   [192, 192, 192]
-  - &finish_silver [200, 200, 205]
-  - &finish_enig   [212, 175,  55]
-
 layers:
   - name: PCB
     make:
@@ -102,19 +75,19 @@ pages:
     lighting: true # This blends the final result with a gradient texture
     layers:
       - layer: PCB
-        colour: *fr4
+        colour: base_fr4
         texture: fr4 # Built-in generator -- see Python script
       - layer: Top Copper
-        colour: *copper
+        colour: copper
         texture: copper
       - layer: Top Mask
-        colour: *mask_green
+        colour: mask_green
         texture: mask
       - layer: Top Silk
-        colour: *silk_white
+        colour: silk_white
         texture: silk
       - layer: Top Finish
-        colour: *finish_enig
+        colour: finish_enig
         texture: enig
 
   - name: Realistic Bottom
@@ -122,19 +95,19 @@ pages:
     lighting: true # This blends the final result with a gradient texture
     layers:
       - layer: PCB
-        colour: *fr4
+        colour: base_fr4
         texture: fr4.png # User-supplied 512x512 pixel texture
       - layer: Bottom Copper
-        colour: *copper
+        colour: copper
         texture: copper.png
       - layer: Bottom Mask
-        colour: *mask_green
+        colour: mask_green
         texture: mask.png
       - layer: Bottom Silk
-        colour: *silk_white
+        colour: silk_white
         texture: silk.png
       - layer: Bottom Finish
-        colour: *finish_enig
+        colour: finish_enig
         texture: enig.png
 
   - name: Gerber2PDF Version 1
