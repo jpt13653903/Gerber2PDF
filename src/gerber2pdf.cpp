@@ -532,44 +532,55 @@ static bool parse_commandline(vector<string> argv)
         }
 
         if(arg.size() > 1){
-            Job::File file;
-            file.file = arg;
-            last_gerber = arg;
-            file.colour = dark;
-            file.mirror = mirror;
-            file.strokes_to_fills = strokes_to_fills;
-            strokes_to_fills = false;
-
-            if(new_page || !combine){
-                Job::Page page;
-                new_page = false;
-
-                if(next_page_size == Job::PageSize::Default)
-                    page.page_size = job.page_size;
-                else
-                    page.page_size = next_page_size;
-                next_page_size = Job::PageSize::Default;
-
-                if(next_orientation == Job::Orientation::Default)
-                    page.orientation = job.orientation;
-                else
-                    page.orientation = next_orientation;
-                next_orientation = Job::Orientation::Default;
-
-                if(next_scale_to_fit)
-                    page.scale_to_fit = true;
-                else
-                    page.scale_to_fit = job.scale_to_fit;
-                next_scale_to_fit = false;
-
-                page.background = light;
-
-                page.mirror = mirror;
-
-                page.combine.push_back(file);
-                job.pages.push_back(page);
+            if(arg.ends_with(".yaml")){
+                if(
+                    merge_yaml(arg)  &&
+                    job.pages.size() &&
+                    job.pages.back().combine.size() &&
+                    job.pages.back().combine.back().file.size()
+                ){
+                    last_gerber = job.pages.back().combine.back().file;
+                }
             }else{
-                job.pages.back().combine.push_back(file);
+                Job::File file;
+                file.file = arg;
+                last_gerber = arg;
+                file.colour = dark;
+                file.mirror = mirror;
+                file.strokes_to_fills = strokes_to_fills;
+                strokes_to_fills = false;
+
+                if(new_page || !combine){
+                    Job::Page page;
+                    new_page = false;
+
+                    if(next_page_size == Job::PageSize::Default)
+                        page.page_size = job.page_size;
+                    else
+                        page.page_size = next_page_size;
+                    next_page_size = Job::PageSize::Default;
+
+                    if(next_orientation == Job::Orientation::Default)
+                        page.orientation = job.orientation;
+                    else
+                        page.orientation = next_orientation;
+                    next_orientation = Job::Orientation::Default;
+
+                    if(next_scale_to_fit)
+                        page.scale_to_fit = true;
+                    else
+                        page.scale_to_fit = job.scale_to_fit;
+                    next_scale_to_fit = false;
+
+                    page.background = light;
+
+                    page.mirror = mirror;
+
+                    page.combine.push_back(file);
+                    job.pages.push_back(page);
+                }else{
+                    job.pages.back().combine.push_back(file);
+                }
             }
         }
     }
