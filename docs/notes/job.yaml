@@ -1,79 +1,155 @@
 # Run with `gerber2pdf job.yaml`
 
-warnings: false
+warnings:    false
 silent_exit: true
-page_size: extents
-output: Output
+page_size:   extents
+output:      Output
 
 colours:
-  - &copper  [  0, 128,   0]
-  - &mask    [135, 157, 175, 200]
-  - &silk    [191, 191,   0, 200]
-  - &drill   [255, 255, 255]
-  - &outline [  0,   0,   0]
+  - &fr4           [196, 178, 112]
+  - &rogers        [222, 214, 190]
+
+  - &copper        [150,  90,  50]
+
+  - &mask_green    [ 16,  93,  47, 200]
+  - &mask_purple   [ 64,  21, 122, 200]
+  - &mask_red      [170,  18,  28, 200]
+  - &mask_yellow   [232, 199,  22, 200]
+  - &mask_blue     [ 20,  62, 172, 200]
+  - &mask_white    [249, 248, 245, 200]
+  - &mask_black    [  4,   4,   9, 200]
+
+  - &silk_white    [245, 245, 240, 200]
+  - &silk_black    [ 20,  20,  20, 200]
+  - &silk_yellow   [240, 200,  30, 200]
+  - &silk_red      [200,  30,  30, 200]
+  - &silk_blue     [ 30,  80, 190, 200]
+  - &silk_green    [ 40, 150,  60, 200]
+  - &silk_grey     [140, 140, 140, 200]
+  - &silk_metallic [200, 200, 205, 200]
+
+  - &osp           [218, 138, 103]
+  - &hasl          [192, 192, 192]
+  - &enig          [212, 175,  55]
+
+layers:
+  - name: PCB
+    make:
+      - from:     board_outline.grb
+        fill:     true
+      - subtract: drill.grb
+
+  - name: PCB_Alternative # Alternative formulation of PCB, same result
+    make:
+      - from:      board_outline.grb
+        fill:      true
+      - intersect: drill.grb
+        negative:  true
+
+  - name: Top Copper
+    make:
+      - from:     top_copper.grb
+      - subtract: drill.grb
+
+  - name: Top Mask
+    make:
+      - from:     board_outline.grb
+        fill:     true
+      - subtract: top_solder_mask.grb
+      - subtract: drill.grb
+
+  - name: Top Silk
+    make:
+      - from:     top_silk.grb
+      - subtract: drill.grb
+
+  - name: Top Finish
+    make:
+      - from:      top_copper.grb
+      - intersect: top_solder_mask.grb
+      - subtract:  drill.grb
+
+  - name: Bottom Copper
+    make:
+      - from:     bottom_copper.grb
+      - subtract: drill.grb
+
+  - name: Bottom Mask
+    make:
+      - from:     board_outline.grb
+        fill:     true
+      - subtract: bottom_solder_mask.grb
+      - subtract: drill.grb
+
+  - name: Bottom Silk
+    make:
+      - from:     bottom_silk.grb
+      - subtract: drill.grb
+
+  - name: Bottom Finish
+    make:
+      - from:      bottom_copper.grb
+      - intersect: bottom_solder_mask.grb
+      - subtract:  drill.grb
 
 pages:
-  - name: Top
-    combine:
-      - file: top_copper.grb
+  - name: Realistic Top
+    layers:
+      - layer: PCB
+        colour: *fr4
+      - layer: Top Copper
         colour: *copper
-      - file: top_solder_mask.grb
-        colour: *mask
-      - file: top_silk.grb
-        colour: *silk
-      - file: drill_file.drl.grb
-        colour: *drill
-      - file: board_outline.grb
-        colour: *outline
+      - layer: Top Mask
+        colour: *mask_green
+      - layer: Top Silk
+        colour: *silk_white
+      - layer: Top Finish
+        colour: *enig
 
-  - name: Bottom
+  - name: Realistic Bottom
     mirror: true
-    combine:
-      - file: bottom_copper.grb
+    layers:
+      - layer: PCB
+        colour: *fr4
+      - layer: Bottom Copper
         colour: *copper
-      - file: bottom_solder_mask.grb
-        colour: *mask
-      - file: bottom_silk.grb
-        colour: *silk
-      - file: drill_file.drl.grb
-        colour: *drill
-      - file: board_outline.grb
-        colour: *outline
+      - layer: Bottom Mask
+        colour: *mask_green
+      - layer: Bottom Silk
+        colour: *silk_white
+      - layer: Bottom Finish
+        colour: *enig
 
-  - name: Top and Bottom
-    combine:
+  - name: Gerber2PDF Version 1
+    layers:
       - file: top_copper.grb
-        colour: *copper
+        colour: *mask_green
       - file: top_solder_mask.grb
-        colour: *mask
+        colour: *hasl
       - file: top_silk.grb
-        colour: *silk
+        colour: *silk_white
       - file: drill_file.drl.grb
-        colour: *drill
+        colour: [255,255,255]
       - file: board_outline.grb
-        colour: *outline
-      - file: bottom_copper.grb
-        mirror: true
-        colour: *copper
-      - file: bottom_solder_mask.grb
-        mirror: true
-        colour: *mask
-      - file: bottom_silk.grb
-        mirror: true
-        colour: *silk
-      - file: drill_file.drl.grb
-        mirror: true
-        colour: *drill
-      - file: board_outline.grb
-        mirror: true
-        colour: *outline
+        colour: [0,0,0]
 
-  # One page per file, default colour
+  # Short-hand: use the file directly, in the default colour
+  - { name: Top Silk Mask,      file: top_silk.grb }
+  - { name: Bottom Silk Mask,   file: bottom_silk.grb }
+  - { name: Top Copper Mask,    file: top_copper.grb }
+  - { name: Bottom Copper Mask, file: bottom_copper.grb }
+  - { name: Top Solder Mask,    file: top_solder_mask.grb }
+  - { name: Bottom Solder Mask, file: bottom_solder_mask.grb }
+  - { name: Drill,              file: drill.grb }
+  - { name: Board Outline,      file: board_outline.grb }
+
+  # Short-hand: use the file-name as the page name, in the default colour
   - top_silk.grb
   - bottom_silk.grb
   - top_copper.grb
   - bottom_copper.grb
   - top_solder_mask.grb
   - bottom_solder_mask.grb
-  - drill_file.drl.grb
+  - drill.grb
   - board_outline.grb
+
