@@ -5,7 +5,7 @@ silent_exit: true
 page_size:   extents
 output:      Output
 
-colours:
+colours: # These should be built-in presets
   - &fr4           [196, 178, 112]
   - &rogers        [222, 214, 190]
 
@@ -30,6 +30,7 @@ colours:
 
   - &osp           [218, 138, 103]
   - &hasl          [192, 192, 192]
+  - &silver        [200, 200, 205]
   - &enig          [212, 175,  55]
 
 layers:
@@ -97,7 +98,7 @@ pages:
     layers:
       - layer: PCB
         colour: *fr4
-        texture: fr4.png
+        texture: fr4.png # Or use the built-in generator -- see Python script
       - layer: Top Copper
         colour: *copper
         texture: copper.png
@@ -133,6 +134,9 @@ pages:
   - name: Gerber2PDF Version 1
     layers:
       - file: top_copper.grb
+        colour: *copper
+      - file: board_outline.grb
+        fill: true
         colour: *mask_green
       - file: top_solder_mask.grb
         colour: *hasl

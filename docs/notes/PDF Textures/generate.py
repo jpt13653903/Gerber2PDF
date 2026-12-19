@@ -26,14 +26,22 @@ Usage:
   py generate.py                                  # every material preset
   py generate.py weave --scale 1.5 --strength 0.2 -o my_fr4.png
   py generate.py brushed --mode multiply -o copper.png
+  py generate.py weave -c 196,178,112 -c 222,214,190
+  py generate.py cloudy -c mask -c 0,80,40        # all mask_* colours + one
   py generate.py --list
+
+Textures go in "generated" beside this script (or -o). Each texture also gets a
+preview sheet, in a "preview" folder beside "generated", showing it applied to
+the matching COLOURS entries: mask_* -> every mask_* colour, enig -> enig,
+etc. Overlay previews use /SoftLight, multiply previews use /Multiply.
 """
 
 import argparse
 import os
+import re
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 #-------------------------------------------------------------------------------
 # Noise primitives
@@ -160,7 +168,42 @@ PRESETS = {
     "silk"     : ("grain"  , 1.0, 0.13),
     "enig"     : ("grain"  , 1.0, 0.09),
     "hasl"     : ("mottled", 1.0, 0.19),
-    "immersion": ("grain"  , 2.0, 0.06),
+    "osp"      : ("brushed", 1.0, 0.06),
+    "silver"   : ("grain"  , 2.0, 0.06),
+}
+
+#-------------------------------------------------------------------------------
+# Preview colours (R, G, B), from docs/notes/job.yaml.
+# A preset previews with every colour named after it: "mask" -> mask_*.
+#-------------------------------------------------------------------------------
+
+COLOURS = {
+    "fr4"          : [196, 178, 112],
+    "rogers"       : [222, 214, 190],
+
+    "copper"       : [150,  90,  50],
+
+    "mask_green"   : [ 16,  93,  47],
+    "mask_purple"  : [ 64,  21, 122],
+    "mask_red"     : [170,  18,  28],
+    "mask_yellow"  : [232, 199,  22],
+    "mask_blue"    : [ 20,  62, 172],
+    "mask_white"   : [249, 248, 245],
+    "mask_black"   : [  4,   4,   9],
+
+    "silk_white"   : [245, 245, 240],
+    "silk_black"   : [ 20,  20,  20],
+    "silk_yellow"  : [240, 200,  30],
+    "silk_red"     : [200,  30,  30],
+    "silk_blue"    : [ 30,  80, 190],
+    "silk_green"   : [ 40, 150,  60],
+    "silk_grey"    : [140, 140, 140],
+    "silk_metallic": [200, 200, 205],
+
+    "osp"          : [218, 138, 103],
+    "hasl"         : [192, 192, 192],
+    "enig"         : [212, 175,  55],
+    "silver"       : [200, 200, 205],
 }
 
 #-------------------------------------------------------------------------------
@@ -189,9 +232,73 @@ def save(image, path):
     image.save(path, optimize = True)
     print(f"Saved {path}")
 
+#-------------------------------------------------------------------------------
+# Colours and previews
+#-------------------------------------------------------------------------------
+
+def colours_for(name, colours = COLOURS):
+    """Colours named `name` or `name_*`, e.g. "mask" -> mask_green, mask_red..."""
+    return {key: value for key, value in colours.items()
+            if key == name or key.startswith(name + "_")}
+
+def parse_colour(text):
+    """
+    A command-line colour: "R,G,B" (0..255), or a COLOURS name or
+    prefix ("mask_green", "mask"). Returns a dict of name -> [R, G, B].
+    """
+    parts = [p for p in re.split(r"[,\s]+", text.strip()) if p]
+    if len(parts) == 3 and all(p.isdigit() for p in parts):
+        values = [int(p) for p in parts]
+        if any(v > 255 for v in values):
+            raise argparse.ArgumentTypeError(f"RGB values must be 0..255: {text}")
+        return {"rgb_" + "_".join(parts): values}
+    found = colours_for(text)
+    if not found:
+        raise argparse.ArgumentTypeError(
+            f"Not an R,G,B triple or a known colour name: {text}")
+    return found
+
+def blend(colour, texture, mode):
+    """Apply a texture to a flat colour with the PDF blend-mode formulae."""
+    b = np.asarray(colour, float)[None, None, :] / 255
+    t = texture.astype(float)[..., None] / 255
+    if mode == "multiply":
+        result = b * t
+    else:  # PDF /SoftLight
+        d = np.where(b <= 0.25, ((16 * b - 12) * b + 4) * b, np.sqrt(b))
+        result = np.where(t <= 0.5, b - (1 - 2 * t) * b * (1 - b),
+                                    b + (2 * t - 1) * (d - b))
+    return np.round(np.clip(result, 0, 1) * 255).astype(np.uint8)
+
+def preview(image, mode, colours, swatch = 256):
+    """
+    One swatch per colour, side by side. Top: the tile repeated 2x2 at half
+    size, so seams would show. Bottom: a 1:1 crop. Label underneath.
+    """
+    texture = np.asarray(image)
+    tiled   = Image.fromarray(np.tile(texture, (2, 2))).resize(
+                  (swatch, swatch), Image.Resampling.LANCZOS)
+    crop    = Image.fromarray(texture).crop((0, 0, swatch, swatch))
+    label_h = 22
+
+    sheet = Image.new("RGB", (swatch * len(colours), 2 * swatch + label_h), "white")
+    draw  = ImageDraw.Draw(sheet)
+    try:    font = ImageFont.load_default(size = 13)
+    except: font = ImageFont.load_default()
+    for n, (name, colour) in enumerate(colours.items()):
+        x = n * swatch
+        sheet.paste(Image.fromarray(blend(colour, np.asarray(tiled), mode)), (x, 0))
+        sheet.paste(Image.fromarray(blend(colour, np.asarray(crop ), mode)), (x, swatch))
+        rgb = ",".join(str(v) for v in colour)
+        draw.text((x + 4, 2 * swatch + 4), f"{name} [{rgb}]", fill = "black", font = font)
+    return sheet
+
 def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+
     parser = argparse.ArgumentParser(
-        description = "Generate tileable PCB material textures as greyscale PNGs.")
+        description = "Generate tileable PCB material textures as greyscale PNGs, "
+                      "plus colour previews in a \"preview\" folder beside them.")
     parser.add_argument("texture", nargs = "?", choices = sorted(TEXTURES),
         help = "texture type; omit to generate every material preset")
     parser.add_argument("--scale"   , type = float, default = 1.0,
@@ -204,18 +311,49 @@ def main():
         help = "tile size in pixels (default 512)")
     parser.add_argument("--seed", type = int, default = 0,
         help = "random seed; the same seed always gives the same image")
+    parser.add_argument("-c", "--colour", action = "append", metavar = "COLOUR",
+        help = "preview colour: R,G,B (0..255) or a colour name or "
+               "prefix, e.g. 196,178,112 or mask_green or mask. Repeatable. "
+               "Replaces the preset colours for every preview.")
     parser.add_argument("-o", "--output",
         help = "output file (single texture) or folder (presets)")
+    parser.add_argument("--no-preview", action = "store_true",
+        help = "only write the textures")
     parser.add_argument("--list", action = "store_true",
-        help = "list texture types and presets, then exit")
+        help = "list texture types, presets and colours, then exit")
     args = parser.parse_args()
 
     if args.list:
         print("Texture types: " + ", ".join(sorted(TEXTURES)))
         print("Presets:")
         for name, (texture, scale, strength) in PRESETS.items():
-            print(f"  {name:10} {texture:8} scale={scale} strength={strength}")
+            names = ", ".join(colours_for(name))
+            print(f"  {name:10} {texture:8} scale={scale:<4} strength={strength:<5}"
+                  f" colours: {names or '-'}")
+        print("Colours:")
+        for name, rgb in COLOURS.items():
+            print(f"  {name:14} {rgb}")
         return
+
+    user_colours = {}
+    for text in args.colour or []:
+        try:
+            user_colours.update(parse_colour(text))
+        except argparse.ArgumentTypeError as error:
+            parser.error(str(error))
+
+    def preview_colours(name):
+        if user_colours: return user_colours
+        return colours_for(name) or {"grey": [128, 128, 128]}
+
+    def write(image, path, mode, colours):
+        save(image, path)
+        if args.no_preview: return
+        # Beside a "generated" folder; otherwise inside the output's folder
+        folder = os.path.dirname(os.path.abspath(path))
+        if os.path.basename(folder) == "generated": folder = os.path.dirname(folder)
+        folder = os.path.join(folder, "preview")
+        save(preview(image, mode, colours), os.path.join(folder, os.path.basename(path)))
 
     modes = ["overlay", "multiply"] if args.mode == "both" else [args.mode]
 
@@ -224,19 +362,22 @@ def main():
             if args.output and len(modes) == 1:
                 path = args.output
             else:
-                stem, ext = os.path.splitext(args.output or args.texture + ".png")
+                stem, ext = os.path.splitext(args.output or
+                                os.path.join(here, "generated", args.texture + ".png"))
                 path = f"{stem}_{mode}{ext or '.png'}"
-            save(generate(args.texture, args.scale, args.strength, mode,
-                          args.size, args.seed), path)
+            write(generate(args.texture, args.scale, args.strength, mode,
+                           args.size, args.seed), path, mode,
+                  preview_colours(args.texture))
         return
 
-    # No texture given: every preset, written beside this script in "generated"
-    folder = args.output or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "generated")
+    # No texture given: every preset, into "generated" beside this script,
+    # with previews in "preview" beside that
+    folder = args.output or os.path.join(here, "generated")
     for name, (texture, scale, strength) in PRESETS.items():
         for mode in modes:
-            save(generate(texture, scale, strength, mode, args.size,
-                          args.seed), os.path.join(folder, f"{name}_{mode}.png"))
+            write(generate(texture, scale, strength, mode, args.size, args.seed),
+                  os.path.join(folder, f"{name}_{mode}.png"), mode,
+                  preview_colours(name))
 
 if __name__ == "__main__":
     main()
