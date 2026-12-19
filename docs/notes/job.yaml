@@ -97,28 +97,38 @@ pages:
     layers:
       - layer: PCB
         colour: *fr4
+        texture: fr4.png
       - layer: Top Copper
         colour: *copper
+        texture: copper.png
       - layer: Top Mask
         colour: *mask_green
+        texture: mask.png
       - layer: Top Silk
         colour: *silk_white
+        texture: silk.png
       - layer: Top Finish
         colour: *enig
+        texture: enig.png
 
   - name: Realistic Bottom
     mirror: true
     layers:
       - layer: PCB
         colour: *fr4
+        texture: fr4.png
       - layer: Bottom Copper
         colour: *copper
+        texture: copper.png
       - layer: Bottom Mask
         colour: *mask_green
+        texture: mask.png
       - layer: Bottom Silk
         colour: *silk_white
+        texture: silk.png
       - layer: Bottom Finish
         colour: *enig
+        texture: enig.png
 
   - name: Gerber2PDF Version 1
     layers:

@@ -3,3 +3,6 @@
 - *_multiply.png has white as its lightest value, so white leaves the colour
   unchanged. Use it with /Multiply. It can only darken.
 
+- The 512x512 textures are about 16x16mm,
+  but scale until the appearance looks right.
+
