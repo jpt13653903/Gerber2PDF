@@ -8,6 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define Job_h
 //------------------------------------------------------------------------------
 
+#include <map>
 #include <string>
 #include <vector>
 //------------------------------------------------------------------------------
@@ -40,21 +41,36 @@ struct Job{
             bool operator== (Colour& colour);
         };
 
-        struct File{
-            std::string file;
-            Colour      colour           = {false, {{0, 0, 0}}, 1};
-            bool        mirror           = false;
-            bool        strokes_to_fills = false;
+        enum class Operation{
+            Normal = 0,
+            Union,
+            Intersect,
+            Subtract
+        };
+
+        struct MakeItem{
+            Operation   operation = Operation::Normal;
+            std::string filename;
+            bool        fill     = false;
+            bool        negative = false;
+        };
+
+        struct Layer{
+            std::string name; // Key into `layers`
+            bool        mirror = false;
+            Colour      colour = {false, {{0, 0, 0}}, 1};
+            std::string texture;
         };
 
         struct Page{
-            std::string       name;
-            PageSize          page_size    = PageSize::Default;
-            Orientation       orientation  = Orientation::Default;
-            bool              scale_to_fit = false; // false => use global
-            Colour            background   = {false, {{1, 1, 1}}, 0};
-            bool              mirror       = false;
-            std::vector<File> combine;
+            std::string        name;
+            bool               lighting     = false;
+            PageSize           page_size    = PageSize::Default;
+            Orientation        orientation  = Orientation::Default;
+            bool               scale_to_fit = false; // false => use global
+            Colour             background   = {false, {{1, 1, 1}}, 0};
+            bool               mirror       = false;
+            std::vector<Layer> layers;
         };
     //--------------------------------------------------------------------------
 
@@ -68,6 +84,7 @@ struct Job{
         Orientation orientation       = Orientation::Auto;
         bool        scale_to_fit      = false;
 
+        std::map<std::string, std::vector<MakeItem>> layers;
         std::vector<Page> pages;
     //--------------------------------------------------------------------------
 

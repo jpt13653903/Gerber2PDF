@@ -61,6 +61,18 @@ static string operator+=(string& result, Job::Orientation value)
 }
 //------------------------------------------------------------------------------
 
+static string operator+=(string& result, Job::Operation value)
+{
+    switch(value){
+        case Job::Operation::Normal:    return result += "Normal";
+        case Job::Operation::Union:     return result += "Union";
+        case Job::Operation::Intersect: return result += "Intersect";
+        case Job::Operation::Subtract:  return result += "Subtract";
+        default: return "Unknown";
+    }
+}
+//------------------------------------------------------------------------------
+
 static string operator+=(string& result, int value)
 {
     char buffer[32];
@@ -102,6 +114,18 @@ string Job::stringify()
     result += "\norientation:       "; result += orientation;
     result += "\nscale_to_fit:      "; result += scale_to_fit;
 
+    result += "\nlayers:";
+    for(auto& [key, make_list]: layers){
+        result += "\n  - name: "; result += key;
+        result += "\n    make:";
+        for(auto& item: make_list){
+            result += "\n    - operation:    "; result += item.operation;
+            result += "\n      filename:     "; result += item.filename;
+            result += "\n      fill:         "; result += item.fill;
+            result += "\n      negative:     "; result += item.negative;
+        }
+    }
+
     result += "\npages:";
     for(auto& page: pages){
         result += "\n  - name:         "; result += page.name;
@@ -111,12 +135,12 @@ string Job::stringify()
         result += "\n    background:   "; result += page.background;
         result += "\n    mirror:       "; result += page.mirror;
 
-        result += "\n    combine:";
-        for(auto& file: page.combine){
-            result += "\n    - file:             "; result += file.file;
-            result += "\n      colour:           "; result += file.colour;
-            result += "\n      mirror:           "; result += file.mirror;
-            result += "\n      strokes_to_fills: "; result += file.strokes_to_fills;
+        result += "\n    layers:";
+        for(auto& layer: page.layers){
+            result += "\n    - name:    "; result += layer.name;
+            result += "\n      mirror:  "; result += layer.mirror;
+            result += "\n      colour:  "; result += layer.colour;
+            result += "\n      texture: "; result += layer.texture;
         }
     }
     return result;

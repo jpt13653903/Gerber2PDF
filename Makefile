@@ -89,7 +89,7 @@ test_cli: all
           board_outline.grb
 
 test_yaml: all
-	$(Output)$(ext) -job=docs/notes/job.yaml
+	$(Output)$(ext) docs/notes/job.yaml
 
 FORCE:
 #-------------------------------------------------------------------------------

@@ -13,9 +13,82 @@ information.
 
 ## Usage
 
-A batch-file or script is recommended, but a simple "Open with..." link will
-also work, resulting in a single Gerber converted to a PDF with the same
-file-name as the Gerber.
+The version 1 command line parameters are still valid input, but is now
+deprecated.  The recommended way of using Gerber2PDF is a YAML-based job.
+
+```bash
+# Run the job:
+gerber2pdf job.yaml
+
+# Convert a single Gerber file:
+gerber2pdf top_copper.grb
+```
+
+### Minimal Example
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+### Naming Pages
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+### Multiple Layers Blended Onto One Page
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+### Using Layers
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+### Adding Textures
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+### A Realistic-Looking Example
+
+**TODO** -- Link to an example in `docs/examples`,
+and include a screenshot of the output here.
+
+## Built-in Constants
+
+Colours are generally specified as a YAML list, e.g. `[150,90,50]`,
+but the YAML parser also accepts named constants in the following list:
+
+- Standard:
+  - `black`
+  - `white`
+- Substrate:
+  - `fr4`
+  - `rogers`
+- Copper:
+  - `copper`
+- Solder mask:
+  - `mask_green`
+  - `mask_purple`
+  - `mask_red`
+  - `mask_yellow`
+  - `mask_blue`
+  - `mask_white`
+  - `mask_black`
+- Silkscreen:
+  - `silk_white`
+  - `silk_black`
+  - `silk_yellow`
+  - `silk_red`
+  - `silk_blue`
+  - `silk_green`
+  - `silk_grey`
+  - `silk_metallic`
+- Finish:
+  - `finish_osp`
+  - `finish_hasl`
+  - `finish_silver`
+  - `finish_enig`
 
 ## Malware Warning
 

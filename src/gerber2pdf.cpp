@@ -37,6 +37,37 @@ namespace exit_code{
 }
 //------------------------------------------------------------------------------
 
+static const Job::Colour black         = {false, {{0, 0, 0}}, 1};
+static const Job::Colour white         = {false, {{1, 1, 1}}, 1};
+
+static const Job::Colour fr4           = {false, {{196/255.0, 178/255.0, 112/255.0}}, 1.0};
+static const Job::Colour rogers        = {false, {{222/255.0, 214/255.0, 190/255.0}}, 1.0};
+
+static const Job::Colour copper        = {false, {{150/255.0,  90/255.0,  50/255.0}}, 1.0};
+
+static const Job::Colour mask_green    = {false, {{ 16/255.0,  93/255.0,  47/255.0}}, 0.8};
+static const Job::Colour mask_purple   = {false, {{ 64/255.0,  21/255.0, 122/255.0}}, 0.8};
+static const Job::Colour mask_red      = {false, {{170/255.0,  18/255.0,  28/255.0}}, 0.8};
+static const Job::Colour mask_yellow   = {false, {{232/255.0, 199/255.0,  22/255.0}}, 0.8};
+static const Job::Colour mask_blue     = {false, {{ 20/255.0,  62/255.0, 172/255.0}}, 0.8};
+static const Job::Colour mask_white    = {false, {{249/255.0, 248/255.0, 245/255.0}}, 0.8};
+static const Job::Colour mask_black    = {false, {{  4/255.0,   4/255.0,   9/255.0}}, 0.8};
+
+static const Job::Colour silk_white    = {false, {{245/255.0, 245/255.0, 240/255.0}}, 0.8};
+static const Job::Colour silk_black    = {false, {{ 20/255.0,  20/255.0,  20/255.0}}, 0.8};
+static const Job::Colour silk_yellow   = {false, {{240/255.0, 200/255.0,  30/255.0}}, 0.8};
+static const Job::Colour silk_red      = {false, {{200/255.0,  30/255.0,  30/255.0}}, 0.8};
+static const Job::Colour silk_blue     = {false, {{ 30/255.0,  80/255.0, 190/255.0}}, 0.8};
+static const Job::Colour silk_green    = {false, {{ 40/255.0, 150/255.0,  60/255.0}}, 0.8};
+static const Job::Colour silk_grey     = {false, {{140/255.0, 140/255.0, 140/255.0}}, 0.8};
+static const Job::Colour silk_metallic = {false, {{200/255.0, 200/255.0, 205/255.0}}, 0.8};
+
+static const Job::Colour finish_osp    = {false, {{218/255.0, 138/255.0, 103/255.0}}, 1.0};
+static const Job::Colour finish_hasl   = {false, {{192/255.0, 192/255.0, 192/255.0}}, 1.0};
+static const Job::Colour finish_silver = {false, {{200/255.0, 200/255.0, 205/255.0}}, 1.0};
+static const Job::Colour finish_enig   = {false, {{212/255.0, 175/255.0,  55/255.0}}, 1.0};
+//------------------------------------------------------------------------------
+
 static void print_help()
 {
     printf(
@@ -336,10 +367,55 @@ static bool merge_yaml(const string& filename)
         }
         else if(key == "colours")
             /* ignore */;
+        else if(key == "layers")
+            /* do later */;
         else if(key == "pages")
             /* do later */;
         else
             warning("Unknown YAML key %s", key.c_str());
+    }
+    Yaml* layers = data["layers"];
+    if(layers){
+        for(auto& layer: layers->items){
+            string name;
+            if(!(*layer)["name"]){
+                error("Layer without a name");
+                return false;
+            }
+            name = (*layer)["name"]->string;
+
+            Yaml* yaml_make_list = (*layer)["make"];
+            for(auto& yaml_make_item: yaml_make_list->items){
+                Job::MakeItem make_item;
+                for(auto& [operation, value]: yaml_make_item->objects){
+                    if(operation == "from"){
+                        make_item.operation = Job::Operation::Normal;
+                        make_item.filename  = value->string;
+                    }
+                    else if(operation == "union"){
+                        make_item.operation = Job::Operation::Union;
+                        make_item.filename  = value->string;
+                    }
+                    else if(operation == "intersect"){
+                        make_item.operation = Job::Operation::Intersect;
+                        make_item.filename  = value->string;
+                    }
+                    else if(operation == "subtract"){
+                        make_item.operation = Job::Operation::Subtract;
+                        make_item.filename  = value->string;
+                    }
+                    else if(operation == "fill")
+                        make_item.fill = value->type == Yaml::Type::True;
+
+                    else if(operation == "negative")
+                        make_item.negative = value->type == Yaml::Type::True;
+
+                    else
+                        warning("Unknown layer operation %s", operation.c_str());
+                }
+                job.layers[name].push_back(make_item);
+            }
+        }
     }
     Yaml* pages = data["pages"];
     if(pages){
@@ -352,10 +428,16 @@ static bool merge_yaml(const string& filename)
 
             switch(yaml_page->type){
                 case Yaml::Type::String:{
-                    Job::File file;
-                    file.file   = yaml_page->string;
-                    file.colour = dark;
-                    page.combine.push_back(file);
+                    Job::MakeItem make_item;
+                    make_item.filename = yaml_page->string;
+                    if(job.layers[yaml_page->string].empty())
+                        job.layers[yaml_page->string].push_back(make_item);
+
+                    Job::Layer layer;
+                    layer.name   = yaml_page->string;
+                    layer.colour = dark;
+
+                    page.layers.push_back(layer);
                     job.pages.push_back(page);
                     break;
                 }
@@ -363,6 +445,21 @@ static bool merge_yaml(const string& filename)
                     for(auto& [key, value]: yaml_page->objects){
                         if(key == "name")
                             page.name = value->string;
+
+                        else if(key == "file"){
+                            Job::MakeItem make_item;
+                            make_item.filename = value->string;
+                            if(job.layers[value->string].empty())
+                                job.layers[value->string].push_back(make_item);
+
+                            Job::Layer layer;
+                            layer.name   = value->string;
+                            layer.colour = dark;
+
+                            page.layers.push_back(layer);
+                        }
+                        else if(key == "lighting")
+                            page.lighting = value->type == Yaml::Type::True;
 
                         else if(key == "page_size")
                             page.page_size = extract_page_size(value->string);
@@ -384,38 +481,45 @@ static bool merge_yaml(const string& filename)
                         else if(key == "mirror")
                             page.mirror = value->type == Yaml::Type::True;
 
-                        else if(key == "combine")
+                        else if(key == "layers")
                             /* do later */;
 
                         else
                             warning("Unknown page property %s", key.c_str());
                     }
-                    Yaml* file_list = (*yaml_page)["combine"];
-                    if(file_list){
-                        for(auto& yaml_file: file_list->items){
-                            Job::File file;
-                            file.colour = dark;
-                            file.mirror = page.mirror;
-                            for(auto& [key, value]: yaml_file->objects){
-                                if(key == "file")
-                                    file.file = value->string;
+                    Yaml* layers = (*yaml_page)["layers"];
+                    if(layers){
+                        for(auto& yaml_layer: layers->items){
+                            Job::Layer layer;
+                            layer.colour = dark;
+                            layer.mirror = page.mirror;
+                            for(auto& [key, value]: yaml_layer->objects){
+                                if(key == "layer")
+                                    layer.name = value->string;
+
+                                else if(key == "file"){
+                                    Job::MakeItem make_item;
+                                    make_item.filename = value->string;
+                                    if(job.layers[value->string].empty())
+                                        job.layers[value->string].push_back(make_item);
+                                    layer.name = value->string;
+                                }
+                                else if(key == "mirror")
+                                    layer.mirror = value->type == Yaml::Type::True;
 
                                 else if(key == "colour")
-                                    extract_rgb(*value, file.colour);
+                                    extract_rgb(*value, layer.colour);
 
                                 else if(key == "colour_cmyk")
-                                    extract_cmyk(*value, file.colour);
+                                    extract_cmyk(*value, layer.colour);
 
-                                else if(key == "mirror")
-                                    file.mirror = value->type == Yaml::Type::True;
-
-                                else if(key == "strokes_to_fills")
-                                    file.strokes_to_fills = value->type == Yaml::Type::True;
+                                else if(key == "texture")
+                                    layer.texture = value->string;
 
                                 else
-                                    warning("Unknown file property %s", key.c_str());
+                                    warning("Unknown page layer property %s", key.c_str());
                             }
-                            page.combine.push_back(file);
+                            page.layers.push_back(layer);
                         }
                     }
                     job.pages.push_back(page);
@@ -440,26 +544,17 @@ static bool parse_commandline(vector<string> argv)
 
     Job::PageSize    next_page_size   = Job::PageSize::Default;
     Job::Orientation next_orientation = Job::Orientation::Default;
-    bool next_scale_to_fit        = false;
-    bool strokes_to_fills = false;
+    bool next_scale_to_fit = false;
+    bool next_fill = false;
 
     bool mirror   = false;
     bool combine  = false;
     bool new_page = true;
 
-    string last_gerber;
-
     for(auto& arg: argv){
         if(arg[0] == '-'){
             if(arg.starts_with("-job=")){
-                if(
-                    merge_yaml(arg.substr(5)) &&
-                    job.pages.size() &&
-                    job.pages.back().combine.size() &&
-                    job.pages.back().combine.back().file.size()
-                ){
-                    last_gerber = job.pages.back().combine.back().file;
-                }
+                merge_yaml(arg.substr(5));
 
             }else if(arg.starts_with("-output=")){
                 job.output = arg.substr(8);
@@ -501,7 +596,7 @@ static bool parse_commandline(vector<string> argv)
                 job.cmyk = true;
 
             }else if(arg == "-strokes2fills"){
-                strokes_to_fills = true;
+                next_fill = true;
 
             }else if(arg == "-name_is_filename"){
                 job.name_is_filename = true;
@@ -533,22 +628,23 @@ static bool parse_commandline(vector<string> argv)
 
         if(arg.size() > 1){
             if(arg.ends_with(".yaml")){
-                if(
-                    merge_yaml(arg)  &&
-                    job.pages.size() &&
-                    job.pages.back().combine.size() &&
-                    job.pages.back().combine.back().file.size()
-                ){
-                    last_gerber = job.pages.back().combine.back().file;
-                }
+                merge_yaml(arg);
             }else{
-                Job::File file;
-                file.file = arg;
-                last_gerber = arg;
-                file.colour = dark;
-                file.mirror = mirror;
-                file.strokes_to_fills = strokes_to_fills;
-                strokes_to_fills = false;
+                string layer_name = arg;
+                if(next_fill)
+                    layer_name += " (filled)";
+
+                Job::MakeItem make_item;
+                make_item.filename = arg;
+                make_item.fill     = next_fill;
+                next_fill          = false;
+                if(job.layers[layer_name].empty())
+                    job.layers[layer_name].push_back(make_item);
+
+                Job::Layer layer;
+                layer.name   = layer_name;
+                layer.mirror = mirror;
+                layer.colour = dark;
 
                 if(new_page || !combine){
                     Job::Page page;
@@ -576,20 +672,26 @@ static bool parse_commandline(vector<string> argv)
 
                     page.mirror = mirror;
 
-                    page.combine.push_back(file);
+                    page.layers.push_back(layer);
                     job.pages.push_back(page);
                 }else{
-                    job.pages.back().combine.push_back(file);
+                    job.pages.back().layers.push_back(layer);
                 }
             }
         }
     }
 
     if(job.output.empty()){
-        if(last_gerber.size() > 1)
-            job.output = last_gerber;
-        else
+        if(
+            job.pages.size() &&
+            job.pages.back().layers.size() &&
+            job.layers[job.pages.back().layers.back().name].size() &&
+            job.layers[job.pages.back().layers.back().name].back().filename.size()
+        ){
+            job.output = job.layers[job.pages.back().layers.back().name].back().filename;
+        }else{
             job.output = "Output";
+        }
     }
     job.output.append(".pdf");
 

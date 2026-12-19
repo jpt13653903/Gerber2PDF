@@ -4,4 +4,4 @@
     - It should work in blocks, so buffer the SR block in an XObject, then
       call that multiple times: Y in the inner loop, X in the outer loop.
 
-- Update the Readme, showcasing all the new features.  Add screenshots from real PDF output.
+- Service the TODO's in the root Readme.md
