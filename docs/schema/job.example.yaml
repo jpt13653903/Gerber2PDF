@@ -41,9 +41,22 @@
                              # [optional, instead of background]
                              #   C,M,Y,K[,A] 0..100; opaque if A >= 50
 
-#--- Definitions ---------------------------------------------------------------
+#--- Colours -------------------------------------------------------------------
 
-# [optional] Not read by gerber2pdf: defines YAML anchors for the layers below.
+# Wherever a page or layer takes a colour, it can be one of:
+#   - R,G,B[,A] 0..255 (or C,M,Y,K[,A] 0..100 for the *_cmyk keys)
+#   - a built-in name (RGB, also for the *_cmyk keys):
+#       black, white,
+#       base_fr4, base_rogers,
+#       copper,
+#       mask_green, mask_purple, mask_red, mask_yellow,
+#       mask_blue,  mask_white,  mask_black,
+#       silk_white, silk_black, silk_yellow, silk_red,
+#       silk_blue,  silk_green, silk_grey,   silk_metallic,
+#       finish_osp, finish_hasl, finish_silver, finish_enig
+#     mask_* and silk_* are 80% opaque; the rest are opaque.
+
+# [optional] Not read by gerber2pdf: defines YAML anchors for custom colours.
 colours:
   - &copper  [  0, 128,   0]
   - &mask    [135, 157, 175, 200]
@@ -51,12 +64,43 @@ colours:
   - &drill   [255, 255, 255]
   - &outline [  0,   0,   0]
 
+#--- Layers Array --------------------------------------------------------------
+
+layers:                      # [optional] Named layers, built from Gerber files
+
+  - name: Top Mask           # [required] Referenced by pages as `layer: ...`
+    make:                    # [required] Steps, applied in order
+      - from: board_outline.grb
+                             # [required first] Start with this file
+        # fill: false        # [optional, default: false]
+                             #   Fill closed outlines, e.g. a board outline
+        # negative: false    # [optional, default: false]
+                             #   Invert this file before combining it
+      - subtract: top_solder_mask.grb
+                             # Combine the next file into the result, one of:
+                             #   union | intersect | subtract
+                             # each step accepts `fill` and `negative`
+      - subtract: drill.grb
+
+  - name: Top Finish
+    make:
+      - from:      top_copper.grb
+      - intersect: top_solder_mask.grb
+      - subtract:  drill.grb
+
+  - name: PCB
+    make:
+      - from:      board_outline.grb
+        fill:      true
+      - intersect: drill.grb # Same as `subtract: drill.grb`
+        negative:  true
+
 #--- Pages Array ---------------------------------------------------------------
 
 pages:                       # [required] At least one page, in order
 
   # A page definition
-  - # name: top_copper       # [optional, default: name of the first layer]
+  - name: Realistic Top      # [optional, default: name of the first layer]
     # page_size: tight       # [optional, default: global page_size]
     # orientation: auto      # [optional, default: global orientation]
     # scale_to_fit: false    # [optional, default: global scale_to_fit]
@@ -66,34 +110,66 @@ pages:                       # [required] At least one page, in order
     # mirror: false          # [optional, default: false]
                              #   Default for the layers of this page
                              #   each layer can override this
+    lighting: true           # [optional, default: false]
+                             #   Blends the page with a lighting gradient
 
-    combine:                 # [required] Layers, drawn in order (last on top)
+    layers:                  # [required, unless `file` is used]
+                             #   Layers, drawn in order (last on top)
 
-      # A layer definition, with every key shown
-      - file: top_copper.grb # [required] Relative to this job file
-        # colour: *copper    # [optional, default: [0, 0, 0, 255]]
-                             #   R,G,B[,A] 0..255
+      # A layer, with every key shown
+      - layer: PCB           # [required, or `file`] A named layer from above
+        colour: base_fr4     # [optional, default: [0, 0, 0, 255]]
+                             #   R,G,B[,A] 0..255, or a built-in name
                              #   or use colour_cmyk: C,M,Y,K[,A] 0..100
+        texture: fr4         # [optional, default: none]
+                             #   Built-in: fr4 | rogers | copper | mask | silk |
+                             #             enig | hasl | osp | silver
+                             #   or a 512x512 pixel PNG file, e.g. fr4.png
         # mirror: false      # [optional, default: the page's mirror]
-        # strokes_to_fills: false
-                             # [optional, default: false]
-                             #   Fill closed outlines, e.g. a board outline
 
-      - file: top_solder_mask.grb
-        # colour: *mask
+      - file: top_copper.grb # [required, or `layer`] A Gerber file, as-is
+        colour: copper
+        texture: copper
+      - layer: Top Mask
+        colour: mask_green
+        texture: mask
       - file: top_silk.grb
-        # colour: *silk
-      - file: drill_file.drl.grb
-        # colour: *drill
-      - file: board_outline.grb
-        # colour: *outline
+        colour: silk_white
+        texture: silk
+      - layer: Top Finish
+        colour: finish_enig
+        texture: enig
 
-  # Shorthand page list: one page per file, default colour
+  # A page using only Gerber files and custom colours
+  - name: Top Side
+    layers:
+      - file: top_copper.grb
+        colour: *copper
+      - file: top_solder_mask.grb
+        colour: *mask
+      - file: top_silk.grb
+        colour: *silk
+      - file: drill.grb
+        colour: *drill
+      - file: board_outline.grb
+        colour: *outline
+
+  # Shorthand page: one file, default colour, with a page name
+  - { name: Top Silk Mask,      file: top_silk.grb }
+  - { name: Bottom Silk Mask,   file: bottom_silk.grb }
+  - { name: Top Copper Mask,    file: top_copper.grb }
+  - { name: Bottom Copper Mask, file: bottom_copper.grb }
+  - { name: Top Solder Mask,    file: top_solder_mask.grb }
+  - { name: Bottom Solder Mask, file: bottom_solder_mask.grb }
+  - { name: Drill,              file: drill.grb }
+  - { name: Board Outline,      file: board_outline.grb }
+
+  # Shorthand page list: one page per file, named after the file, default colour
   - top_silk.grb
   - bottom_silk.grb
   - top_copper.grb
   - bottom_copper.grb
   - top_solder_mask.grb
   - bottom_solder_mask.grb
-  - drill_file.drl.grb
+  - drill.grb
   - board_outline.grb

@@ -3,7 +3,8 @@ $id: gerber2pdf/job.schema.yaml
 title: gerber2pdf job
 description: >
   Describes a PDF to generate from a set of Gerber files: global options,
-  followed by a list of pages.  Run with `gerber2pdf job.yaml`.
+  optional named layers built from Gerber files, followed by a list of pages.
+  Run with `gerber2pdf job.yaml`.
 type: object
 additionalProperties: false
 required: [pages]
@@ -97,8 +98,18 @@ properties:
 
   colours:
     description: >
-      Not read by gerber2pdf.  A place to define YAML anchors for colours,
-      which layers can then reference with aliases, e.g. `colour: *copper`.
+      Not read by gerber2pdf.  A place to define YAML anchors for custom
+      colours, which layers can then reference with aliases, e.g.
+      `colour: *my_mask`.  For common PCB colours, use the built-in named
+      colours instead, e.g. `colour: mask_green`.
+
+  layers:
+    type: array
+    description: >
+      Named layers, each built from one or more Gerber files by combining
+      them in order.  Pages refer to these by name, with `layer: <name>`.
+    items:
+      $ref: '#/$defs/layer_definition'
 
   #--- Content -----------------------------------------------------------------
 
@@ -145,16 +156,130 @@ $defs:
     maxItems: 5
     items: { type: number, minimum: 0, maximum: 100 }
 
+  colour_name:
+    description: >
+      A built-in named colour.  Base materials (`base_*`), copper and surface
+      finishes (`finish_*`) are opaque; solder mask (`mask_*`) and silk screen
+      (`silk_*`) colours have 80% opacity.  Named colours are RGB, also when
+      used with `colour_cmyk`.
+    enum:
+      - black
+      - white
+      - base_fr4
+      - base_rogers
+      - copper
+      - mask_green
+      - mask_purple
+      - mask_red
+      - mask_yellow
+      - mask_blue
+      - mask_white
+      - mask_black
+      - silk_white
+      - silk_black
+      - silk_yellow
+      - silk_red
+      - silk_blue
+      - silk_green
+      - silk_grey
+      - silk_metallic
+      - finish_osp
+      - finish_hasl
+      - finish_silver
+      - finish_enig
+
+  texture_name:
+    description: >
+      A built-in texture, generated for the chosen material.
+    enum: [fr4, rogers, copper, mask, silk, enig, hasl, osp, silver]
+
+  #--- Layer definitions -------------------------------------------------------
+
+  layer_definition:
+    type: object
+    additionalProperties: false
+    required: [name, make]
+    description: >
+      A named layer, made by combining Gerber files.
+    properties:
+      name:
+        type: string
+        minLength: 1
+        description: >
+          Name of the layer, referenced by `layer` in a page's layers.
+          Also the default bookmark title of the layer.
+      make:
+        type: array
+        minItems: 1
+        description: >
+          Steps to build the layer, applied in order.  Start with a `from`
+          step, then combine further files into the result with `union`,
+          `intersect` or `subtract`.
+        items:
+          $ref: '#/$defs/make_step'
+
+  make_step:
+    type: object
+    additionalProperties: false
+    description: >
+      One step of making a layer: exactly one of `from`, `union`, `intersect`
+      or `subtract`, naming a Gerber file, with optional modifiers.
+    properties:
+      from:
+        $ref: '#/$defs/file_name'
+        description: The Gerber file to start from.
+      union:
+        $ref: '#/$defs/file_name'
+        description: Add this Gerber file to the result.
+      intersect:
+        $ref: '#/$defs/file_name'
+        description: Keep only the parts of the result covered by this Gerber file.
+      subtract:
+        $ref: '#/$defs/file_name'
+        description: Remove the parts of the result covered by this Gerber file.
+      fill:
+        type: boolean
+        default: false
+        description: >
+          Convert closed outlines (strokes) of this file to filled areas, e.g.
+          to fill a board outline.  Equivalent to `-strokes2fills`.
+      negative:
+        type: boolean
+        default: false
+        description: >
+          Invert this file before combining it, e.g. `intersect` a negative
+          file is the same as `subtract` the file.
+    oneOf:
+      - required: [from]
+      - required: [union]
+      - required: [intersect]
+      - required: [subtract]
+
+  #--- Pages -------------------------------------------------------------------
+
   page:
     type: object
     additionalProperties: false
-    required: [combine]
-    description: A single PDF page, with one or more layers drawn on top of one another.
+    description: >
+      A single PDF page, with one or more layers drawn on top of one another.
+      Give either `file`, as shorthand for a page with only that file in the
+      default colour, or `layers`.
     properties:
       name:
         type: string
         description: >
           Page bookmark title.  Defaults to the name of the first layer.
+      file:
+        $ref: '#/$defs/file_name'
+        description: >
+          Shorthand: the page contains only this Gerber file, in the default
+          colour.
+      lighting:
+        type: boolean
+        default: false
+        description: >
+          Blend the final page with a lighting gradient, for a more realistic
+          look.
       page_size:
         $ref: '#/$defs/page_size'
         description: Overrides the global `page_size` for this page.
@@ -165,10 +290,14 @@ $defs:
         type: boolean
         description: Overrides the global `scale_to_fit` for this page.
       background:
-        $ref: '#/$defs/colour_rgb'
+        oneOf:
+          - $ref: '#/$defs/colour_rgb'
+          - $ref: '#/$defs/colour_name'
         description: Overrides the global background for this page.
       background_cmyk:
-        $ref: '#/$defs/colour_cmyk'
+        oneOf:
+          - $ref: '#/$defs/colour_cmyk'
+          - $ref: '#/$defs/colour_name'
         description: Overrides the global background for this page.
       mirror:
         type: boolean
@@ -177,45 +306,66 @@ $defs:
           Mirror the page horizontally, e.g. to view the bottom side from below.
           This is the default for the layers of this page; each layer can
           override it.
-      combine:
+      layers:
         type: array
         minItems: 1
         description: >
           The layers of this page, drawn in order (later layers on top).
-          Each item is a layer definition.
         items:
-          $ref: '#/$defs/layer'
+          $ref: '#/$defs/page_layer'
+    oneOf:
+      - required: [file]
+      - required: [layers]
     not:
       required: [background, background_cmyk]
 
-  layer:
+  page_layer:
     type: object
     additionalProperties: false
-    required: [file]
-    description: One Gerber file, drawn on a page.
+    description: >
+      One layer drawn on a page: either a named layer from the top-level
+      `layers`, or a Gerber file used directly.
     properties:
+      layer:
+        type: string
+        minLength: 1
+        description: Name of a layer defined in the top-level `layers`.
       file:
         $ref: '#/$defs/file_name'
+        description: A Gerber file, used as-is.
       colour:
-        $ref: '#/$defs/colour_rgb'
+        oneOf:
+          - $ref: '#/$defs/colour_rgb'
+          - $ref: '#/$defs/colour_name'
         default: [0, 0, 0, 255]
         description: >
-          Layer colour as R,G,B[,A] in the range 0 to 255.  Equivalent to
-          `-colour`.  Do not combine with `colour_cmyk`.
+          Layer colour as R,G,B[,A] in the range 0 to 255, or a built-in
+          colour name.  Equivalent to `-colour`.  Do not combine with
+          `colour_cmyk`.
       colour_cmyk:
-        $ref: '#/$defs/colour_cmyk'
+        oneOf:
+          - $ref: '#/$defs/colour_cmyk'
+          - $ref: '#/$defs/colour_name'
         description: >
-          Layer colour as C,M,Y,K[,A] in the range 0 to 100.  Equivalent to
-          `-colourCMYK`.
+          Layer colour as C,M,Y,K[,A] in the range 0 to 100, or a built-in
+          colour name.  Equivalent to `-colourCMYK`.
       mirror:
         type: boolean
         description: >
           Mirror this layer horizontally.  Defaults to the page's `mirror`.
-      strokes_to_fills:
-        type: boolean
-        default: false
+      texture:
+        anyOf:
+          - $ref: '#/$defs/texture_name'
+          - type: string
+            pattern: '\.png$'
+            description: >
+              A user-supplied 512 x 512 pixel PNG texture, relative to the
+              job file.
         description: >
-          Convert closed outlines (strokes) to filled areas, e.g. to fill a
-          board outline.  Equivalent to `-strokes2fills`.
+          Texture applied to the layer colour: a built-in texture name, or the
+          file name of a PNG texture.
+    oneOf:
+      - required: [layer]
+      - required: [file]
     not:
       required: [colour, colour_cmyk]

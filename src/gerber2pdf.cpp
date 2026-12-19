@@ -368,25 +368,12 @@ static bool merge_yaml(const string& filename)
             job.scale_to_fit = value->type == Yaml::Type::True;
 
         else if(key == "background"){
-            light.use_cmyk = false;
-            if(value->items.size() >= 3){
-                light.R = (*value)[0]->number;
-                light.G = (*value)[1]->number;
-                light.B = (*value)[2]->number;
-            }
-            if(value->items.size() == 4)
-                light.A = (*value)[3]->number < 0.5 ? 0 : 1;
+            extract_rgb(*value, light);
+            light.A = light.A < 0.5 ? 0 : 1;
         }
         else if(key == "background_cmyk"){
-            light.use_cmyk = true;
-            if(value->items.size() >= 4){
-                light.C = (*value)[0]->number;
-                light.M = (*value)[1]->number;
-                light.Y = (*value)[2]->number;
-                light.K = (*value)[3]->number;
-            }
-            if(value->items.size() == 5)
-                light.A = (*value)[4]->number < 0.5 ? 0 : 1;
+            extract_cmyk(*value, light);
+            light.A = light.A < 0.5 ? 0 : 1;
         }
         else if(key == "colours")
             /* ignore */;
@@ -408,35 +395,37 @@ static bool merge_yaml(const string& filename)
             name = (*layer)["name"]->string;
 
             Yaml* yaml_make_list = (*layer)["make"];
-            for(auto& yaml_make_item: yaml_make_list->items){
-                Job::MakeItem make_item;
-                for(auto& [operation, value]: yaml_make_item->objects){
-                    if(operation == "from"){
-                        make_item.operation = Job::Operation::Normal;
-                        make_item.filename  = value->string;
-                    }
-                    else if(operation == "union"){
-                        make_item.operation = Job::Operation::Union;
-                        make_item.filename  = value->string;
-                    }
-                    else if(operation == "intersect"){
-                        make_item.operation = Job::Operation::Intersect;
-                        make_item.filename  = value->string;
-                    }
-                    else if(operation == "subtract"){
-                        make_item.operation = Job::Operation::Subtract;
-                        make_item.filename  = value->string;
-                    }
-                    else if(operation == "fill")
-                        make_item.fill = value->type == Yaml::Type::True;
+            if(yaml_make_list){
+                for(auto& yaml_make_item: yaml_make_list->items){
+                    Job::MakeItem make_item;
+                    for(auto& [operation, value]: yaml_make_item->objects){
+                        if(operation == "from"){
+                            make_item.operation = Job::Operation::Normal;
+                            make_item.filename  = value->string;
+                        }
+                        else if(operation == "union"){
+                            make_item.operation = Job::Operation::Union;
+                            make_item.filename  = value->string;
+                        }
+                        else if(operation == "intersect"){
+                            make_item.operation = Job::Operation::Intersect;
+                            make_item.filename  = value->string;
+                        }
+                        else if(operation == "subtract"){
+                            make_item.operation = Job::Operation::Subtract;
+                            make_item.filename  = value->string;
+                        }
+                        else if(operation == "fill")
+                            make_item.fill = value->type == Yaml::Type::True;
 
-                    else if(operation == "negative")
-                        make_item.negative = value->type == Yaml::Type::True;
+                        else if(operation == "negative")
+                            make_item.negative = value->type == Yaml::Type::True;
 
-                    else
-                        warning("Unknown layer operation \"%s\"", operation.c_str());
+                        else
+                            warning("Unknown layer operation \"%s\"", operation.c_str());
+                    }
+                    job.layers[name].push_back(make_item);
                 }
-                job.layers[name].push_back(make_item);
             }
         }
     }
