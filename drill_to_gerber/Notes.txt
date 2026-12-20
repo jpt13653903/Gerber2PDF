@@ -1,0 +1,7 @@
+Bugs:
+
+Todo:
+- There are 2 versions of commands: support both
+- Implement <http://www.excellon.com/manuals/program.htm> (https://web.archive.org/web/20071030075236/http://www.excellon.com/manuals/program.htm)
+- See "Issues\Hans Suys - 2017-06-02" -- support "Repeat Hole" commands
+

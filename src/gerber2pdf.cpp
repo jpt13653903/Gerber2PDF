@@ -9,6 +9,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <vector>
 
 #include "Job.h"
+#include "Drill.h"
+#include "Gerber.h"
 
 #include "toolbox/FancyPrint.h"
 #include "toolbox/File.h"
@@ -20,9 +22,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 using std::vector;
 using std::string;
+
 using std::unique_ptr;
+using std::make_unique;
 
 using toolbox::File;
+using toolbox::Reader;
 using toolbox::Yaml;
 using toolbox::unicode::to_utf8;
 //------------------------------------------------------------------------------
@@ -40,6 +45,7 @@ namespace exit_code{
 static void print_help()
 {
     printf(
+        "\n"
         "Gerber2PDF, Version %d.%d\n"
         "Built on " __DATE__ " at " __TIME__ "\n"
         "\n"
@@ -59,71 +65,26 @@ static void print_help()
         "You should have received a copy of the GNU General Public License\n"
         "along with this program.  If not, see <http://www.gnu.org/licenses/>\n"
         "\n"
-        "Usage: gerber2pdf [-silentexit] [-nowarnings] [-CMYK] ...\n"
-        "       [-output=output_file_name] ...\n"
-        "       [-background=R,G,B[,A]] [-backgroundCMYK=C,M,Y,K[,A]] ...\n"
-        "       [-strokes2fills] [-name_is_filename] ...\n"
-        "       [-page_size=extents|A3|A4|letter] ...\n"
-        "       [-orientation=portrait|landscape] [-scale_to_fit] ...\n"
-        "       [-next_page_size=extents|A3|A4|letter] ...\n"
-        "       [-next_orientation=portrait|landscape] [-next_scale_to_fit] ...\n"
-        "       file_1 [-combine] file_2 file_3 file_4...\n"
-        "       [-colour=R,G,B[,A]] [-colourCMYK=C,M,Y,K[,A]] [-mirror] ...\n"
-        "       [-nomirror] [-nocombine] ... file_N\n"
+        "Usage:\n"
+        "    The version 1 command line parameters are still valid input,\n"
+        "    but is now deprecated.  The recommended way of using Gerber2PDF\n"
+        "    is a YAML-based job file.\n"
         "\n"
-        "Example: gerber2pdf -output=My_Project\n"
-        "         top_silk.grb bottom_silk.grb\n"
-        "         top_copper.grb inner_copper_1.grb\n"
-        "         inner_copper_2.grb bottom_copper.grb\n"
-        "         bottom_solder_mask.grb top_solder_mask.grb\n"
-        "         board_outline.grb\n"
-        "         -combine -mirror\n"
-        "         -colour=255,0,0     bottom_copper.grb\n"
-        "         -colour=0,128,0,200 bottom_solder_mask.grb\n"
-        "         -colour=0,0,255     board_outline.grb\n"
-        "         -combine -nomirror\n"
-        "         -colour=255,0,0     top_copper.grb\n"
-        "         -colour=0,128,0,200 top_solder_mask.grb\n"
-        "         -colour=0,0,255     board_outline.grb\n"
+        "    gerber2pdf [file]\n"
         "\n"
-        "The -silentexit option disables the pause on exit.\n"
-        "The -nowarnings option disables deprecated feature warnings.\n"
+        "Examples:\n"
+        "    gerber2pdf job.yaml        # Run a job file\n"
+        "    gerber2pdf plated.drl      # Convert a Drill file directly\n"
+        "    gerber2pdf top_copper.gbr  # Convert a Gerber file directly\n"
         "\n"
-        "The -CMYK option translates the output PDF to use the CMYK colour space.\n"
-        "The colours can still be specified using -colour and -background,\n"
-        "but this is not quite accurate.  For more accurate colour control,\n"
-        "use -colourCMYK and -backgroundCMYK instead.\n"
-        "\n"
-        "The -colour (in RGB) uses components in the range 0 to 255, whereas\n"
-        "the -colourCMYK uses components in the range 0 to 100.  This is true\n"
-        "for the Alpha component as well.\n"
-        "\n"
-        "The optional -background colour is either transparent or opaque.  The\n"
-        "threshold is 50%% (i.e. A=128 for RGB and A=50 for CMYK).\n"
-        "Set it just before the target page is created.\n"
-        "\n"
-        "The -strokes2fills option converts all strokes to fills for the next\n"
-        "file, thereby converting outlines to areas.  It resets to default\n"
-        "after that file.\n"
-        "\n"
-        "The -name_is_filename option forces the PDF bookmarks to use\n"
-        "the filename instead of the IN or LN commands.\n"
-        "\n"
-        "The -page_size option takes global effect and can have one of 4 values:\n"
-        "  \"extents\", \"A3\", \"A4\" or \"letter\"\n"
-        "\n"
-        "The -orientation and -scale_to_fit options only take effect\n"
-        "on standard paper sizes (i.e. A3, A4 and letter).\n"
-        "\n"
-        "The -next_page_size, -next_orientation and -next_scale_to_fit options\n"
-        "only take effect for the next page created.  Define before calling the\n"
-        "first Gerber of that page.  These override the \"global\" options.\n",
+        "",
         MAJOR_VERSION, MINOR_VERSION // These are defined in the Makefile
     );
 }
 //------------------------------------------------------------------------------
 
-static bool get_int(const string& buffer, int& index, int& result){
+static bool get_int(const string& buffer, int& index, int& result)
+{
     result = 0;
     while(buffer[index]){
         if(buffer[index] >= '0' && buffer[index] <= '9'){
@@ -750,6 +711,90 @@ static bool parse_commandline(vector<string> argv)
 #endif
 //------------------------------------------------------------------------------
 
+enum class FileType{ Unknown, Drill, Gerber };
+static FileType get_file_type(const uint8_t* buffer)
+{
+    Reader reader("Source", (const char*)buffer);
+    while(!reader.at_end()){
+        string line = reader.get_line();
+        if(line.starts_with(";"     )) return FileType::Drill;
+        if(line.starts_with("M48"   )) return FileType::Drill;
+        if(line.starts_with("METRIC")) return FileType::Drill;
+        if(line.starts_with("INCH"  )) return FileType::Drill;
+        if(line.starts_with("T"     )) return FileType::Drill;
+        if(line.starts_with("M30"   )) return FileType::Drill;
+
+        if(line.starts_with("%FS"   )) return FileType::Gerber;
+        if(line.starts_with("%MO"   )) return FileType::Gerber;
+        if(line.starts_with("%LP"   )) return FileType::Gerber;
+        if(line.starts_with("%AD"   )) return FileType::Gerber;
+        if(line.ends_with  ("*%"    )) return FileType::Gerber;
+        if(line.ends_with  ("*"     )) return FileType::Gerber;
+    }
+    return FileType::Unknown;
+}
+//------------------------------------------------------------------------------
+
+static bool parse_drill(const string& name, const uint8_t* buffer)
+{
+    info("Parsing Drill file \"%s\"", name.c_str());
+    auto drill = make_unique<Drill>(buffer);
+
+    if(!drill->parse()) return false;
+
+    job.files[name] = std::move(drill);
+    return true;
+}
+//------------------------------------------------------------------------------
+
+static bool parse_gerber(const string& name, const uint8_t* buffer)
+{
+    info("Parsing Gerber file \"%s\"", name.c_str());
+    auto gerber = make_unique<Gerber>(buffer);
+
+    if(!gerber->parse()) return false;
+
+    job.files[name] = std::move(gerber);
+    return true;
+}
+//------------------------------------------------------------------------------
+
+static bool parse_files()
+{
+    for(auto& [name, list]: job.layers){
+        for(auto& item: list){
+            if(item.filename.empty()){
+                error("Empty filename in layer \"%s\"", name.c_str());
+                return false;
+            }
+            if(job.files.contains(item.filename))
+                continue;
+
+            File file;
+            unique_ptr<uint8_t[]> buffer(file.read_all(item.filename.c_str()));
+            if(!buffer){
+                error("Cannot read \"%s\"", item.filename.c_str());
+                return false;
+            }
+            switch(get_file_type(buffer.get())){
+                case FileType::Drill:
+                    if(!parse_drill(item.filename, buffer.get())) return false;
+                    break;
+
+                case FileType::Gerber:
+                    if(!parse_gerber(item.filename, buffer.get())) return false;
+                    break;
+
+                default:
+                    error("Cannot determine file type of \"%s\"", item.filename.c_str());
+                    return false;
+            }
+        }
+    }
+    return true;
+}
+//------------------------------------------------------------------------------
+
 #ifdef WINVER
     int wmain(int argc, const wchar_t** argv)
 #else
@@ -765,7 +810,12 @@ static bool parse_commandline(vector<string> argv)
     }
 
     if(!parse_commandline(argc, argv)) return exit_code::UsageError;
-    info("Job Description:\n\n%s\n", job.stringify().c_str());
+    debug("Job Description:\n\n%s\n", job.stringify().c_str());
+
+    if(!parse_files()){
+        if(!job.silent_exit) toolbox::pause();
+        return exit_code::Failure;
+    }
 
     if(!job.silent_exit) toolbox::pause();
     return exit_code::Success;

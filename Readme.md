@@ -14,7 +14,7 @@ information.
 ## Usage
 
 The version 1 command line parameters are still valid input, but is now
-deprecated.  The recommended way of using Gerber2PDF is a YAML-based job.
+deprecated.  The recommended way of using Gerber2PDF is a YAML-based job file.
 
 ```bash
 # Run the job:

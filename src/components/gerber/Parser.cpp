@@ -8,19 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 using namespace gerber;
 //------------------------------------------------------------------------------
 
-#include <memory>
-
-#include "toolbox/File.h"
-#include "toolbox/FancyPrint.h"
-
-using std::string_view;
-using std::unique_ptr;
-
-using toolbox::File;
-using toolbox::Reader;
-//------------------------------------------------------------------------------
-
-Parser::Parser()
+Parser::Parser(const uint8_t* buffer): reader("Gerber", (const char*)buffer)
 {
 }
 //------------------------------------------------------------------------------
@@ -41,19 +29,14 @@ bool Parser::start()
 
     // The standard talks about a stream of commands,
     // producing a stream of graphical objects
+
+    return true;
 }
 //------------------------------------------------------------------------------
 
-bool Parser::parse(const std::string& filename)
+bool Parser::parse()
 {
-    File file;
-    unique_ptr<uint8_t[]> buffer(file.read_all(filename.c_str()));
-    if(!buffer){
-        error("Cannot read \"%s\"", filename.c_str());
-        return false;
-    }
-    Reader reader("Gerber", string_view((const char*)buffer.get()));
-    this->reader = &reader;
+    reader.reset();
 
     if(!start()) return false;
     return reader.has_error();

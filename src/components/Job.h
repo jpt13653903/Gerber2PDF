@@ -9,8 +9,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //------------------------------------------------------------------------------
 
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
+
+#include "Source.h"
 //------------------------------------------------------------------------------
 
 struct Job{
@@ -84,6 +87,7 @@ struct Job{
         Orientation orientation       = Orientation::Auto;
         bool        scale_to_fit      = false;
 
+        std::map<std::string, std::unique_ptr<Source>> files;
         std::map<std::string, std::vector<MakeItem>> layers;
         std::vector<Page> pages;
     //--------------------------------------------------------------------------

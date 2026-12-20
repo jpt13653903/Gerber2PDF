@@ -8,7 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define gerber_Parser_h
 //------------------------------------------------------------------------------
 
-#include <string>
 #include "gerber/Processor.h"
 #include "toolbox/Reader.h"
 //------------------------------------------------------------------------------
@@ -16,16 +15,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace gerber {
     class Parser{
         private:
-            toolbox::Reader* reader = 0;
+            toolbox::Reader reader;
             Processor processor;
 
             bool start();
 
         public:
-            Parser();
+            Parser(const uint8_t* buffer);
            ~Parser();
 
-            bool parse(const std::string& filename);
+            bool parse();
     };
 }
 //------------------------------------------------------------------------------

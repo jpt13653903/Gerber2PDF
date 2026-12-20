@@ -8,21 +8,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define Gerber_h
 //------------------------------------------------------------------------------
 
-#include <string>
-
+#include "Source.h"
 #include "gerber/Parser.h"
 //------------------------------------------------------------------------------
 
-class Gerber{
+class Gerber: public Source{
     private:
         gerber::Parser parser;
     //--------------------------------------------------------------------------
 
     public: // Methods
-        Gerber();
-       ~Gerber();
+        Gerber(const uint8_t* buffer);
+        virtual ~Gerber();
 
-        bool load(const std::string& filename);
+        bool parse() override;
 };
 //------------------------------------------------------------------------------
 
