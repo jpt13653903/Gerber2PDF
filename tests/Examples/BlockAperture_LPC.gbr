@@ -1,0 +1,39 @@
+G04 Block aperture polarity toggle example (spec 2026.05, section 4.11)*
+G04 Block D20 = dark 2 mm circle, then clear 1 mm circle (a ring)*
+G04 Case A (x=4)  : D20 flashed LPD on empty area  -> dark ring*
+G04 Case B (x=14) : D20 flashed LPC over copper    -> clear ring, dark centre dot*
+G04 Case C (x=24) : D20 flashed LPC on empty area  -> dark centre dot only*
+G04 See BlockAperture_LPC_Flattened.gbr for the same image without AB*
+%FSLAX26Y26*%
+%MOMM*%
+%ADD10C,2*%
+%ADD11C,1*%
+%LPD*%
+G01*
+G04 Define block aperture D20 around the file origin*
+%ABD20*%
+D10*
+X0Y0D03*
+%LPC*%
+D11*
+X0Y0D03*
+%AB*%
+G04 The graphics state is left as at the end of the block (LPC), so reset it*
+%LPD*%
+G04 Case A: LPD flash, appended as is*
+D20*
+X4000000Y4000000D03*
+G04 Case B: copper area, 8 x 8 mm*
+G36*
+X10000000Y0D02*
+X18000000Y0D01*
+X18000000Y8000000D01*
+X10000000Y8000000D01*
+X10000000Y0D01*
+G37*
+G04 Cases B and C: LPC flash, every object in the block has its polarity toggled*
+%LPC*%
+D20*
+X14000000Y4000000D03*
+X24000000Y4000000D03*
+M02*

@@ -1,0 +1,38 @@
+G04 Reference for BlockAperture_LPC.gbr: same image with the block flashes expanded*
+G04 into individual objects, with polarities toggled for the LPC flashes*
+%FSLAX26Y26*%
+%MOMM*%
+%ADD10C,2*%
+%ADD11C,1*%
+G01*
+G04 Case A: block flashed LPD -> objects as defined*
+%LPD*%
+D10*
+X4000000Y4000000D03*
+%LPC*%
+D11*
+X4000000Y4000000D03*
+G04 Case B: copper area, 8 x 8 mm*
+%LPD*%
+G36*
+X10000000Y0D02*
+X18000000Y0D01*
+X18000000Y8000000D01*
+X10000000Y8000000D01*
+X10000000Y0D01*
+G37*
+G04 Case B: block flashed LPC -> dark circle becomes clear, clear circle becomes dark*
+%LPC*%
+D10*
+X14000000Y4000000D03*
+%LPD*%
+D11*
+X14000000Y4000000D03*
+G04 Case C: block flashed LPC on an empty area*
+%LPC*%
+D10*
+X24000000Y4000000D03*
+%LPD*%
+D11*
+X24000000Y4000000D03*
+M02*
