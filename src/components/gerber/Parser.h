@@ -9,6 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 //------------------------------------------------------------------------------
 
 #include <string>
+#include "gerber/Processor.h"
 #include "toolbox/Reader.h"
 //------------------------------------------------------------------------------
 
@@ -16,6 +17,7 @@ namespace gerber {
     class Parser{
         private:
             toolbox::Reader* reader = 0;
+            Processor processor;
 
             bool start();
 
