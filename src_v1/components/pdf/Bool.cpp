@@ -21,7 +21,8 @@ int Bool::get_output(char* buffer){
         buffer[2] = 'u';
         buffer[3] = 'e';
         return 4;
-    }else{
+    }
+    else{
         buffer[0] = 'f';
         buffer[1] = 'a';
         buffer[2] = 'l';

@@ -137,8 +137,8 @@ void PNG::decode(const unsigned char* buffer, unsigned length){
             index++; // Compression Method
             index++; // Filter Method
             index++; // Interlace Method
-
-        }else if(equal(marker, "pHYs")){
+        }
+        else if(equal(marker, "pHYs")){
             x_density = (buffer[index  ] << 24) |
                        (buffer[index+1] << 16) |
                        (buffer[index+2] <<  8) |
@@ -148,15 +148,15 @@ void PNG::decode(const unsigned char* buffer, unsigned length){
                        (buffer[index+2] <<  8) |
                         buffer[index+3]; index += 4;
             units    =  buffer[index++];
-
-        }else if(equal(marker, "IDAT")){
+        }
+        else if(equal(marker, "IDAT")){
             add_binary(buffer+index, section_length);
             index += section_length;
-
-        }else if(equal(marker, "IEND")){
+        }
+        else if(equal(marker, "IEND")){
             break;
-
-        }else{
+        }
+        else{
             index += section_length;
         }
         index += 4; // The CRC
@@ -200,8 +200,8 @@ bool PNG::load_from_file(const char* filename){
         file.close();
         delete[] buffer;
         return true;
-
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 

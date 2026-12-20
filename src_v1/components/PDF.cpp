@@ -47,7 +47,8 @@ void PDF::add_indirect(Indirect* indirect){
     if(first){
         temp->object->reference = last->object->reference+1;
         last->next = temp;
-    }else{
+    }
+    else{
         temp->object->reference = 1;
         first = temp;
     }
@@ -112,7 +113,8 @@ void PDF::write_pdf(const char* file_name){
 
     if(last){
         size.value = last->object->reference+1;
-    }else{
+    }
+    else{
         size.value = 1;
     }
 
@@ -198,7 +200,8 @@ void PDF::write_pdf(const char* file_name){
         file_pointer += file.write(buffer, length);
         file_pointer += file.write("\n%%EOF\n", 7);
         file.close();
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 

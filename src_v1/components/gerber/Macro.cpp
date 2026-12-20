@@ -72,7 +72,8 @@ Macro::PrimitiveItem::~PrimitiveItem(){
 void Macro::add(Render* render){
     if(render_list){
         render_last->next = render;
-    }else{
+    }
+    else{
         render_list = render;
     }
     render_last = render;
@@ -108,7 +109,8 @@ double Macro::evaluate(OperatorItem* root){
         case Operator::Variable:
             if(root->index > 0 && root->index <= modifier_count){
                 return modifiers[root->index-1];
-            }else{
+            }
+            else{
                 return 0.0;
             }
 
@@ -212,16 +214,19 @@ bool Macro::render_circle(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -259,16 +264,19 @@ bool Macro::render_line_vector(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -371,16 +379,19 @@ bool Macro::render_line_center(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -433,16 +444,19 @@ bool Macro::render_line_lower_left(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -493,9 +507,11 @@ bool Macro::render_outline(PrimitiveItem* primitive){
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -533,7 +549,8 @@ bool Macro::render_outline(PrimitiveItem* primitive){
 
     if(area > 0.0){
         ccw = true;
-    }else{
+    }
+    else{
         ccw = false;
     }
 
@@ -551,8 +568,8 @@ bool Macro::render_outline(PrimitiveItem* primitive){
             render->Y       = get_mm(y[j]);
             add(render);
         }
-
-    }else{
+    }
+    else{
         render = new Render;
         render->command = Command::BeginLine;
         render->X       = get_mm(x[N-1]);
@@ -596,16 +613,19 @@ bool Macro::render_polygon(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
 
     if      (modifier[0] == 0.0){
         exposure = false;
-    }else if(modifier[0] == 1.0){
+    }
+    else if(modifier[0] == 1.0){
         exposure = true;
-    }else{
+    }
+    else{
         exposure = !exposure;
     }
 
@@ -677,7 +697,8 @@ bool Macro::render_moire(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
@@ -788,7 +809,8 @@ bool Macro::render_thermal(PrimitiveItem* primitive){
     for(j = 0; j < modifier_count; j++){
         if(j < primitive->modifier_count){
             modifier[j] = evaluate(primitive->modifier[j]);
-        }else{
+        }
+        else{
             modifier[j] = 0.0;
         }
     }
@@ -981,7 +1003,8 @@ void Macro::add(PrimitiveItem* primitive){
 
     if(primitives){
         primitives_last->next = primitive;
-    }else{
+    }
+    else{
         primitives = primitive;
     }
 
@@ -1003,7 +1026,8 @@ bool Macro::get_float(double* number){
     if(index < length && buffer[index] == '-'){
         sign = true;
         index++;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -1012,7 +1036,8 @@ bool Macro::get_float(double* number){
             integer *= 10;
             integer += buffer[index] - '0';
             index++;
-        }else{
+        }
+        else{
             break;
         }
     }
@@ -1026,7 +1051,8 @@ bool Macro::get_float(double* number){
                 *number += (buffer[index] - '0') * scale;
                 scale *= 0.1;
                 index++;
-            }else{
+            }
+            else{
                 break;
             }
         }
@@ -1051,7 +1077,8 @@ bool Macro::integer(int* integer){
     if(index < length && buffer[index] == '-'){
         sign = true;
         index++;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -1060,7 +1087,8 @@ bool Macro::integer(int* integer){
             *integer *= 10;
             *integer += buffer[index] - '0';
             index++;
-        }else{
+        }
+        else{
             if(sign) *integer *= -1;
             return (index > i);
         }
@@ -1181,8 +1209,8 @@ Macro::OperatorItem* Macro::factor(){
     if(buffer[index] == '-'){
         negative = true;
         index++; white_space();
-
-    }else if(buffer[index] == '+'){
+    }
+    else if(buffer[index] == '+'){
         index++; white_space();
     }
 
@@ -1203,8 +1231,8 @@ Macro::OperatorItem* Macro::factor(){
             return 0;
         }
         index++;
-
-    }else{
+    }
+    else{
         item = variable();
         if(!item){
             d = 0.0; // Default in case the argument is optional
@@ -1292,7 +1320,8 @@ bool Macro::circle(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break; // It is legal to specify fewer modifiers than the maximum
         }
         white_space();
@@ -1330,7 +1359,8 @@ bool Macro::line_vector(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1368,7 +1398,8 @@ bool Macro::line_center(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1406,7 +1437,8 @@ bool Macro::line_lower_left(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1480,7 +1512,8 @@ bool Macro::outline(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1516,7 +1549,8 @@ bool Macro::polygon(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1552,7 +1586,8 @@ bool Macro::moire(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1588,7 +1623,8 @@ bool Macro::thermal(){
         if(buffer[index] == ','){
             index++;
             b = (item->modifier[j++] = modifier());
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -1644,7 +1680,8 @@ bool Macro::primitive(){
         if(buffer[index] == '$'){
             index++;
             identifier = (int)Primitive::Assignment;
-        }else{
+        }
+        else{
             printf("Error: Macro primitive expected\n");
             return false;
         }

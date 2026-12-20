@@ -161,7 +161,8 @@ bool Gerber::get_integer(int* integer){
     if(index < length && buffer[index] == '-'){
         sign = true;
         index++;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -170,7 +171,8 @@ bool Gerber::get_integer(int* integer){
             *integer *= 10;
             *integer += buffer[index] - '0';
             index++;
-        }else{
+        }
+        else{
             if(sign) *integer *= -1;
             return (index > i);
         }
@@ -192,7 +194,8 @@ bool Gerber::get_float(double* number){
     if(index < length && buffer[index] == '-'){
         sign = true;
         index++;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -201,7 +204,8 @@ bool Gerber::get_float(double* number){
             integer *= 10;
             integer += buffer[index] - '0';
             index++;
-        }else{
+        }
+        else{
             break;
         }
     }
@@ -215,7 +219,8 @@ bool Gerber::get_float(double* number){
                 *number += (buffer[index] - '0') * scale;
                 scale *= 0.1;
                 index++;
-            }else{
+            }
+            else{
                 break;
             }
         }
@@ -244,7 +249,8 @@ bool Gerber::get_coordinate(double* number, int integer, int decimal){
     if(index < length && buffer[index] == '-'){
         sign = true;
         index++;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -254,12 +260,12 @@ bool Gerber::get_coordinate(double* number, int integer, int decimal){
             *number += buffer[index] - '0';
             index++;
             n++;
-
-        }else if(buffer[index] == '.'){
+        }
+        else if(buffer[index] == '.'){
             index = i;
             return get_float(number);
-
-        }else{
+        }
+        else{
             if(sign) *number *= -1;
             if(format.omit_trailing_zeroes){
                 for(j = 0; j < (integer + decimal - n); j++){
@@ -573,7 +579,8 @@ bool Gerber::aperture_circle(int code){
     if(x > 0.0){
         if(y > 0.0){
             aperture->hole_rectangle(get_mm(x), get_mm(y));
-        }else{
+        }
+        else{
             aperture->hole_circle(get_mm(x));
         }
     }
@@ -629,7 +636,8 @@ bool Gerber::aperture_rectangle(int code){
     if(x > 0.0){
         if(y > 0.0){
             aperture->hole_rectangle(get_mm(x), get_mm(y));
-        }else{
+        }
+        else{
             aperture->hole_circle(get_mm(x));
         }
     }
@@ -685,7 +693,8 @@ bool Gerber::aperture_obround(int code){
     if(x > 0.0){
         if(y > 0.0){
             aperture->hole_rectangle(get_mm(x), get_mm(y));
-        }else{
+        }
+        else{
             aperture->hole_circle(get_mm(x));
         }
     }
@@ -753,7 +762,8 @@ bool Gerber::aperture_polygon(int code){
     if(x > 0.0){
         if(y > 0.0){
             aperture->hole_rectangle(get_mm(x), get_mm(y));
-        }else{
+        }
+        else{
             aperture->hole_circle(get_mm(x));
         }
     }
@@ -828,7 +838,8 @@ bool Gerber::aperture_macro(int code, const char* name){
                 return false;
             }
             modifiers_length++;
-        }else{
+        }
+        else{
             break;
         }
         white_space();
@@ -921,7 +932,8 @@ bool Gerber::aperture_macro(){
         if(buffer[index] == '%'){
             if(macro->load_macro(buffer+j, index-j, units == Unit::Inches)){
                 add(macro);
-            }else{
+            }
+            else{
                 printf("Line %d - Error: Invalid aperture macro\n", line_number);
             }
             return true;
@@ -1107,15 +1119,17 @@ bool Gerber::image_polarity(){
     if(index >= length-2) return false;
     if(buffer[index  ] == 'P' &&
        buffer[index+1] == 'O' &&
-       buffer[index+2] == 'S' ){
-    negative = false;
-
-    }else if(buffer[index  ] == 'N' &&
-             buffer[index+1] == 'E' &&
-             buffer[index+2] == 'G' ){
+       buffer[index+2] == 'S'
+    ){
+        negative = false;
+    }
+    else if(buffer[index  ] == 'N' &&
+            buffer[index+1] == 'E' &&
+            buffer[index+2] == 'G'
+    ){
         negative = true;
-
-    }else{
+    }
+    else{
         printf("Line %d - Error: Unknown Image Polarity\n", line_number);
         return false;
     }
@@ -1156,7 +1170,8 @@ void Gerber::add(Level* level){
 
     if(levels){
         last_level->next = level;
-    }else{
+    }
+    else{
         levels = level;
     }
 
@@ -1187,8 +1202,8 @@ bool Gerber::level_name(){
         level = new Level(current_level, units);
         level->set_name(name);
         add(level);
-
-    }else{
+    }
+    else{
         current_level->set_name(name);
     }
     start_of_level = true;
@@ -1264,17 +1279,17 @@ bool Gerber::mode(){
         if(buffer[index] == 'I' && buffer[index+1] == 'N'){
             units = Unit::Inches;
             index += 2;
-
-        }else if(buffer[index] == 'M' && buffer[index+1] == 'M'){
+        }
+        else if(buffer[index] == 'M' && buffer[index+1] == 'M'){
             units = Unit::Millimeters;
             index += 2;
-
-        }else if(buffer[index] == '*'){
+        }
+        else if(buffer[index] == '*'){
             if(current_level) current_level->units = units;
             index++;
             return true;
-
-        }else{
+        }
+        else{
             printf(
                 "Line %d - Error: Unrecognised MO modifier: %c\n",
                 line_number,
@@ -1471,128 +1486,128 @@ bool Gerber::parameter(char delimiter){
         if(buffer[index] == 'A' && buffer[index+1] == 'D'){
             index += 2;
             if(!aperture_definition()) return false;
-
-        }else if(buffer[index] == 'A' && buffer[index+1] == 'M'){
+        }
+        else if(buffer[index] == 'A' && buffer[index+1] == 'M'){
             index += 2;
             if(!aperture_macro()) return false;
-
-        }else if(buffer[index] == 'A' && buffer[index+1] == 'S'){
+        }
+        else if(buffer[index] == 'A' && buffer[index+1] == 'S'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: AS\n", line_number);
             }
             index += 2;
             if(!axis_select()) return false;
-
-        }else if(buffer[index] == 'F' && buffer[index+1] == 'S'){
+        }
+        else if(buffer[index] == 'F' && buffer[index+1] == 'S'){
             index += 2;
             if(!format_statement()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'C'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'C'){
             index += 2;
             if(!ic()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'F'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'F'){
             index += 2;
             if(!include_file()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'J'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'J'){
             index += 2;
             if(!image_justify()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'N'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'N'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: IN\n", line_number);
             }
             index += 2;
             if(!image_name()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'O'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'O'){
             index += 2;
             if(!image_offset()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'P'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'P'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: IP\n", line_number);
             }
             index += 2;
             if(!image_polarity()) return false;
-
-        }else if(buffer[index] == 'I' && buffer[index+1] == 'R'){
+        }
+        else if(buffer[index] == 'I' && buffer[index+1] == 'R'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: IR\n", line_number);
             }
             index += 2;
             if(!image_rotation()) return false;
-
-        }else if(buffer[index] == 'K' && buffer[index+1] == 'O'){
+        }
+        else if(buffer[index] == 'K' && buffer[index+1] == 'O'){
             index += 2;
             if(!knockout()) return false;
-
-        }else if(buffer[index] == 'L' && buffer[index+1] == 'N'){
+        }
+        else if(buffer[index] == 'L' && buffer[index+1] == 'N'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: LN\n", line_number);
             }
             index += 2;
             if(!level_name()) return false;
-
-        }else if(buffer[index] == 'L' && buffer[index+1] == 'P'){
+        }
+        else if(buffer[index] == 'L' && buffer[index+1] == 'P'){
             index += 2;
             if(!level_polarity()) return false;
-
-        }else if(buffer[index] == 'M' && buffer[index+1] == 'I'){
+        }
+        else if(buffer[index] == 'M' && buffer[index+1] == 'I'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: MI\n", line_number);
             }
             index += 2;
             if(!mirror_image()) return false;
-
-        }else if(buffer[index] == 'M' && buffer[index+1] == 'O'){
+        }
+        else if(buffer[index] == 'M' && buffer[index+1] == 'O'){
             index += 2;
             if(!mode()) return false;
-
-        }else if(buffer[index] == 'O' && buffer[index+1] == 'F'){
+        }
+        else if(buffer[index] == 'O' && buffer[index+1] == 'F'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: OF\n", line_number);
             }
             index += 2;
             if(!offset()) return false;
-
-        }else if(buffer[index] == 'P' && buffer[index+1] == 'F'){
+        }
+        else if(buffer[index] == 'P' && buffer[index+1] == 'F'){
             index += 2;
             if(!plot_film()) return false;
-
-        }else if(buffer[index] == 'S' && buffer[index+1] == 'F'){
+        }
+        else if(buffer[index] == 'S' && buffer[index+1] == 'F'){
             if(warnings){
                 printf("Line %d - Warning: Deprecated command: SF\n", line_number);
             }
             index += 2;
             if(!scale_factor()) return false;
-
-        }else if(buffer[index] == 'S' && buffer[index+1] == 'R'){
+        }
+        else if(buffer[index] == 'S' && buffer[index+1] == 'R'){
             index += 2;
             if(!step_and_repeat()) return false;
-
-        }else if(buffer[index] == 'T' && buffer[index+1] == 'A'){
+        }
+        else if(buffer[index] == 'T' && buffer[index+1] == 'A'){
             index += 2;
             if(!Attribute()) return false; // Aperture Attribute
-
-        }else if(buffer[index] == 'T' && buffer[index+1] == 'D'){
+        }
+        else if(buffer[index] == 'T' && buffer[index+1] == 'D'){
             index += 2;
             if(!Attribute()) return false; // Delete Attribute
-
-        }else if(buffer[index] == 'T' && buffer[index+1] == 'F'){
+        }
+        else if(buffer[index] == 'T' && buffer[index+1] == 'F'){
             index += 2;
             if(!Attribute()) return false; // File Attribute
-
-        }else if(buffer[index] == 'T' && buffer[index+1] == 'O'){
+        }
+        else if(buffer[index] == 'T' && buffer[index+1] == 'O'){
             index += 2;
             if(!Attribute()) return false; // Object Attribute
-
-        }else if(buffer[index] == delimiter){
+        }
+        else if(buffer[index] == delimiter){
             index++;
             return true;
-
-        }else{
+        }
+        else{
             printf(
                 "Line %d - Error: Unknown parameter: %c%c\n",
                 line_number,
@@ -1722,7 +1737,6 @@ bool Gerber::get_gerber(){
                 index++;
                 if(!parameter(buffer[index-1])) return false;
                 break;
-
         }
         white_space();
     }
@@ -1753,8 +1767,8 @@ bool Gerber::load_gerber(const char* file_name){
         b = get_gerber();
         delete[] buffer;
         return b;
-
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 

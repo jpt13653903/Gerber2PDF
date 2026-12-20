@@ -22,7 +22,8 @@ double Number::operator= (double number){
 static int mod10(double f){
     if(f < 10e16){
         return round(f - 10.0 * floor(f / 10.0));
-    }else{
+    }
+    else{
         return 0;
     }
 }

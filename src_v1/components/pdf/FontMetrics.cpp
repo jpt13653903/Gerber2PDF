@@ -69,16 +69,19 @@ void FontMetrics::restructure(Metric* container, Kerning* N){
     if(U){
         if(G == U->left){
             gg = &(U->left);
-        }else{
+        }
+        else{
             gg = &(U->right);
         }
-    }else{ // No great grandparent
+    }
+    else{ // No great grandparent
         gg = &(container->kerning);
     }
 
     if(P == G->left){
         U = G->right;
-    }else{
+    }
+    else{
         U = G->left;
     }
 
@@ -103,8 +106,8 @@ void FontMetrics::restructure(Metric* container, Kerning* N){
             P->red = false;
             N->red = true;
             G->red = true;
-
-        }else{ // P is right child of G
+        }
+        else{ // P is right child of G
             a = N->left;
             b = N->right;
             c = P->right;
@@ -125,8 +128,8 @@ void FontMetrics::restructure(Metric* container, Kerning* N){
             G->red = true;
             P->red = true;
         }
-
-    }else{ // N is right child of P
+    }
+    else{ // N is right child of P
         if(P == G->right){
             a = P->left;
             b = N->left;
@@ -147,8 +150,8 @@ void FontMetrics::restructure(Metric* container, Kerning* N){
             P->red = false;
             G->red = true;
             N->red = true;
-
-        }else{ // P is left child of G
+        }
+        else{ // P is left child of G
             a = P->left;
             b = N->left;
             c = N->right;
@@ -186,7 +189,8 @@ void FontMetrics::fix_double_red(Metric* container, Kerning* N){
                 if(G){
                     if(P == G->left){
                         U = G->right;
-                    }else{
+                    }
+                    else{
                         U = G->left;
                     }
                     if(U && U->red){
@@ -194,14 +198,17 @@ void FontMetrics::fix_double_red(Metric* container, Kerning* N){
                         P->red = false;
                         U->red = false;
                         fix_double_red(container, G);
-                    }else{
+                    }
+                    else{
                         restructure(container, N);
                     }
-                }else{ // No grandparent
+                }
+                else{ // No grandparent
                     P->red = false;
                 }
             }
-        }else{ // No parent
+        }
+        else{ // No parent
             N->red = false;
         }
     }
@@ -230,7 +237,8 @@ bool FontMetrics::insert(Metric* container, Kerning* Node){
             case -1:
                 if(temp->left){
                     temp = temp->left;
-                }else{
+                }
+                else{
                     Node->parent = temp;
                     temp->left = Node;
                     fix_double_red(container, Node);
@@ -241,7 +249,8 @@ bool FontMetrics::insert(Metric* container, Kerning* Node){
             case 1:
                 if(temp->right){
                     temp = temp->right;
-                }else{
+                }
+                else{
                     Node->parent = temp;
                     temp->right  = Node;
                     fix_double_red(container, Node);
@@ -296,16 +305,19 @@ void FontMetrics::restructure(Metric* N){
     if(U){
         if(G == U->left){
             gg = &(U->left);
-        }else{
+        }
+        else{
             gg = &(U->right);
         }
-    }else{ // No great grandparent
+    }
+    else{ // No great grandparent
         gg = &metrics;
     }
 
     if(P == G->left){
         U = G->right;
-    }else{
+    }
+    else{
         U = G->left;
     }
 
@@ -330,8 +342,8 @@ void FontMetrics::restructure(Metric* N){
             P->red = false;
             N->red = true;
             G->red = true;
-
-        }else{ // P is right child of G
+        }
+        else{ // P is right child of G
             a = N->left;
             b = N->right;
             c = P->right;
@@ -352,8 +364,8 @@ void FontMetrics::restructure(Metric* N){
             G->red = true;
             P->red = true;
         }
-
-    }else{ // N is right child of P
+    }
+    else{ // N is right child of P
         if(P == G->right){
             a = P->left;
             b = N->left;
@@ -374,8 +386,8 @@ void FontMetrics::restructure(Metric* N){
             P->red = false;
             G->red = true;
             N->red = true;
-
-        }else{ // P is left child of G
+        }
+        else{ // P is left child of G
             a = P->left;
             b = N->left;
             c = N->right;
@@ -413,7 +425,8 @@ void FontMetrics::fix_double_red(Metric* N){
                 if(G){
                     if(P == G->left){
                         U = G->right;
-                    }else{
+                    }
+                    else{
                         U = G->left;
                     }
                     if(U && U->red){
@@ -421,14 +434,17 @@ void FontMetrics::fix_double_red(Metric* N){
                         P->red = false;
                         U->red = false;
                         fix_double_red(G);
-                    }else{
+                    }
+                    else{
                         restructure(N);
                     }
-                }else{ // No grandparent
+                }
+                else{ // No grandparent
                     P->red = false;
                 }
             }
-        }else{ // No parent
+        }
+        else{ // No parent
             N->red = false;
         }
     }
@@ -458,7 +474,8 @@ bool FontMetrics::insert(Metric* Node){
             case -1:
                 if(temp->left){
                     temp = temp->left;
-                }else{
+                }
+                else{
                     Node->parent = temp;
                     temp->left = Node;
                     fix_double_red(Node);
@@ -470,7 +487,8 @@ bool FontMetrics::insert(Metric* Node){
             case 1:
                 if(temp->right){
                     temp = temp->right;
-                }else{
+                }
+                else{
                     Node->parent = temp;
                     temp->right  = Node;
                     fix_double_red(Node);
@@ -496,9 +514,11 @@ FontMetrics::Metric* FontMetrics::find_metric(const char* name){
         c = compare(name, temp->name);
         if      (c < 0){
             temp = temp->left;
-        }else if(c > 0){
+        }
+        else if(c > 0){
             temp = temp->right;
-        }else{
+        }
+        else{
             break;
         }
     }
@@ -542,8 +562,8 @@ bool FontMetrics::get_font_metrics(){
     while(parser->get_key(string)){
         if(!compare(string, "EndFontMetrics")){
             return true;
-
-        }else if(!compare(string, "FontName")){
+        }
+        else if(!compare(string, "FontName")){
             if(!parser->get_string(string)){
                 printf("Metrics Error: Font Name expected\n");
                 return false;
@@ -556,8 +576,8 @@ bool FontMetrics::get_font_metrics(){
             }
             font_name[j] = 0;
             parser->get_end_of_line();
-
-        }else if(!compare(string, "FontBBox")){
+        }
+        else if(!compare(string, "FontBBox")){
             if(!parser->get_number(&d)){
                 printf("Metrics Error: Number expected\n");
                 return false;
@@ -579,17 +599,17 @@ bool FontMetrics::get_font_metrics(){
             }
             box.top    = d;
             parser->get_end_of_line();
-
-        }else if(!compare(string, "StartCharMetrics")){
+        }
+        else if(!compare(string, "StartCharMetrics")){
             if(!get_char_metrics()){
                 printf("Metrics Error: Char Metrics Error\n");
                 return false;
             }
-
-        }else if(!compare(string, "StartKernData")){
+        }
+        else if(!compare(string, "StartKernData")){
             if(!get_kern_data()) return false;
-
-        }else{ // Ignore others
+        }
+        else{ // Ignore others
             if(!parser->ignore(string)) return false;
         }
     }
@@ -625,21 +645,21 @@ bool FontMetrics::get_char_metrics(){
             parser->get_end_of_line();
             delete temp;
             return true;
-
-        }else if(!compare(key, "C")){
+        }
+        else if(!compare(key, "C")){
             if(!parser->get_integer(&n)) return false;
             temp->code = n;
-
-        }else if(!compare(key, "CH")){
+        }
+        else if(!compare(key, "CH")){
             unsigned n;
             if(!parser->get_hex_integer(&n)) return false;
             temp->code = n;
-
-        }else if(!compare(key, "WX")){
+        }
+        else if(!compare(key, "WX")){
             if(!parser->get_number(&d)) return false;
             temp->advance = d;
-
-        }else if(!compare(key, "N")){
+        }
+        else if(!compare(key, "N")){
             if(!parser->get_name(name)) return false;
             if(temp->name) delete[] temp->name;
             for(n = 0; name[n]; n++);
@@ -648,8 +668,8 @@ bool FontMetrics::get_char_metrics(){
                 temp->name[n] = name[n];
             }
             temp->name[n] = 0;
-
-        }else if(!compare(key, "B")){
+        }
+        else if(!compare(key, "B")){
             if(!parser->get_number(&d)) return false;
             temp->box.left   = d;
             if(!parser->get_number(&d)) return false;
@@ -667,7 +687,8 @@ bool FontMetrics::get_char_metrics(){
                 if(temp->code >= 0x00 && temp->code <= 0xFF){
                     characters[temp->code] = temp;
                 }
-            }else{
+            }
+            else{
                 temp2 = find_metric(temp->name);
                 if(temp2){
                     if(temp->code >= 0x00 && temp->code <= 0xFF){
@@ -693,11 +714,11 @@ bool FontMetrics::get_kern_data(){
         if(!compare(key, "EndKernData")){
             parser->get_end_of_line();
             return true;
-
-        }else if(!compare(key, "StartKernPairs")){
+        }
+        else if(!compare(key, "StartKernPairs")){
             if(!get_kern_pairs()) return false;
-
-        }else{ // Ignore others
+        }
+        else{ // Ignore others
             if(!parser->ignore(key)) return false;
         }
     }
@@ -730,7 +751,8 @@ void FontMetrics::add_kerning(
             // printf("Duplicate Kerning: %s -> %s\n", Name1, Name2);
             delete temp;
         }
-    }else{
+    }
+    else{
         // printf("Name1 not found: %s -> %s\n", Name1, Name2);
     }
 
@@ -755,8 +777,8 @@ bool FontMetrics::get_kern_pairs(){
         if(!compare(key, "EndKernPairs")){
             parser->get_end_of_line();
             return true;
-
-        }else if(!compare(key, "KPX")){
+        }
+        else if(!compare(key, "KPX")){
             if(!parser->get_name     (name1)){
                 printf("Kerning Error: Name expected\n");
                 return false;
@@ -774,8 +796,8 @@ bool FontMetrics::get_kern_pairs(){
                 return false;
             }
             add_kerning(name1, name2, d);
-
-        }else{
+        }
+        else{
             if(!parser->ignore(key)) return false;
         }
     }
@@ -1222,9 +1244,11 @@ double FontMetrics::kerning(char c1, char c2){
         c = compare(m2->name, K->name);
         if      (c < 0){
             K = K->left;
-        }else if(c > 0){
+        }
+        else if(c > 0){
             K = K->right;
-        }else{
+        }
+        else{
             return K->offset;
         }
     }

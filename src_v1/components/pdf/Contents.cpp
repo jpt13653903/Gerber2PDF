@@ -312,7 +312,8 @@ void Contents::rgb_to_cmyk(
         cyan    = 0.0;
         magenta = 0.0;
         yellow  = 0.0;
-    }else{
+    }
+    else{
         cyan    = (1.0 - red   - black) / (1.0 - black);
         magenta = (1.0 - green - black) / (1.0 - black);
         yellow  = (1.0 - blue  - black) / (1.0 - black);
@@ -329,7 +330,8 @@ void Contents::cmyk_to_rgb(
         red   = 0.0;
         green = 0.0;
         blue  = 0.0;
-    }else{
+    }
+    else{
         red   = (1.0 - cyan   ) * (1.0 - black);
         green = (1.0 - magenta) * (1.0 - black);
         blue  = (1.0 - yellow ) * (1.0 - black);
@@ -523,7 +525,8 @@ void find_control_points(
     t2 = 6*y6 - 3*y1 - 3*(*y4);
     if(fabs(t1) > fabs(t2)){
         t = (8*x5 - 4*x1 - 4*(*x4))/t1;
-    }else{
+    }
+    else{
         t = (8*y5 - 4*y1 - 4*(*y4))/t2;
     }
 
@@ -978,8 +981,8 @@ void Contents::text(const char* text, int length){
         buffer[l++] = 'T';
         buffer[l++] = 'J';
         buffer[l++] = 0;
-
-    }else{ // No kerning
+    }
+    else{ // No kerning
         l = string.get_output(buffer);
         buffer[l++] = ' ';
         buffer[l++] = 'T';

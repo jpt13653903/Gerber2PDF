@@ -33,8 +33,8 @@ bool Parser::open(const char* file_name){
         b = (file.read(buffer, length) == length);
         file.close();
         return b;
-
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 
@@ -229,7 +229,8 @@ bool Parser::get_number(double* number){
     if(index < length && buffer[index] == '-'){
         index++;
         negative = true;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -283,18 +284,18 @@ bool Parser::get_hex_integer(unsigned* integer){
             t *= 0x10;
             t += (buffer[index] - '0');
             index++;
-
-        }else if(buffer[index] >= 'a' && buffer[index] <= 'f'){
+        }
+        else if(buffer[index] >= 'a' && buffer[index] <= 'f'){
             t *= 0x10;
             t += (buffer[index] - 'a' + 10);
             index++;
-
-        }else if(buffer[index] >= 'A' && buffer[index] <= 'F'){
+        }
+        else if(buffer[index] >= 'A' && buffer[index] <= 'F'){
             t *= 0x10;
             t += (buffer[index] - 'A' + 10);
             index++;
-
-        }else{
+        }
+        else{
             if(index == i) return false;
             if(buffer[index] != '>'){
                 index = i;
@@ -321,7 +322,8 @@ bool Parser::get_integer(int* integer){
     if(index < length && buffer[index] == '-'){
         index++;
         negative = true;
-    }else if(index < length && buffer[index] == '+'){
+    }
+    else if(index < length && buffer[index] == '+'){
         index++;
     }
 
@@ -386,7 +388,8 @@ bool Parser::ignore(char* key){
     if(!compare(key, "Start")){
         key[5] = c;
         if(!find_end(key)) return false;
-    }else{
+    }
+    else{
         while(index < length && buffer[index] != '\n') index++;
         index++;
     }
@@ -400,8 +403,8 @@ bool Parser::ignore_char_section(){
         if(buffer[index] == ';'){
             index++;
             break;
-
-        }else if(buffer[index] == '\n'){
+        }
+        else if(buffer[index] == '\n'){
             break;
         }
         index++;

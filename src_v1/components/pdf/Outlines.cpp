@@ -44,8 +44,8 @@ void Outlines::add_child(OutlineItems* child){
         last ->next = child;
 
     ((Outlines*)last)->update();
-
-    }else{
+    }
+    else{
         child->next = 0;
         child->prev = 0;
         first       = child;

@@ -66,10 +66,12 @@ void String::set(
         if(day > 0){
             sprintf(s, "D:%04d%02d%02d%02d%02d%02d",
                        year, month, day, hour, minute, second);
-        }else{
+        }
+        else{
             sprintf(s, "D:%04d%02d", year, month);
         }
-    }else{
+    }
+    else{
         sprintf(s, "D:%04d", year);
     }
 

@@ -118,8 +118,8 @@ void Type3Font::set_encoding(){
             metrics.name(first+j, string);
             differences_name[j].set(string);
             differences.add(differences_name+j);
-
-        }else{
+        }
+        else{
             j++;
             while(j < N && !metrics.has_glyph(first+j)) j++;
             if(j < N){
@@ -235,56 +235,56 @@ Contents* Type3Font::get_glyph(){
         if(!compare(key, "EndGlyph")){
             glyph->deflate();
             return glyph;
-
-        }else if(!compare(key, "CS")){ // Cap Style
+        }
+        else if(!compare(key, "CS")){ // Cap Style
             parser.get_number(&d);
             glyph->line_cap((Contents::CapStyle)((int)d));
-
-        }else if(!compare(key, "JS")){ // Join Style
+        }
+        else if(!compare(key, "JS")){ // Join Style
             parser.get_number(&d);
             glyph->line_join((Contents::JoinStyle)((int)d));
-
-        }else if(!compare(key, "LW")){ // Line width
+        }
+        else if(!compare(key, "LW")){ // Line width
             parser.get_number(&d);
             glyph->line_width(d);
-
-        }else if(!compare(key, "Rect")){ // Rectangle
+        }
+        else if(!compare(key, "Rect")){ // Rectangle
             parser.get_number(&x);
             parser.get_number(&y);
             parser.get_number(&w);
             parser.get_number(&h);
             glyph->rectangle(x, y, w, h);
-
-        }else if(!compare(key, "Circ")){ // Circle
+        }
+        else if(!compare(key, "Circ")){ // Circle
             parser.get_number(&x);
             parser.get_number(&y);
             parser.get_number(&r);
             glyph->circle(x, y, r);
-
-        }else if(!compare(key, "Ellipse")){ // Ellipse
+        }
+        else if(!compare(key, "Ellipse")){ // Ellipse
             parser.get_number(& x);
             parser.get_number(& y);
             parser.get_number(&rx);
             parser.get_number(&ry);
             glyph->ellipse(x, y, rx, ry);
-
-        }else if(!compare(key, "BL")){ // Begin Line
+        }
+        else if(!compare(key, "BL")){ // Begin Line
             parser.get_number(&x);
             parser.get_number(&y);
             glyph->begin_line(x, y);
-
-        }else if(!compare(key, "L")){ // Line
+        }
+        else if(!compare(key, "L")){ // Line
             parser.get_number(&x);
             parser.get_number(&y);
             glyph->line(x, y);
-
-        }else if(!compare(key, "A")){ // Arc
+        }
+        else if(!compare(key, "A")){ // Arc
             parser.get_number(&x);
             parser.get_number(&y);
             parser.get_number(&a);
             glyph->arc(x, y, a);
-
-        }else if(!compare(key, "B")){ // Cubic Bezier
+        }
+        else if(!compare(key, "B")){ // Cubic Bezier
             parser.get_number(&c1x);
             parser.get_number(&c1y);
             parser.get_number(&c2x);
@@ -292,20 +292,20 @@ Contents* Type3Font::get_glyph(){
             parser.get_number(&  x);
             parser.get_number(&  y);
             glyph->bezier(c1x, c1y, c2x, c2y, x, y);
-
-        }else if(!compare(key, "C")){ // Close
+        }
+        else if(!compare(key, "C")){ // Close
             glyph->close();
-
-        }else if(!compare(key, "S")){ // Stroke
+        }
+        else if(!compare(key, "S")){ // Stroke
             glyph->stroke();
-
-        }else if(!compare(key, "F")){ // Fill
+        }
+        else if(!compare(key, "F")){ // Fill
             glyph->fill();
-
-        }else if(!compare(key, "FS")){ // Fill and Stroke
+        }
+        else if(!compare(key, "FS")){ // Fill and Stroke
             glyph->fill_stroke();
-
-        }else{ // Ignore others
+        }
+        else{ // Ignore others
             printf("Warning: Unknown path operator %s\n", key);
             if(!parser.ignore(key)) return 0;
         }
@@ -331,16 +331,17 @@ Contents** Type3Font::get_glyphs(unsigned* glyph_count){
         if(!compare(key, "EndFontGlyphs")){
             if((int)(*glyph_count) < count-1) printf("Error: Too few glyph declarations");
             return glyphs;
-
-        }else if(!compare(key, "StartGlyph")){
+        }
+        else if(!compare(key, "StartGlyph")){
             if((int)(*glyph_count) < count){
                 glyphs[(*glyph_count)++] = get_glyph();
-            }else{
+            }
+            else{
                 printf("Error: Too many glyph declarations\n");
                 parser.get_end_of_line();
             }
-
-        }else{ // Ignore others
+        }
+        else{ // Ignore others
             if(!parser.ignore(key)) return 0;
         }
     }
@@ -357,8 +358,8 @@ Contents** Type3Font::get_font_glyphs(unsigned* glyph_count){
     while(parser.get_key(string)){
         if(!compare(string, "StartFontGlyphs")){
             return get_glyphs(glyph_count);
-
-        }else{ // Ignore others
+        }
+        else{ // Ignore others
             printf("Warning: No glyphs to load\n");
             if(!parser.ignore(string)) return 0;
         }

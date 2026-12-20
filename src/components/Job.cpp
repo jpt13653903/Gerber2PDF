@@ -14,18 +14,17 @@ using std::string;
 
 bool Job::Colour::operator== (Colour& colour)
 {
-    if(use_cmyk){
+    if(use_cmyk)
         return C == colour.C &&
                M == colour.M &&
                Y == colour.Y &&
                K == colour.K &&
                A == colour.A;
-    }else{
+    else
         return R == colour.R &&
                G == colour.G &&
                B == colour.B &&
                A == colour.A;
-    }
 }
 //------------------------------------------------------------------------------
 
@@ -90,7 +89,8 @@ static string operator+=(string& result, Job::Colour value)
         result += (int)round(value.Y*100.0); result += ", ";
         result += (int)round(value.K*100.0); result += " ]; A = ";
         result += (int)round(value.A*100.0);
-    }else{
+    }
+    else{
         result += "RGB: [ ";
         result += (int)round(value.R*255); result += ", ";
         result += (int)round(value.G*255); result += ", ";

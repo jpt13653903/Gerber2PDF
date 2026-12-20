@@ -70,7 +70,8 @@ int Dictionary::get_length(){
     while(temp){
         if(one_line || temp->property.equal("Subtype")){
             if(r > 2) r++; // Space between entries
-        }else{
+        }
+        else{
             r += indent+2; // Newline and indent
         }
         r += temp->property.get_length();
@@ -96,7 +97,8 @@ int Dictionary::get_output(char* buffer){
     while(temp){
         if(one_line || temp->property.equal("Subtype")){
             if(i > 2) buffer[i++] = ' ';
-        }else{
+        }
+        else{
             buffer[i++] = '\n';
             for(j = 0; j <= indent; j++) buffer[i++] = ' ';
         }

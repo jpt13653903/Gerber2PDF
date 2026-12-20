@@ -40,7 +40,8 @@ void Array::add(Object* object){
 
     if(first){
         last->next = temp;
-    }else{
+    }
+    else{
         first = temp;
     }
     last = temp;

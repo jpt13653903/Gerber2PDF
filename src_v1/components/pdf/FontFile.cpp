@@ -77,8 +77,8 @@ bool FontFile::load_pfb(const char* file_name){
         calculate_lengths(buffer, length);
         delete[] buffer;
         return true;
-
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 

@@ -71,8 +71,8 @@ void Name::set(const char* value){
             q++;
             Name::value[q] = (val[j] & 0x0F) + '0';
             if(Name::value[q] > '9') Name::value[q] += 'A' - '0' - 10;
-
-        }else{
+        }
+        else{
             Name::value[q] = val[j];
         }
         q++;

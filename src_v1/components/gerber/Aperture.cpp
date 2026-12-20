@@ -190,7 +190,8 @@ void Aperture::use_macro(
             bottom = b;
             right  = r;
             top    = t;
-        }else{
+        }
+        else{
             if(left   > l) left   = l;
             if(bottom > b) bottom = b;
             if(right  < r) right  = r;
@@ -220,7 +221,8 @@ bool Aperture::solid_rectangle(){
 void Aperture::add(Render* render){
     if(render_list){
         last_render->next = render;
-    }else{
+    }
+    else{
         render_list = render;
     }
     last_render = render;
@@ -244,8 +246,8 @@ void Aperture::render_hole(){
             render->Y       =    0.0;
             render->A       = -360.0;
             add(render);
-
-        }else{
+        }
+        else{
             render = new Render;
             render->command = Command::BeginLine;
             render->X       =  hole_x/2.0;
@@ -312,8 +314,8 @@ void Aperture::render_obround(){
         render->Y       =   0.0;
         render->A       = 180.0;
         add(render);
-
-    }else{
+    }
+    else{
         r = dimension_x/2.0;
         t = dimension_y/2.0 - r;
 

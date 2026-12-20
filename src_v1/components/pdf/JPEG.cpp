@@ -129,8 +129,8 @@ bool JPEG::load_from_file(const char* filename){
         file.close();
         delete[] buffer;
         return true;
-
-    }else{
+    }
+    else{
         error("%s", toolbox::get_error_string(GetLastError()));
     }
 

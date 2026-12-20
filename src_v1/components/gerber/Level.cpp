@@ -144,8 +144,8 @@ void Level::move(unsigned line_number){
             temp = add_new(Command::Fill);
             temp->end.X = p_x;
             temp->end.Y = p_y;
-
-        }else{
+        }
+        else{
             temp = add_new(Command::Stroke);
             temp->end.X = p_x;
             temp->end.Y = p_y;
@@ -187,8 +187,8 @@ void Level::line(){
         temp = add_new(Command::BeginLine);
         temp->end.X = temp->X = p_x;
         temp->end.Y = temp->Y = p_y;
-
-    }else{
+    }
+    else{
         if(
             p_x == get_mm(X) && p_y == get_mm(Y) &&
             I   == 0.0       && J   == 0.0
@@ -264,7 +264,8 @@ double Level::get_angle(
     if(interpolation == Interpolation::ClockwiseCircular){ // CW
         while(a >= 0.0) a -= 360.0; // [-360; 0)
         if(!multiquadrant && a < -95.0) a += 360; // [-95; 265)
-    }else{ // CCW
+    }
+    else{ // CCW
         while(a <= 0.0) a += 360.0; // (0; 360]
         if(!multiquadrant && a > 95.0) a -= 360; // (-265; 95]
     }
@@ -297,8 +298,8 @@ void Level::arc(){
         y1 = p_y - y3;
         x2 = get_mm(X) - x3;
         y2 = get_mm(Y) - y3;
-
-    }else{
+    }
+    else{
         int    t, T;
         double i[4], j[4], error, min_error;
 
@@ -322,7 +323,8 @@ void Level::arc(){
             a = get_angle(x1, y1, x2, y2);
             if(interpolation == Interpolation::ClockwiseCircular){
                 if(a > 0.0) continue;
-            }else{ // CCW
+            }
+            else{ // CCW
                 if(a < 0.0) continue;
             }
 
@@ -597,7 +599,8 @@ void Level::extract_segments(){
             case Command::BeginLine:
                 if(is_outline){
                     add(command);
-                }else{
+                }
+                else{
                     new_segment();
                     last_segment->add(command);
                 }
@@ -606,7 +609,8 @@ void Level::extract_segments(){
             case Command::Line:
                 if(is_outline){
                     add(command);
-                }else{
+                }
+                else{
                     check(last_segment, new_segment());
                     last_segment->add(command);
                 }
@@ -615,7 +619,8 @@ void Level::extract_segments(){
             case Command::Arc:
                 if(is_outline){
                     add(command);
-                }else{
+                }
+                else{
                     check(last_segment, new_segment());
                     last_segment->add(command);
                 }
@@ -742,8 +747,8 @@ void Level::join_segments(){
             current->last_command->next = neighbour->command_list;
             current->last_command       = neighbour->last_command;
             delete neighbour;
-
-        }else{
+        }
+        else{
             current = current->next;
         }
     }

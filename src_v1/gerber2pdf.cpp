@@ -29,12 +29,12 @@ static bool get_int(const char* buffer, int* index, int* result){
     while(buffer[*index]){
         if(buffer[*index] >= '0' && buffer[*index] <= '9'){
             *result = 10*(*result) + buffer[*index] - '0';
-
-        }else if(buffer[*index] == ','){
+        }
+        else if(buffer[*index] == ','){
             (*index)++;
             return true;
-
-        }else{
+        }
+        else{
             return false;
         }
         (*index)++;
@@ -200,8 +200,8 @@ static bool string_start(const char* string, const char* start){
         if(argv[arg][0] == '-'){
             if(string_start(argv[arg]+1, "output=")){
                 output_file_name.assign(argv[arg]+8);
-
-            }else if(string_start(argv[arg]+1, "colour=")){
+            }
+            else if(string_start(argv[arg]+1, "colour=")){
                 int i = 8;
                 int R, G, B, A;
                 if(!get_int(argv[arg], &i, &R)) continue;
@@ -209,7 +209,8 @@ static bool string_start(const char* string, const char* start){
                 if(!get_int(argv[arg], &i, &B)) continue;
                 if(argv[arg][i]){
                     if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
+                }
+                else{
                     A = 255;
                 }
                 if(R < 0 || R > 255) continue;
@@ -221,8 +222,8 @@ static bool string_start(const char* string, const char* start){
                 engine.dark.G = G/255.0;
                 engine.dark.B = B/255.0;
                 engine.dark.A = A/255.0;
-
-            }else if(string_start(argv[arg]+1, "colourCMYK=")){
+            }
+            else if(string_start(argv[arg]+1, "colourCMYK=")){
                 int i = 12;
                 int C, M, Y, K, A;
                 if(!get_int(argv[arg], &i, &C)) continue;
@@ -231,7 +232,8 @@ static bool string_start(const char* string, const char* start){
                 if(!get_int(argv[arg], &i, &K)) continue;
                 if(argv[arg][i]){
                     if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
+                }
+                else{
                     A = 100;
                 }
                 if(C < 0 || C > 100) continue;
@@ -245,8 +247,8 @@ static bool string_start(const char* string, const char* start){
                 engine.dark.Y = Y/100.0;
                 engine.dark.K = K/100.0;
                 engine.dark.A = A/100.0;
-
-            }else if(string_start(argv[arg]+1, "background=")){
+            }
+            else if(string_start(argv[arg]+1, "background=")){
                 int i = 12;
                 int R, G, B, A;
                 if(!get_int(argv[arg], &i, &R)) continue;
@@ -254,7 +256,8 @@ static bool string_start(const char* string, const char* start){
                 if(!get_int(argv[arg], &i, &B)) continue;
                 if(argv[arg][i]){
                     if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
+                }
+                else{
                     A = 255;
                 }
                 if(R < 0 || R > 255) continue;
@@ -267,14 +270,15 @@ static bool string_start(const char* string, const char* start){
                     engine.light.G = 1.0;
                     engine.light.B = 1.0;
                     engine.light.A = 0.0;
-                }else{
+                }
+                else{
                     engine.light.R = R/255.0;
                     engine.light.G = G/255.0;
                     engine.light.B = B/255.0;
                     engine.light.A =     1.0;
                 }
-
-            }else if(string_start(argv[arg]+1, "backgroundCMYK=")){
+            }
+            else if(string_start(argv[arg]+1, "backgroundCMYK=")){
                 int i = 16;
                 int C, M, Y, K, A;
                 if(!get_int(argv[arg], &i, &C)) continue;
@@ -283,7 +287,8 @@ static bool string_start(const char* string, const char* start){
                 if(!get_int(argv[arg], &i, &K)) continue;
                 if(argv[arg][i]){
                     if(!get_int(argv[arg], &i, &A)) continue;
-                }else{
+                }
+                else{
                     A = 100;
                 }
                 if(C < 0 || C > 100) continue;
@@ -298,74 +303,75 @@ static bool string_start(const char* string, const char* start){
                     engine.light.Y = 0.0;
                     engine.light.K = 0.0;
                     engine.light.A = 0.0;
-                }else{
+                }
+                else{
                     engine.light.C = C/100.0;
                     engine.light.M = M/100.0;
                     engine.light.Y = Y/100.0;
                     engine.light.K = K/100.0;
                     engine.light.A = 1.0;
                 }
-
-            }else if(!strcmp(argv[arg]+1, "combine")){
+            }
+            else if(!strcmp(argv[arg]+1, "combine")){
                 engine.combine = true;
                 engine.new_page = true;
-
-            }else if(!strcmp(argv[arg]+1, "nocombine")){
+            }
+            else if(!strcmp(argv[arg]+1, "nocombine")){
                 engine.combine = false;
-
-            }else if(!strcmp(argv[arg]+1, "mirror")){
+            }
+            else if(!strcmp(argv[arg]+1, "mirror")){
                 engine.mirror = true;
-
-            }else if(!strcmp(argv[arg]+1, "nomirror")){
+            }
+            else if(!strcmp(argv[arg]+1, "nomirror")){
                 engine.mirror = false;
-
-            }else if(!strcmp(argv[arg]+1, "nowarnings")){
+            }
+            else if(!strcmp(argv[arg]+1, "nowarnings")){
                 gerber::warnings = false;
-
-            }else if(!strcmp(argv[arg]+1, "silentexit")){
+            }
+            else if(!strcmp(argv[arg]+1, "silentexit")){
                 silent_exit = true;
-
-            }else if(!strcmp(argv[arg]+1, "CMYK")){
+            }
+            else if(!strcmp(argv[arg]+1, "CMYK")){
                 engine.use_cmyk = true;
-
-            }else if(!strcmp(argv[arg]+1, "strokes2fills")){
+            }
+            else if(!strcmp(argv[arg]+1, "strokes2fills")){
                 engine.convert_strokes_to_fills = true;
-
-            }else if(!strcmp(argv[arg]+1, "name_is_filename")){
+            }
+            else if(!strcmp(argv[arg]+1, "name_is_filename")){
                 engine.name_is_filename = true;
-
-            }else if(string_start(argv[arg]+1, "page_size=")){
+            }
+            else if(string_start(argv[arg]+1, "page_size=")){
                 if     (!strcmp(argv[arg]+11, "extents")) engine.page_size = Engine::PageSize::Extents;
                 else if(!strcmp(argv[arg]+11, "A3"     )) engine.page_size = Engine::PageSize::A3;
                 else if(!strcmp(argv[arg]+11, "A4"     )) engine.page_size = Engine::PageSize::A4;
                 else if(!strcmp(argv[arg]+11, "letter" )) engine.page_size = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
-
-            }else if(string_start(argv[arg]+1, "orientation=")){
+            }
+            else if(string_start(argv[arg]+1, "orientation=")){
                 if     (!strcmp(argv[arg]+13, "portrait" )) engine.orientation = Engine::PageOrientation::Portrait;
                 else if(!strcmp(argv[arg]+13, "landscape")) engine.orientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
-
-            }else if(!strcmp(argv[arg]+1, "scale_to_fit")){
+            }
+            else if(!strcmp(argv[arg]+1, "scale_to_fit")){
                 engine.scale_to_fit = true;
-
-            }else if(string_start(argv[arg]+1, "next_page_size=")){
+            }
+            else if(string_start(argv[arg]+1, "next_page_size=")){
                 if     (!strcmp(argv[arg]+16, "extents")) engine.next_page_size = Engine::PageSize::Extents;
                 else if(!strcmp(argv[arg]+16, "A3"     )) engine.next_page_size = Engine::PageSize::A3;
                 else if(!strcmp(argv[arg]+16, "A4"     )) engine.next_page_size = Engine::PageSize::A4;
                 else if(!strcmp(argv[arg]+16, "letter" )) engine.next_page_size = Engine::PageSize::Letter;
                 else printf("Error: Only \"extents\", \"A3\", \"A4\" and \"letter\"\n"
                                         "       page sizes are supported\n");
-
-            }else if(string_start(argv[arg]+1, "next_orientation=")){
+            }
+            else if(string_start(argv[arg]+1, "next_orientation=")){
                 if     (!strcmp(argv[arg]+18, "portrait" )) engine.next_orientation = Engine::PageOrientation::Portrait;
                 else if(!strcmp(argv[arg]+18, "landscape")) engine.next_orientation = Engine::PageOrientation::Landscape;
                 else printf("Error: Only \"portrait\" and \"landscape\"\n"
                                         "       orientations are supported\n");
-
-            }else if(!strcmp(argv[arg]+1, "next_scale_to_fit")){
+            }
+            else if(!strcmp(argv[arg]+1, "next_scale_to_fit")){
                 engine.next_scale_to_fit = true;
             }
             continue; // handle the next argument
@@ -396,7 +402,8 @@ static bool string_start(const char* string, const char* start){
 
     if(!output_file_name.length()){
         output_file_name.assign(file_name.c_str());
-    }else{
+    }
+    else{
         #if defined(WINVER)
             if(output_file_name[1] != '\\' && output_file_name[1] != ':'){
                 output_file_name.insert(0, toolbox::unicode::to_utf8((const char16_t*)path));

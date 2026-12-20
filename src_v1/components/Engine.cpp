@@ -38,7 +38,8 @@ bool Engine::Colour::operator== (Colour& colour){
                Y == colour.Y &&
                K == colour.K &&
                A == colour.A;
-    }else{
+    }
+    else{
         return R == colour.R &&
                G == colour.G &&
                B == colour.B &&
@@ -260,23 +261,23 @@ void Engine::draw_rect_line(
             contents->     line(x2+w, y2+h);
             contents->     line(x2-w, y2+h);
             contents->     line(x1-w, y1+h);
-
-        }else if(y1 > y2){
+        }
+        else if(y1 > y2){
             contents->begin_line(x1-w, y1-h);
             contents->     line(x2-w, y2-h);
             contents->     line(x2+w, y2-h);
             contents->     line(x2+w, y2+h);
             contents->     line(x1+w, y1+h);
             contents->     line(x1-w, y1+h);
-
-        }else{ // y1 = y2
+        }
+        else{ // y1 = y2
             contents->begin_line(x1-w, y1-h);
             contents->     line(x2+w, y2-h);
             contents->     line(x2+w, y2+h);
             contents->     line(x1-w, y1+h);
         }
-
-    }else if(x1 > x2){
+    }
+    else if(x1 > x2){
         if(y2 > y1){
             contents->begin_line(x2-w, y2-h);
             contents->     line(x1-w, y1-h);
@@ -284,30 +285,30 @@ void Engine::draw_rect_line(
             contents->     line(x1+w, y1+h);
             contents->     line(x2+w, y2+h);
             contents->     line(x2-w, y2+h);
-
-        }else if(y1 > y2){
+        }
+        else if(y1 > y2){
             contents->begin_line(x2-w, y2-h);
             contents->     line(x2+w, y2-h);
             contents->     line(x1+w, y1-h);
             contents->     line(x1+w, y1+h);
             contents->     line(x1-w, y1+h);
             contents->     line(x2-w, y2+h);
-
-        }else{ // y1 = y2
+        }
+        else{ // y1 = y2
             contents->begin_line(x2-w, y2-h);
             contents->     line(x1+w, y1-h);
             contents->     line(x1+w, y1+h);
             contents->     line(x2-w, y2+h);
         }
-
-    }else{ // x1 = x2
+    }
+    else{ // x1 = x2
         if(y2 > y1){
             contents->begin_line(x1-w, y1-h);
             contents->     line(x1+w, y1-h);
             contents->     line(x2+w, y2+h);
             contents->     line(x2-w, y2+h);
-
-        }else{ // y1 >= y2
+        }
+        else{ // y1 >= y2
             contents->begin_line(x2-w, y2-h);
             contents->     line(x2+w, y2-h);
             contents->     line(x1+w, y1+h);
@@ -343,7 +344,8 @@ int Engine::render_layer(
         if(light.use_cmyk){
             contents->stroke_colour(light.C, light.M, light.Y, light.K);
             contents->fill_colour  (light.C, light.M, light.Y, light.K);
-        }else{
+        }
+        else{
             contents->stroke_colour(light.R, light.G, light.B);
             contents->fill_colour  (light.R, light.G, light.B);
         }
@@ -367,16 +369,16 @@ int Engine::render_layer(
             case gerber::Command::BeginLine:
                 if(outline_path){
                     contents->begin_line(render->X, render->Y);
-
-                }else if(solid_circle){
+                }
+                else if(solid_circle){
                     contents->line_width(line_width);
                     contents->begin_line(render->X, render->Y);
-
-                }else if(solid_rectangle){
+                }
+                else if(solid_rectangle){
                     rect_x = render->X;
                     rect_y = render->Y;
-
-                }else if(solid_obround){
+                }
+                else if(solid_obround){
                     if(fabs(rect_w - rect_h) / line_width > 0.05){
                         printf(
                             "Error: Cannot convert obround (D%d) into circle "
@@ -392,8 +394,8 @@ int Engine::render_layer(
                     );
                     contents->line_width(line_width);
                     contents->begin_line(render->X, render->Y);
-
-                }else{
+                }
+                else{
                     printf(
                         "Error: Only solid circular or rectangular "
                         "apertures can be used for paths (D%d)\n", code
@@ -406,8 +408,8 @@ int Engine::render_layer(
             case gerber::Command::Line:
                 if(outline_path || solid_circle || solid_obround){
                     contents->line(render->X, render->Y);
-
-                }else if(solid_rectangle){
+                }
+                else if(solid_rectangle){
                     draw_rect_line(
                         contents,
                         rect_x    , rect_y,
@@ -416,8 +418,8 @@ int Engine::render_layer(
                     );
                     rect_x = render->X;
                     rect_y = render->Y;
-
-                }else{
+                }
+                else{
                     printf(
                         "Error: Only solid circular or rectangular "
                         "apertures can be used for paths (D%d)\n", code
@@ -430,8 +432,8 @@ int Engine::render_layer(
             case gerber::Command::Arc:
                 if(outline_path || solid_circle || solid_obround){
                     contents->arc_to(render->X, render->Y, render->A, render->end.X, render->end.Y);
-
-                }else{
+                }
+                else{
                     printf(
                         "Error: Only solid circular apertures "
                         "can be used for arcs (D%d)\n", code
@@ -447,7 +449,8 @@ int Engine::render_layer(
                     contents->translate(render->X, render->Y);
                     contents->form(current_aperture);
                     contents->pop();
-                }else{
+                }
+                else{
                     printf("Error: No Aperture selected\n");
                     contents->pop();
                     return 4;
@@ -492,7 +495,8 @@ int Engine::render_layer(
                     FormArray::iterator aperture_form = apertures.find(aperture->code);
                     if(aperture_form != apertures.end()){
                         current_aperture = aperture_form->second;
-                    }else{
+                    }
+                    else{
                         aperture_name.assign(1, 'D');
                         aperture_name.append(to_string(++aperture_count));
                         current_aperture = new pdf::Form(aperture_name.c_str(), use_cmyk);
@@ -519,7 +523,8 @@ int Engine::render_layer(
                         temp_aperture_stack->next     = aperture_stack;
                         aperture_stack                = temp_aperture_stack;
                     }
-                }else{
+                }
+                else{
                     printf("Error: Null Aperture\n");
                     contents->pop();
                     return 5;
@@ -651,7 +656,8 @@ void Engine::set_media_box(
             if(orientation == PageOrientation::Landscape){
                 paper_width  = 420/25.4*72.0;
                 paper_height = 297/25.4*72.0;
-            }else{
+            }
+            else{
                 paper_width  = 297/25.4*72.0;
                 paper_height = 420/25.4*72.0;
             }
@@ -661,7 +667,8 @@ void Engine::set_media_box(
             if(orientation == PageOrientation::Landscape){
                 paper_width  = 297/25.4*72.0;
                 paper_height = 210/25.4*72.0;
-            }else{
+            }
+            else{
                 paper_width  = 210/25.4*72.0;
                 paper_height = 297/25.4*72.0;
             }
@@ -671,7 +678,8 @@ void Engine::set_media_box(
             if(orientation == PageOrientation::Landscape){
                 paper_width  = 11.0*72.0;
                 paper_height =  8.5*72.0;
-            }else{
+            }
+            else{
                 paper_width  =  8.5*72.0;
                 paper_height = 11.0*72.0;
             }
@@ -729,8 +737,8 @@ int Engine::run(const char* file_name, const char* title){
     if(layer){
         printf("\nInfo: Using previous conversion of %s\n", file_name);
         reusing = true;
-
-    }else{
+    }
+    else{
         layer = new_layer(file_name, convert_strokes_to_fills, light);
         layer->title.assign(title);
 
@@ -744,7 +752,8 @@ int Engine::run(const char* file_name, const char* title){
         }
         if(!name_is_filename && gerber.name){
             layer->title.assign(gerber.name);
-        }else{
+        }
+        else{
             for(
                 j  =      layer->title.length()-1;
                 j >= 0 && layer->title[j] != '\\';
@@ -812,7 +821,8 @@ int Engine::run(const char* file_name, const char* title){
                 if(light.use_cmyk){
                     the_contents->stroke_colour(light.C, light.M, light.Y, light.K);
                     the_contents->fill_colour  (light.C, light.M, light.Y, light.K);
-                }else{
+                }
+                else{
                     the_contents->stroke_colour(light.R, light.G, light.B);
                     the_contents->fill_colour  (light.R, light.G, light.B);
                 }
@@ -835,7 +845,8 @@ int Engine::run(const char* file_name, const char* title){
     if(mirror){
         if(the_page_left  > -x-w2) the_page_left  = -x-w2;
         if(the_page_right < -x+w2) the_page_right = -x+w2;
-    }else{
+    }
+    else{
         if(the_page_left  > x-w2) the_page_left  = x-w2;
         if(the_page_right < x+w2) the_page_right = x+w2;
     }
@@ -853,14 +864,16 @@ int Engine::run(const char* file_name, const char* title){
             if(dark.use_cmyk){
                 the_contents->stroke_colour(dark.C, dark.M, dark.Y, dark.K);
                 the_contents->fill_colour  (dark.C, dark.M, dark.Y, dark.K);
-            }else{
+            }
+            else{
                 the_contents->stroke_colour(dark.R, dark.G, dark.B);
                 the_contents->fill_colour  (dark.R, dark.G, dark.B);
             }
 
             if(dark.A == 1.0){
                 the_contents->opaque(opaque);
-            }else{
+            }
+            else{
                 OpaqueStack* temp_opaque = new OpaqueStack(dark.A, opaque_count);
                 temp_opaque->next = opaque_stack;
                 opaque_stack      = temp_opaque;
@@ -927,8 +940,8 @@ int Engine::run(const char* file_name, const char* title){
 
                 level_stack->level->deflate();
                 level_stack->level->update();
-
-            }else{
+            }
+            else{
                 layer->form->resources.add_opaque(opaque);
                 int result = render_layer(layer->form, layer->form, level);
                 if(result) return result;
@@ -945,7 +958,8 @@ int Engine::run(const char* file_name, const char* title){
     if(dark.use_cmyk){
         the_contents->stroke_colour(dark.C, dark.M, dark.Y, dark.K);
         the_contents->fill_colour  (dark.C, dark.M, dark.Y, dark.K);
-    }else{
+    }
+    else{
         the_contents->stroke_colour(dark.R, dark.G, dark.B);
         the_contents->fill_colour  (dark.R, dark.G, dark.B);
     }
@@ -953,7 +967,8 @@ int Engine::run(const char* file_name, const char* title){
     the_contents->push();
         if(dark.A == 1.0){
             the_contents->opaque(opaque);
-        }else{
+        }
+        else{
             OpaqueStack* temp_opaque = new OpaqueStack(dark.A, opaque_count);
             temp_opaque->next = opaque_stack;
             opaque_stack      = temp_opaque;
@@ -1020,8 +1035,8 @@ void Engine::finish(const char* output_file_name){
 
         printf("\nInfo: Writing %s\n", output_file_name);
         pdf.write_pdf(output_file_name);
-
-    }else{
+    }
+    else{
         printf("Info: No pages to write\n");
     }
 }

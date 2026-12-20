@@ -128,12 +128,12 @@ static bool get_int(const string& buffer, int& index, int& result){
     while(buffer[index]){
         if(buffer[index] >= '0' && buffer[index] <= '9'){
             result = 10*result + buffer[index] - '0';
-
-        }else if(buffer[index] == ','){
+        }
+        else if(buffer[index] == ','){
             index++;
             return true;
-
-        }else{
+        }
+        else{
             return false;
         }
         index++;
@@ -168,7 +168,8 @@ static bool extract_rgb(const string& value, Job::Colour& result)
     if(!get_int(value, i, B)) return false;
     if(value[i]){
         if(!get_int(value, i, A)) return false;
-    }else{
+    }
+    else{
         A = 255;
     }
     return scale_rgb(R, G, B, A, result);
@@ -235,7 +236,8 @@ static bool extract_rgb(const Yaml& value, Job::Colour& result)
         G = value[1]->number;
         B = value[2]->number;
         A = 255;
-    }else{
+    }
+    else{
         return false;
     }
     if(value.items.size() == 4)
@@ -274,7 +276,8 @@ static bool extract_cmyk(const string& value, Job::Colour& result)
     if(!get_int(value, i, K)) return false;
     if(value[i]){
         if(!get_int(value, i, A)) return false;
-    }else{
+    }
+    else{
         A = 100;
     }
     return scale_cmyk(C, M, Y, K, A, result);
@@ -293,7 +296,8 @@ static bool extract_cmyk(const Yaml& value, Job::Colour& result)
         Y = value[2]->number;
         K = value[3]->number;
         A = 100;
-    }else{
+    }
+    else{
         return false;
     }
     if(value.items.size() == 5)
@@ -547,6 +551,22 @@ static bool merge_yaml(const string& filename)
 }
 //------------------------------------------------------------------------------
 
+static string get_last_filename()
+{
+    static const string default_name = "Output";
+
+    if(
+        job.pages.size() &&
+        job.pages.back().layers.size() &&
+        job.layers[job.pages.back().layers.back().name].size() &&
+        job.layers[job.pages.back().layers.back().name].back().filename.size()
+    ){
+        return job.layers[job.pages.back().layers.back().name].back().filename;
+    }
+    return default_name;
+}
+//------------------------------------------------------------------------------
+
 static bool parse_commandline(vector<string> argv)
 {
     Job job_state;
@@ -565,83 +585,84 @@ static bool parse_commandline(vector<string> argv)
 
     for(auto& arg: argv){
         if(arg[0] == '-'){
-            if(arg.starts_with("-job=")){
+            if(arg.starts_with("-job="))
                 merge_yaml(arg.substr(5));
 
-            }else if(arg.starts_with("-output=")){
+            else if(arg.starts_with("-output="))
                 job.output = arg.substr(8);
 
-            }else if(arg.starts_with("-colour=")){
+            else if(arg.starts_with("-colour="))
                 extract_rgb(arg.substr(8), dark);
 
-            }else if(arg.starts_with("-colourCMYK=")){
+            else if(arg.starts_with("-colourCMYK="))
                 extract_cmyk(arg.substr(12), dark);
 
-            }else if(arg.starts_with("-background=")){
+            else if(arg.starts_with("-background=")){
                 extract_rgb(arg.substr(12), light);
                 light.A = light.A < 0.5 ? 0 : 1;
-
-            }else if(arg.starts_with("-backgroundCMYK=")){
+            }
+            else if(arg.starts_with("-backgroundCMYK=")){
                 extract_cmyk(arg.substr(16), light);
                 light.A = light.A < 0.5 ? 0 : 1;
-
-            }else if(arg == "-combine"){
+            }
+            else if(arg == "-combine"){
                 combine  = true;
                 new_page = true;
-
-            }else if(arg == "-nocombine"){
+            }
+            else if(arg == "-nocombine")
                 combine = false;
 
-            }else if(arg == "-mirror"){
+            else if(arg == "-mirror")
                 mirror = true;
 
-            }else if(arg == "-nomirror"){
+            else if(arg == "-nomirror")
                 mirror = false;
 
-            }else if(arg == "-nowarnings"){
+            else if(arg == "-nowarnings")
                 job.warnings = false;
 
-            }else if(arg == "-silentexit"){
+            else if(arg == "-silentexit")
                 job.silent_exit = true;
 
-            }else if(arg == "-CMYK"){
+            else if(arg == "-CMYK")
                 job.cmyk = true;
 
-            }else if(arg == "-strokes2fills"){
+            else if(arg == "-strokes2fills")
                 next_fill = true;
 
-            }else if(arg == "-name_is_filename"){
+            else if(arg == "-name_is_filename")
                 job.name_is_filename = true;
 
-            }else if(arg.starts_with("-page_size=")){
+            else if(arg.starts_with("-page_size=")){
                 job.page_size = extract_page_size(arg.substr(11));
                 if(job.page_size == Job::PageSize::Default)
                     job.page_size = Job::PageSize::Tight;
-
-            }else if(arg.starts_with("-orientation=")){
+            }
+            else if(arg.starts_with("-orientation=")){
                 job.orientation = extract_orientation(arg.substr(13));
                 if(job.orientation == Job::Orientation::Default)
                     job.orientation = Job::Orientation::Auto;
-
-            }else if(arg == "-scale_to_fit"){
+            }
+            else if(arg == "-scale_to_fit")
                 job.scale_to_fit = true;
 
-            }else if(arg.starts_with("-next_page_size=")){
+            else if(arg.starts_with("-next_page_size="))
                 next_page_size = extract_page_size(arg.substr(16));
 
-            }else if(arg.starts_with("-next_orientation=")){
+            else if(arg.starts_with("-next_orientation="))
                 next_orientation = extract_orientation(arg.substr(18));
 
-            }else if(arg == "-next_scale_to_fit"){
+            else if(arg == "-next_scale_to_fit")
                 next_scale_to_fit = true;
-            }
+
             continue; // handle the next argument
         }
 
         if(arg.size() > 1){
-            if(arg.ends_with(".yaml")){
+            if(arg.ends_with(".yaml"))
                 merge_yaml(arg);
-            }else{
+
+            else{
                 string layer_name = arg;
                 if(next_fill)
                     layer_name += " (filled)";
@@ -686,7 +707,8 @@ static bool parse_commandline(vector<string> argv)
 
                     page.layers.push_back(layer);
                     job.pages.push_back(page);
-                }else{
+                }
+                else{
                     job.pages.back().layers.push_back(layer);
                 }
             }
@@ -694,16 +716,7 @@ static bool parse_commandline(vector<string> argv)
     }
 
     if(job.output.empty()){
-        if(
-            job.pages.size() &&
-            job.pages.back().layers.size() &&
-            job.layers[job.pages.back().layers.back().name].size() &&
-            job.layers[job.pages.back().layers.back().name].back().filename.size()
-        ){
-            job.output = job.layers[job.pages.back().layers.back().name].back().filename;
-        }else{
-            job.output = "Output";
-        }
+        job.output = get_last_filename();
     }
     job.output.append(".pdf");
 
