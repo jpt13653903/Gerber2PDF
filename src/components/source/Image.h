@@ -4,17 +4,17 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#ifndef drill_Apertures_h
-#define drill_Apertures_h
+#ifndef source_Image_h
+#define source_Image_h
 //------------------------------------------------------------------------------
 
-namespace drill {
-    class Apertures{
+namespace source {
+    class Image{
         private:
 
         public:
-            Apertures();
-           ~Apertures();
+            Image();
+           ~Image();
     };
 }
 //------------------------------------------------------------------------------

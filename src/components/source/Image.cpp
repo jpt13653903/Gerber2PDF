@@ -4,22 +4,17 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#ifndef drill_Image_h
-#define drill_Image_h
+#include "source/Image.h"
+using namespace source;
 //------------------------------------------------------------------------------
 
-namespace drill {
-    class Image{
-        private:
-
-        public:
-            Image();
-           ~Image();
-    };
+Image::Image()
+{
 }
 //------------------------------------------------------------------------------
 
-#endif
+Image::~Image()
+{
+}
 //------------------------------------------------------------------------------
-
 

@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 using namespace drill;
 //------------------------------------------------------------------------------
 
-Parser::Parser(const uint8_t* buffer): reader("Drill", (const char*)buffer)
+Parser::Parser(const uint8_t* buffer): source::Parser("Drill", buffer)
 {
 }
 //------------------------------------------------------------------------------
@@ -21,15 +21,6 @@ Parser::~Parser()
 bool Parser::start()
 {
     return true;
-}
-//------------------------------------------------------------------------------
-
-bool Parser::parse()
-{
-    reader.reset();
-
-    if(!start()) return false;
-    return reader.has_error();
 }
 //------------------------------------------------------------------------------
 

@@ -18,7 +18,7 @@ class Gerber: public Source{
     //--------------------------------------------------------------------------
 
     public: // Methods
-        Gerber(const uint8_t* buffer);
+        Gerber(bool enable_deprication_warnings, const uint8_t* buffer);
         virtual ~Gerber();
 
         bool parse() override;

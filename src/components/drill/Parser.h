@@ -8,21 +8,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define drill_Parser_h
 //------------------------------------------------------------------------------
 
+#include "source/Parser.h"
 #include "drill/Processor.h"
-#include "toolbox/Reader.h"
 //------------------------------------------------------------------------------
 
 namespace drill {
-    class Parser{
+    class Parser: public source::Parser{
         private:
-            toolbox::Reader reader;
             Processor processor;
 
-            bool start();
+            bool start() override;
 
         public:
             Parser(const uint8_t* buffer);
-           ~Parser();
+            virtual ~Parser();
 
             bool parse();
     };

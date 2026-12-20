@@ -4,17 +4,22 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#include "gerber/Image.h"
-using namespace gerber;
+#ifndef drill_Tools_h
+#define drill_Tools_h
 //------------------------------------------------------------------------------
 
-Image::Image()
-{
+namespace drill {
+    class Tools{
+        private:
+
+        public:
+            Tools();
+           ~Tools();
+    };
 }
 //------------------------------------------------------------------------------
 
-Image::~Image()
-{
-}
+#endif
 //------------------------------------------------------------------------------
+
 

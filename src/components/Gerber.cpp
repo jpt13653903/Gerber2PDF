@@ -7,7 +7,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "Gerber.h"
 //------------------------------------------------------------------------------
 
-Gerber::Gerber(const uint8_t* buffer): parser(buffer)
+Gerber::Gerber(
+    bool enable_deprication_warnings,
+    const uint8_t* buffer
+):
+    parser(enable_deprication_warnings, buffer)
 {
 }
 //------------------------------------------------------------------------------

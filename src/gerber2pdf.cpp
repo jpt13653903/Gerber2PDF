@@ -726,8 +726,8 @@ static FileType get_file_type(const uint8_t* buffer)
 
         if(line.starts_with("%FS"   )) return FileType::Gerber;
         if(line.starts_with("%MO"   )) return FileType::Gerber;
-        if(line.starts_with("%LP"   )) return FileType::Gerber;
         if(line.starts_with("%AD"   )) return FileType::Gerber;
+        if(line.starts_with("%LP"   )) return FileType::Gerber;
         if(line.ends_with  ("*%"    )) return FileType::Gerber;
         if(line.ends_with  ("*"     )) return FileType::Gerber;
     }
@@ -750,7 +750,7 @@ static bool parse_drill(const string& name, const uint8_t* buffer)
 static bool parse_gerber(const string& name, const uint8_t* buffer)
 {
     info("Parsing Gerber file \"%s\"", name.c_str());
-    auto gerber = make_unique<Gerber>(buffer);
+    auto gerber = make_unique<Gerber>(job.warnings, buffer);
 
     if(!gerber->parse()) return false;
 
