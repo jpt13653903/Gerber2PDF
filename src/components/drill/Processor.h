@@ -8,6 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define drill_Processor_h
 //------------------------------------------------------------------------------
 
+#include <stdint.h>
+//------------------------------------------------------------------------------
+
 namespace drill {
     class Processor{
         private: // Types
@@ -18,6 +21,7 @@ namespace drill {
             };
 
             enum class Unit{
+                Unknown,
                 Millimetres,
                 Inches
             };
@@ -35,23 +39,30 @@ namespace drill {
                 Route_CCW,
                 Route_Canned_CW,
                 Route_Canned_CCW,
-            } mode = Mode::Drill;
+            };
 
             enum class Z_Axis{
                 Routing,
                 Retracted
-            } z_axis = Z_Axis::Retracted;
+            };
         //----------------------------------------------------------------------
 
         private: // State
             Format format;
-            Unit   unit = Unit::Millimetres;
+            Unit   unit = Unit::Unknown;
 
             Coordinate current;
             Coordinate next_point;
             Coordinate next_offset;
 
+            Mode   mode   = Mode::Drill;
+            Z_Axis z_axis = Z_Axis::Retracted;
+
             int tool = -1;
+        //----------------------------------------------------------------------
+
+        private: // Private methods
+            double get_coordinate(int64_t value, int digits);
         //----------------------------------------------------------------------
 
         public: // Public interface
@@ -65,8 +76,32 @@ namespace drill {
             void omit_trailing_zeros();
 
             void set_format(int int_digits, int fraction_digits);
+            bool format_valid();
 
             void define_tool(int index, double diameter);
+            void select_tool(int index);
+            void select_next_tool();
+
+            void use_drill();
+            void use_route_move();
+            void use_route_linear();
+            void use_clockwise_circular();
+            void use_counter_clockwise_circular();
+            void use_clockwise_canned();
+            void use_counter_clockwise_canned();
+
+            void set_routing();
+            void set_retracted();
+
+            void next_x(int64_t value, int digits);
+            void next_y(int64_t value, int digits);
+            void next_i(int64_t value, int digits);
+            void next_j(int64_t value, int digits);
+            void next_a(int64_t value, int digits);
+
+            void drill_slot();
+            void end_of_word();
+            void repeat_hole(int repeats);
     };
 }
 //------------------------------------------------------------------------------

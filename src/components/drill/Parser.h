@@ -24,6 +24,12 @@ namespace drill {
             bool parse_comment();
 
             bool header();
+
+            bool coordinate();
+            bool repeat_hole();
+
+            bool m_code(bool& end_of_file);
+            bool g_code();
             bool body();
 
             bool start() override;

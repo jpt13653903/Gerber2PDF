@@ -130,15 +130,23 @@ bool Parser::comment_hole_size()
             while(reader.peek() == ' ') reader.advance();
 
             if(reader.starts_with("MM")){
-                warning("Hole size specified in header, but the coordinate format is not yet specified.  Assuming metric 5.5");
-                processor.use_mm();
-                processor.set_format(5, 5);
+                if(!processor.format_valid()){
+                    warning("Hole size specified in header,\n"
+                            "         but the coordinate format is not yet specified.\n"
+                            "         Assuming metric 5.5");
+                    processor.use_mm();
+                    processor.set_format(5, 5);
+                }
                 processor.define_tool(index, diameter);
             }
             else if(reader.starts_with("MILS")){
-                warning("Hole size specified in header, but the coordinate format is not yet specified.  Assuming inch 2.4");
-                processor.use_inches();
-                processor.set_format(2, 4);
+                if(!processor.format_valid()){
+                    warning("Hole size specified in header,\n"
+                            "         but the coordinate format is not yet specified.\n"
+                            "         Assuming inch 2.4");
+                    processor.use_inches();
+                    processor.set_format(2, 4);
+                }
                 processor.define_tool(index, diameter);
             }
             return true;
@@ -219,98 +227,209 @@ bool Parser::header()
 }
 //------------------------------------------------------------------------------
 
+bool Parser::coordinate()
+{
+    while(!reader.at_end()){
+        char axis = reader.get();
+
+        if(axis == '\n' || axis == '\r'){
+            processor.end_of_word();
+            reader.advance(-1);
+            return true;
+        }
+
+        int64_t value  = 0;
+        int     digits = 0;
+        if(!integer(value, digits)) return false;
+
+        switch(axis){
+            case 'X': processor.next_x(value, digits); break;
+            case 'Y': processor.next_y(value, digits); break;
+            case 'I': processor.next_i(value, digits); break;
+            case 'J': processor.next_j(value, digits); break;
+            case 'A': processor.next_a(value, digits); break;
+
+            case 'G':
+                if(value == 85){
+                    processor.drill_slot();
+                    break;
+                }
+                else{
+                    reader.report_error("Invalid embedded G-code");
+                    return false;
+                }
+
+            default: break;
+        }
+    }
+    processor.end_of_word();
+    return true;
+}
+//------------------------------------------------------------------------------
+
+bool Parser::repeat_hole()
+{
+    int repeats;
+    if(!integer(repeats)) return false;
+
+    while(!reader.at_end()){
+        char axis = reader.get();
+
+        if(axis == '\n' || axis == '\r'){
+            processor.repeat_hole(repeats);
+            reader.advance(-1);
+            return true;
+        }
+
+        int64_t value  = 0;
+        int     digits = 0;
+        if(!integer(value, digits)) return false;
+
+        switch(axis){
+            case 'X': processor.next_x(value, digits); break;
+            case 'Y': processor.next_y(value, digits); break;
+            default: break;
+        }
+    }
+    processor.repeat_hole(repeats);
+    return true;
+}
+//------------------------------------------------------------------------------
+
+bool Parser::m_code(bool& end_of_file)
+{
+    int code;
+    if(!integer(code)) return false;
+
+    switch(code){
+        case 48:
+            reader.report_error("Unexpected start-of-header");
+            return false;
+
+        case 30:
+            end_of_file = true;
+            return true;
+
+        case 15:
+            processor.set_routing();
+            break;
+
+        case 16:
+        case 17:
+            processor.set_retracted();
+            break;
+
+        case 0:
+            processor.select_next_tool();
+            break;
+
+        default:
+            return true;
+    }
+    return true;
+}
+//------------------------------------------------------------------------------
+
+bool Parser::g_code()
+{
+    int code;
+    if(!integer(code)) return false;
+
+    switch(code){
+        case 5:
+        case 81:
+            processor.use_drill();
+            processor.set_retracted();
+            break;
+
+        case 0:
+            processor.use_route_move();
+            coordinate();
+            break;
+
+        case 1:
+            processor.use_route_linear();
+            coordinate();
+            break;
+
+        case 2:
+            processor.use_clockwise_circular();
+            coordinate();
+            break;
+
+        case 3:
+            processor.use_counter_clockwise_circular();
+            coordinate();
+            break;
+
+        case 32:
+            processor.use_clockwise_canned();
+            coordinate();
+            break;
+
+        case 33:
+            processor.use_counter_clockwise_canned();
+            coordinate();
+            break;
+
+        case 90:
+            break;
+
+        case 93:
+            warning("Zero-set command (G93) ignored");
+            break;
+
+        default:
+            reader.report_error("Unknown G-Code");
+            return false;
+    }
+    return true;
+}
+//------------------------------------------------------------------------------
+
 bool Parser::body()
 {
-    while(!reader.at_end())
-        convert_line(reader.read_line());
-
-    else{
-        switch(line[0]){
-            case 'T':
-                tool = get_tool(&char_count);
-                if(tool > 0 && tool <= max_tool) fprintf(Output, "D%02d*\n", tool+10);
-                tool_selected = true;
+    while(!reader.at_end()){
+        switch(reader.get()){
+            case 'T':{
+                int index;
+                if(!integer(index)){
+                    reader.report_error("Invalid tool selection");
+                    return false;
+                }
+                processor.select_tool(index);
                 break;
+            }
 
             case 'X':
             case 'Y':
             case 'I':
             case 'J':
             case 'A':
-                do_coord(0);
+                reader.advance(-1);
+                coordinate();
                 break;
 
             case 'R':
-                do_repeat();
+                repeat_hole();
                 break;
 
-            case 'M':
-                if     (IsLine("M48")) Header = true;
-                else if(IsLine("M30")) fprintf(Output, "M02*\n");
-                else if(IsLine("M15")) z_axis = Z_Axis::Routing;
-                else if(IsLine("M16")) z_axis = Z_Axis::Retracted;
-                else if(IsLine("M17")) z_axis = Z_Axis::Retracted;
-                else if(IsLine("M00")){
-                    tool++;
-                    if(tool > 0 && tool <= max_tool) fprintf(Output, "D%02d*\n", tool+10);
-                    tool_selected = true;
-                }
+            case 'M':{
+                bool end_of_file = false;
+                if(!m_code(end_of_file)) return false;
+                if(end_of_file) return true;
                 break;
+            }
 
             case 'G':
-                if(
-                    (line[1] == '0' && line[2] == '5') |
-                    (line[1] == '8' && line[2] == '1')
-                ){
-                    z_axis = Z_Axis::Retracted;
-                    mode   = Mode::Drill;
-                    fprintf(Output, "G01*\n");
-
-                }else if(line[1] == '0' && line[2] == '0'){
-                    mode = Mode::Route_Move;
-                    do_coord(3);
-
-                }else if(line[1] == '0' && line[2] == '1'){
-                    mode = Mode::Route_Linear;
-                    fprintf(Output, "G01*\n");
-                    do_coord(3);
-
-                }else if(line[1] == '0' && line[2] == '2'){
-                    mode = Mode::Route_CW;
-                    fprintf(Output, "G02*\nG75*\n");
-                    do_coord(3);
-
-                }else if(line[1] == '0' && line[2] == '3'){
-                    mode = Mode::Route_CCW;
-                    fprintf(Output, "G03*\nG75*\n");
-                    do_coord(3);
-
-                }else if(line[1] == '3' && line[2] == '2'){
-                    mode = Mode::Route_Canned_CW;
-                    fprintf(Output, "G02*\nG75*\n");
-                    do_coord(3);
-
-                }else if(line[1] == '3' && line[2] == '3'){
-                    mode = Mode::Route_Canned_CCW;
-                    fprintf(Output, "G03*\nG75*\n");
-                    do_coord(3);
-
-                }else if(line[1] == '9' && line[2] == '0'){
-                }else if(line[1] == '9' && line[2] == '3'){
-                    printf("Warning: Zero-set command (G93) ignored\n");
-
-                }else{
-                    printf(
-                        "Warning: Unsupported code: G%c%c\\n"
-                        "\n%s",
-                        line[1], line[2],
-                        bug_report_string
-                    );
-                }
+                if(!g_code()) return false;
+                break;
 
             default:
                 break;
         }
+        reader.advance(-1);
+        reader.get_line();
     }
     return true;
 }
