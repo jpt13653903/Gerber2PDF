@@ -17,6 +17,15 @@ namespace drill {
         private:
             Processor processor;
 
+            bool define_format();
+            bool define_drill_width();
+            bool comment_file_format();
+            bool comment_hole_size();
+            bool parse_comment();
+
+            bool header();
+            bool body();
+
             bool start() override;
 
         public:
