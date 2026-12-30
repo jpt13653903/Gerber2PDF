@@ -72,8 +72,6 @@ namespace gerber {
         public:
             Parser(bool enable_deprication_warnings, const uint8_t* buffer);
             virtual ~Parser();
-
-            bool parse();
     };
 }
 //------------------------------------------------------------------------------

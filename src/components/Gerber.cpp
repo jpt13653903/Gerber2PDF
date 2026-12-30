@@ -23,6 +23,6 @@ Gerber::~Gerber()
 
 bool Gerber::parse()
 {
-    return true;
+    return parser.parse();
 }
 //------------------------------------------------------------------------------

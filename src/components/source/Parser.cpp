@@ -219,7 +219,7 @@ bool Parser::parse()
     reader.reset();
 
     if(!start()) return false;
-    return reader.has_error();
+    return !reader.has_error();
 }
 //------------------------------------------------------------------------------
 

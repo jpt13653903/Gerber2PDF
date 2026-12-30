@@ -57,9 +57,9 @@ bool Parser::ignore_block()
             default: reader.advance(-2);
         }
     }
-    if(!string(s)) return false;
-
-    return reader.get() == '*';
+    while(!reader.at_end() && reader.get() != '*')
+        white_space();
+    return true;
 }
 //------------------------------------------------------------------------------
 
@@ -85,7 +85,7 @@ bool Parser::end_parameter(){
 bool Parser::input_code()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IC (Input Code) is deprecated");
+    if(!has_warned) reader.report_warning("IC (Input Code) is deprecated");
     has_warned = true;
 
     if(!reader.starts_with("AS")){
@@ -101,7 +101,7 @@ bool Parser::input_code()
 bool Parser::axis_select()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("AS (Axis Select) is deprecated");
+    if(!has_warned) reader.report_warning("AS (Axis Select) is deprecated");
     has_warned = true;
 
     if(!reader.starts_with("AXBY")){
@@ -175,10 +175,10 @@ bool Parser::format_specification()
 bool Parser::mirror_image()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("MI (Mirror Image) is deprecated");
+    if(!has_warned) reader.report_warning("MI (Mirror Image) is deprecated");
     has_warned = true;
 
-    warning("MI (Mirror Image) not implemented");
+    reader.report_warning("MI (Mirror Image) not implemented");
     ignore_parameter();
     return true;
 }
@@ -209,7 +209,7 @@ bool Parser::mode_of_units()
 bool Parser::offset()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("OF (Offset) is deprecated");
+    if(!has_warned) reader.report_warning("OF (Offset) is deprecated");
     has_warned = true;
 
     double a_offset = 0.0;
@@ -233,7 +233,7 @@ bool Parser::offset()
 
             case '*':
                 if(a_offset != 0.0 || b_offset != 0.0)
-                    warning("Ignoring offset");
+                    reader.report_warning("Ignoring offset");
                 break;
 
             case '%':
@@ -252,7 +252,7 @@ bool Parser::offset()
 bool Parser::scale_factor()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("SF (Scale Factor) is deprecated");
+    if(!has_warned) reader.report_warning("SF (Scale Factor) is deprecated");
     has_warned = true;
 
     double a_scale = 1.0;
@@ -276,7 +276,7 @@ bool Parser::scale_factor()
 
             case '*':
                 if(a_scale != 1.0 || b_scale != 1.0)
-                    warning("Ignoring scaling factor");
+                    reader.report_warning("Ignoring scaling factor");
                 break;
 
             case '%':
@@ -295,7 +295,7 @@ bool Parser::scale_factor()
 bool Parser::image_justify()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IJ (Image Justify) is deprecated");
+    if(!has_warned) reader.report_warning("IJ (Image Justify) is deprecated");
     has_warned = true;
 
     bool a_left = true;
@@ -331,7 +331,7 @@ bool Parser::image_justify()
 
             case '*':
                 if(!a_left || !b_left)
-                    warning("Ignoring image justification");
+                    reader.report_warning("Ignoring image justification");
                 break;
 
             case '%':
@@ -350,7 +350,7 @@ bool Parser::image_justify()
 bool Parser::image_name()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IN (Image Name) is deprecated");
+    if(!has_warned) reader.report_warning("IN (Image Name) is deprecated");
     has_warned = true;
 
     std::string value;
@@ -363,7 +363,7 @@ bool Parser::image_name()
 bool Parser::image_offset()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IO (Image Offset) is deprecated");
+    if(!has_warned) reader.report_warning("IO (Image Offset) is deprecated");
     has_warned = true;
 
     double a_offset = 0.0;
@@ -387,7 +387,7 @@ bool Parser::image_offset()
 
             case '*':
                 if(a_offset != 0.0 || b_offset != 0.0)
-                    warning("Ignoring image offset");
+                    reader.report_warning("Ignoring image offset");
                 break;
 
             case '%':
@@ -406,14 +406,14 @@ bool Parser::image_offset()
 bool Parser::image_polarity()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IP (Image Polarity) is deprecated");
+    if(!has_warned) reader.report_warning("IP (Image Polarity) is deprecated");
     has_warned = true;
 
     if(reader.starts_with("POS")){
         /* Ignore the default */
     }
     else if(reader.starts_with("NEG")){
-        warning("Ignoring image polarity");
+        reader.report_warning("Ignoring image polarity");
     }
     else{
         reader.report_error("Invalid mode of units");
@@ -433,7 +433,7 @@ bool Parser::image_polarity()
 bool Parser::image_rotation()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IR (Image Rotation) is deprecated");
+    if(!has_warned) reader.report_warning("IR (Image Rotation) is deprecated");
     has_warned = true;
 
     int angle = 0;
@@ -442,7 +442,7 @@ bool Parser::image_rotation()
         return false;
     }
     if(angle != 0)
-        warning("Ignoring image rotation");
+        reader.report_warning("Ignoring image rotation");
 
     if(!reader.starts_with("*%")){
         reader.report_error("Expecting *%");
@@ -456,7 +456,7 @@ bool Parser::image_rotation()
 bool Parser::plot_film()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("PF (Plot film) is deprecated");
+    if(!has_warned) reader.report_warning("PF (Plot film) is deprecated");
     has_warned = true;
 
     std::string film;
@@ -469,6 +469,7 @@ bool Parser::plot_film()
 bool Parser::aperture_definition()
 {
     // TODO
+    ignore_parameter();
 
     return true;
 }
@@ -477,6 +478,7 @@ bool Parser::aperture_definition()
 bool Parser::aperture_macro()
 {
     // TODO
+    ignore_parameter();
 
     return true;
 }
@@ -485,7 +487,7 @@ bool Parser::aperture_macro()
 bool Parser::knockout()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("KO (Knockout) is deprecated");
+    if(!has_warned) reader.report_warning("KO (Knockout) is deprecated");
     has_warned = true;
 
     bool has_parameters = false;
@@ -539,7 +541,7 @@ bool Parser::knockout()
     }
 
     if(has_parameters)
-        warning("Ignoring knockout");
+        reader.report_warning("Ignoring knockout");
 
     return end_parameter();
 }
@@ -548,11 +550,11 @@ bool Parser::knockout()
 bool Parser::level_name()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("LN (Level Name) is deprecated");
+    if(!has_warned) reader.report_warning("LN (Level Name) is deprecated");
     has_warned = true;
 
     std::string value;
-    if(!name(value)) return false;
+    if(!string(value)) return false;
 
     return end_parameter();
 }
@@ -695,13 +697,13 @@ bool Parser::step_and_repeat()
 bool Parser::include_file()
 {
     static bool has_warned = !enable_deprication_warnings;
-    if(!has_warned) warning("IF (Include File) is deprecated");
+    if(!has_warned) reader.report_warning("IF (Include File) is deprecated");
     has_warned = true;
 
     std::string filename;
     if(!string(filename)) return false;
 
-    warning("Ignoring include file command");
+    reader.report_warning("Ignoring include file command");
 
     return end_parameter();
 }
@@ -829,7 +831,9 @@ bool Parser::parameter()
         default:;
     }
 
-    warning("Unrecognised parameter %c%c", parameter >> 8, parameter & 0xFF);
+    char s[0x100];
+    snprintf(s, 0x100, "Unrecognised parameter %c%c", parameter >> 8, parameter & 0xFF);
+    reader.report_warning(s);
     ignore_parameter();
 
     return true;
@@ -876,9 +880,12 @@ bool Parser::g_code()
         case 54: processor.prepare_tool (); break;
         case 55: processor.prepare_flash(); break;
 
-        default:
-            reader.report_error("Unknown G-Code");
+        default:{
+            char s[0x100];
+            snprintf(s, 0x100, "Unknown G-Code %2d", code);
+            reader.report_error(s);
             return false;
+        }
     }
     return true;
 }
@@ -897,7 +904,9 @@ bool Parser::d_code()
 
         default:
             if(code < 10){
-                reader.report_error("Unknown D-Code");
+                char s[0x100];
+                snprintf(s, 0x100, "Unknown D-Code %2d", code);
+                reader.report_error(s);
                 return false;
             }
             processor.select_aperture(code);
@@ -908,20 +917,32 @@ bool Parser::d_code()
 
 bool Parser::m_code()
 {
+    static bool has_warned = !enable_deprication_warnings;
+
     reader.advance();
     int code;
     if(!integer(code)) return false;
 
     switch(code){
         case 0: // Program stop
+            if(!has_warned) reader.report_warning("Deprecated stop command M00");
+            has_warned = true;
+            return true;
+
         case 1: // Optional stop
-            warning("Deprecated stop command");
+            if(!has_warned) reader.report_warning("Deprecated stop command M01");
+            has_warned = true;
+            return true;
+
         case 2:
             return true;
 
-        default:
-            reader.report_error("Unknown M-Code");
+        default:{
+            char s[0x100];
+            snprintf(s, 0x100, "Unknown M-Code %2d", code);
+            reader.report_error(s);
             return false;
+        }
     }
 }
 //------------------------------------------------------------------------------
@@ -955,7 +976,7 @@ bool Parser::start()
             case 'N': if(!n_code   ()) return false; break;
             case 'G': if(!g_code   ()) return false; break;
             case 'D': if(!d_code   ()) return false; break;
-            case 'M': if(!m_code   ()) return false; break;
+            case 'M': return m_code();
 
             case 'X':
             case 'Y':

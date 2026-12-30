@@ -23,8 +23,8 @@ namespace gerber {
 
         private: // Types
             struct Format{
-                bool omit_trailing_zeros = true;
-                bool absolute           = true;
+                bool omit_trailing_zeros = false;
+                bool absolute            = true;
                 int  x_integer = 3;
                 int  x_decimal = 6;
                 int  y_integer = 3;
@@ -83,7 +83,7 @@ namespace gerber {
             double scaling  = 1.0;
         //----------------------------------------------------------------------
 
-        public: // Private methods
+        private: // Private methods
             // Returns mm
             double get_coordinate(int64_t value, int digits, int integer, int decimal);
         //----------------------------------------------------------------------

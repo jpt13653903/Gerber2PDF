@@ -19,6 +19,6 @@ Drill::~Drill()
 
 bool Drill::parse()
 {
-    return true;
+    return parser.parse();
 }
 //------------------------------------------------------------------------------
