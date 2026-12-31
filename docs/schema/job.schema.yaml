@@ -50,7 +50,7 @@ properties:
     type: boolean
     default: false
     description: >
-      Use the file name for layer bookmarks, instead of the name in the Gerber
+      Use the file name for layer names, instead of the name in the Gerber
       file (IN or LN command).  Equivalent to `-name_is_filename`.
 
   #--- Page defaults (can be overridden per page) -------------------------------
@@ -207,7 +207,7 @@ $defs:
         minLength: 1
         description: >
           Name of the layer, referenced by `layer` in a page's layers.
-          Also the default bookmark title of the layer.
+          Also the default PDF name of the layer.
       make:
         type: array
         minItems: 1

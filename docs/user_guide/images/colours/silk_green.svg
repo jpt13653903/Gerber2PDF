@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="20" viewBox="0 0 48 20">
+  <pattern id="c" width="8" height="8" patternUnits="userSpaceOnUse">
+    <rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#ccc"/><rect x="4" y="4" width="4" height="4" fill="#ccc"/>
+  </pattern>
+  <rect width="48" height="20" fill="url(#c)"/>
+  <rect width="48" height="20" fill="#28963C" fill-opacity="0.8"/>
+  <rect x="0.5" y="0.5" width="47" height="19" fill="none" stroke="#888"/>
+</svg>
