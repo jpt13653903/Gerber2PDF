@@ -49,8 +49,7 @@ clean:
 	cd src/external/zlib; git clean -xdf
 
 test: all
-	cd docs/examples/USB\ PIC ;\
-	    ../../../$(Output)$(ext) job.yaml
+	$(Output)$(ext) docs/examples/USB\ PIC/job.yaml
 
 FORCE:
 #-------------------------------------------------------------------------------

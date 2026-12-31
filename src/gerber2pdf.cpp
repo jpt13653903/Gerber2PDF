@@ -4,6 +4,8 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
+#define DEBUG
+
 #include <memory>
 #include <string>
 #include <vector>
@@ -290,8 +292,28 @@ static Job::Orientation extract_orientation(const string& value)
 }
 //------------------------------------------------------------------------------
 
+static bool is_absolute(const string& path)
+{
+    if(path.empty()) return false;
+    if(path[0] == '/' || path[0] == '\\') return true; // /x, \x, \\server\x
+    if(path.size() > 1 && path[1] == ':') return true; // C:\x
+    return false;
+}
+//------------------------------------------------------------------------------
+
+static string resolve(const string& base, const string& path)
+{
+    if(base.empty() || is_absolute(path)) return path;
+    return base + path;
+}
+//------------------------------------------------------------------------------
+
 static bool merge_yaml(const string& filename)
 {
+    string path;
+    auto slash = filename.find_last_of("/\\");
+    if(slash != string::npos) path = filename.substr(0, slash + 1);
+
     File file;
     uint64_t filesize;
 
@@ -315,7 +337,7 @@ static bool merge_yaml(const string& filename)
             job.warnings = value->type == Yaml::Type::True;
 
         else if(key == "output")
-            job.output = value->string;
+            job.output = resolve(path, value->string);
 
         else if(key == "cmyk")
             job.cmyk = value->type == Yaml::Type::True;
@@ -333,11 +355,17 @@ static bool merge_yaml(const string& filename)
             job.scale_to_fit = value->type == Yaml::Type::True;
 
         else if(key == "background"){
-            extract_rgb(*value, light);
+            if(!extract_rgb(*value, light)){
+                error("Invalid RGB:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                return false;
+            }
             light.A = light.A < 0.5 ? 0 : 1;
         }
         else if(key == "background_cmyk"){
-            extract_cmyk(*value, light);
+            if(!extract_cmyk(*value, light)){
+                error("Invalid CMYK:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                return false;
+            }
             light.A = light.A < 0.5 ? 0 : 1;
         }
         else if(key == "colours")
@@ -366,19 +394,19 @@ static bool merge_yaml(const string& filename)
                     for(auto& [operation, value]: yaml_make_item->objects){
                         if(operation == "from"){
                             make_item.operation = Job::Operation::Normal;
-                            make_item.filename  = value->string;
+                            make_item.filename  = resolve(path, value->string);
                         }
                         else if(operation == "union"){
                             make_item.operation = Job::Operation::Union;
-                            make_item.filename  = value->string;
+                            make_item.filename  = resolve(path, value->string);
                         }
                         else if(operation == "intersect"){
                             make_item.operation = Job::Operation::Intersect;
-                            make_item.filename  = value->string;
+                            make_item.filename  = resolve(path, value->string);
                         }
                         else if(operation == "subtract"){
                             make_item.operation = Job::Operation::Subtract;
-                            make_item.filename  = value->string;
+                            make_item.filename  = resolve(path, value->string);
                         }
                         else if(operation == "fill")
                             make_item.fill = value->type == Yaml::Type::True;
@@ -406,7 +434,7 @@ static bool merge_yaml(const string& filename)
             switch(yaml_page->type){
                 case Yaml::Type::String:{
                     Job::MakeItem make_item;
-                    make_item.filename = yaml_page->string;
+                    make_item.filename = resolve(path, yaml_page->string);
                     if(job.layers[yaml_page->string].empty())
                         job.layers[yaml_page->string].push_back(make_item);
 
@@ -425,7 +453,7 @@ static bool merge_yaml(const string& filename)
 
                         else if(key == "file"){
                             Job::MakeItem make_item;
-                            make_item.filename = value->string;
+                            make_item.filename = resolve(path, value->string);
                             if(job.layers[value->string].empty())
                                 job.layers[value->string].push_back(make_item);
 
@@ -448,11 +476,17 @@ static bool merge_yaml(const string& filename)
                             page.scale_to_fit = value->type == Yaml::Type::True;
 
                         else if(key == "background"){
-                            extract_rgb(*value, page.background);
+                            if(!extract_rgb(*value, page.background)){
+                                error("Invalid RGB:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                                return false;
+                            }
                             page.background.A = page.background.A < 0.5 ? 0 : 1;
                         }
                         else if(key == "background_cmyk"){
-                            extract_cmyk(*value, page.background);
+                            if(!extract_cmyk(*value, page.background)){
+                                error("Invalid CMYK:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                                return false;
+                            }
                             page.background.A = page.background.A < 0.5 ? 0 : 1;
                         }
                         else if(key == "mirror")
@@ -476,7 +510,7 @@ static bool merge_yaml(const string& filename)
 
                                 else if(key == "file"){
                                     Job::MakeItem make_item;
-                                    make_item.filename = value->string;
+                                    make_item.filename = resolve(path, value->string);
                                     if(job.layers[value->string].empty())
                                         job.layers[value->string].push_back(make_item);
                                     layer.name = value->string;
@@ -484,14 +518,23 @@ static bool merge_yaml(const string& filename)
                                 else if(key == "mirror")
                                     layer.mirror = value->type == Yaml::Type::True;
 
-                                else if(key == "colour")
-                                    extract_rgb(*value, layer.colour);
-
-                                else if(key == "colour_cmyk")
-                                    extract_cmyk(*value, layer.colour);
-
+                                else if(key == "colour"){
+                                    if(!extract_rgb(*value, layer.colour)){
+                                        error("Invalid RGB:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                                        return false;
+                                    }
+                                }
+                                else if(key == "colour_cmyk"){
+                                    if(!extract_cmyk(*value, layer.colour)){
+                                        error("Invalid CMYK:\n         %s:\n%s", key.c_str(), value->stringify(11).c_str());
+                                        return false;
+                                    }
+                                }
                                 else if(key == "texture")
-                                    layer.texture = value->string;
+                                    if(value->string.ends_with(".png"))
+                                        layer.texture = resolve(path, value->string);
+                                    else
+                                        layer.texture = value->string;
 
                                 else
                                     warning("Unknown page layer property \"%s\"", key.c_str());
@@ -546,24 +589,36 @@ static bool parse_commandline(vector<string> argv)
 
     for(auto& arg: argv){
         if(arg[0] == '-'){
-            if(arg.starts_with("-job="))
-                merge_yaml(arg.substr(5));
-
+            if(arg.starts_with("-job=")){
+                if(!merge_yaml(arg.substr(5))) return false;
+            }
             else if(arg.starts_with("-output="))
                 job.output = arg.substr(8);
 
-            else if(arg.starts_with("-colour="))
-                extract_rgb(arg.substr(8), dark);
-
-            else if(arg.starts_with("-colourCMYK="))
-                extract_cmyk(arg.substr(12), dark);
-
+            else if(arg.starts_with("-colour=")){
+                if(!extract_rgb(arg.substr(8), dark)){
+                    error("Invalid RGB: %s", arg.c_str());
+                    return false;
+                }
+            }
+            else if(arg.starts_with("-colourCMYK=")){
+                if(!extract_cmyk(arg.substr(12), dark)){
+                    error("Invalid CMYK: %s", arg.c_str());
+                    return false;
+                }
+            }
             else if(arg.starts_with("-background=")){
-                extract_rgb(arg.substr(12), light);
+                if(!extract_rgb(arg.substr(12), light)){
+                    error("Invalid RGB: %s", arg.c_str());
+                    return false;
+                }
                 light.A = light.A < 0.5 ? 0 : 1;
             }
             else if(arg.starts_with("-backgroundCMYK=")){
-                extract_cmyk(arg.substr(16), light);
+                if(!extract_cmyk(arg.substr(16), light)){
+                    error("Invalid CMYK: %s", arg.c_str());
+                    return false;
+                }
                 light.A = light.A < 0.5 ? 0 : 1;
             }
             else if(arg == "-combine"){
@@ -616,13 +671,17 @@ static bool parse_commandline(vector<string> argv)
             else if(arg == "-next_scale_to_fit")
                 next_scale_to_fit = true;
 
+            else{
+                error("Unknown command-line parameter: %s", arg.c_str());
+                return false;
+            }
             continue; // handle the next argument
         }
 
         if(arg.size() > 1){
-            if(arg.ends_with(".yaml"))
-                merge_yaml(arg);
-
+            if(arg.ends_with(".yaml")){
+                if(!merge_yaml(arg)) return false;
+            }
             else{
                 string layer_name = arg;
                 if(next_fill)
@@ -795,6 +854,19 @@ static bool parse_files()
 }
 //------------------------------------------------------------------------------
 
+static bool generate_pdf()
+{
+    return true;
+}
+//------------------------------------------------------------------------------
+
+static int pause_exit(int code)
+{
+    if(!job.silent_exit) toolbox::pause();
+    return code;
+}
+//------------------------------------------------------------------------------
+
 #ifdef WINVER
     int wmain(int argc, const wchar_t** argv)
 #else
@@ -809,16 +881,13 @@ static bool parse_files()
         return exit_code::Success;
     }
 
-    if(!parse_commandline(argc, argv)) return exit_code::UsageError;
+    if(!parse_commandline(argc, argv)) return pause_exit(exit_code::UsageError);
     debug("Job Description:\n\n%s\n", job.stringify().c_str());
 
-    if(!parse_files()){
-        if(!job.silent_exit) toolbox::pause();
-        return exit_code::Failure;
-    }
+    if(!parse_files ()) return pause_exit(exit_code::Failure);
+    if(!generate_pdf()) return pause_exit(exit_code::Failure);
 
-    if(!job.silent_exit) toolbox::pause();
-    return exit_code::Success;
+    return pause_exit(exit_code::Success);
 }
 //------------------------------------------------------------------------------
 
