@@ -8,11 +8,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "Job.h"
 #include "Drill.h"
 #include "Gerber.h"
+#include "Pdf.h"
 
 #include "toolbox/FancyPrint.h"
 #include "toolbox/File.h"
@@ -24,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 using std::vector;
 using std::string;
+using std::string_view;
 
 using std::unique_ptr;
 using std::make_unique;
@@ -35,6 +38,7 @@ using toolbox::unicode::to_utf8;
 //------------------------------------------------------------------------------
 
 Job job;
+Pdf output_pdf;
 //------------------------------------------------------------------------------
 
 namespace exit_code{
@@ -433,14 +437,14 @@ static bool merge_yaml(const string& filename)
 
             switch(yaml_page->type){
                 case Yaml::Type::String:{
+                    Job::Layer layer;
+                    layer.name   = '<' + yaml_page->string + '>';
+                    layer.colour = dark;
+
                     Job::MakeItem make_item;
                     make_item.filename = resolve(path, yaml_page->string);
-                    if(job.layers[yaml_page->string].empty())
-                        job.layers[yaml_page->string].push_back(make_item);
-
-                    Job::Layer layer;
-                    layer.name   = yaml_page->string;
-                    layer.colour = dark;
+                    if(job.layers[layer.name].empty())
+                        job.layers[layer.name].push_back(make_item);
 
                     page.layers.push_back(layer);
                     job.pages.push_back(page);
@@ -452,14 +456,14 @@ static bool merge_yaml(const string& filename)
                             page.name = value->string;
 
                         else if(key == "file"){
+                            Job::Layer layer;
+                            layer.name   = '<' + value->string + '>';
+                            layer.colour = dark;
+
                             Job::MakeItem make_item;
                             make_item.filename = resolve(path, value->string);
-                            if(job.layers[value->string].empty())
-                                job.layers[value->string].push_back(make_item);
-
-                            Job::Layer layer;
-                            layer.name   = value->string;
-                            layer.colour = dark;
+                            if(job.layers[layer.name].empty())
+                                job.layers[layer.name].push_back(make_item);
 
                             page.layers.push_back(layer);
                         }
@@ -509,11 +513,11 @@ static bool merge_yaml(const string& filename)
                                     layer.name = value->string;
 
                                 else if(key == "file"){
+                                    layer.name = '<' + value->string + '>';
                                     Job::MakeItem make_item;
                                     make_item.filename = resolve(path, value->string);
-                                    if(job.layers[value->string].empty())
-                                        job.layers[value->string].push_back(make_item);
-                                    layer.name = value->string;
+                                    if(job.layers[layer.name].empty())
+                                        job.layers[layer.name].push_back(make_item);
                                 }
                                 else if(key == "mirror")
                                     layer.mirror = value->type == Yaml::Type::True;
@@ -683,21 +687,19 @@ static bool parse_commandline(vector<string> argv)
                 if(!merge_yaml(arg)) return false;
             }
             else{
-                string layer_name = arg;
-                if(next_fill)
-                    layer_name += " (filled)";
+                Job::Layer layer;
+                layer.name   = '<' + arg + '>';
+                layer.mirror = mirror;
+                layer.colour = dark;
+
+                if(next_fill) layer.name += " (filled)";
 
                 Job::MakeItem make_item;
                 make_item.filename = arg;
                 make_item.fill     = next_fill;
                 next_fill          = false;
-                if(job.layers[layer_name].empty())
-                    job.layers[layer_name].push_back(make_item);
-
-                Job::Layer layer;
-                layer.name   = layer_name;
-                layer.mirror = mirror;
-                layer.colour = dark;
+                if(job.layers[layer.name].empty())
+                    job.layers[layer.name].push_back(make_item);
 
                 if(new_page || !combine){
                     Job::Page page;
@@ -854,8 +856,47 @@ static bool parse_files()
 }
 //------------------------------------------------------------------------------
 
+static string get_page_name(Job::Page& page)
+{
+    if(!page.name.empty()){
+        return page.name;
+    }
+    if(page.layers.empty()){
+        return "Empty";
+    }
+    auto& layer = page.layers.front();
+    if(layer.name.empty() || !job.layers.contains(layer.name)){
+        return "Empty";
+    }
+    if(layer.name.starts_with('<') && layer.name.find('>') != string::npos){
+        string filename = layer.name.substr(1, layer.name.find('>') - 1);
+        if(job.name_is_filename){
+            return filename;
+        }
+        auto& list = job.layers[layer.name];
+        if(list.empty()){
+            return "Empty";
+        }
+        auto& make_item = list.front();
+        auto& source = job.files[make_item.filename];
+        if(!source->image.name.empty())
+            return source->image.name;
+        else
+            return filename;
+    }
+    else{
+        return layer.name;
+    }
+    return "Empty";
+}
+//------------------------------------------------------------------------------
+
 static bool generate_pdf()
 {
+    for(auto& page: job.pages){
+        output_pdf.new_page(get_page_name(page));
+    }
+    output_pdf.write_pdf(job.output);
     return true;
 }
 //------------------------------------------------------------------------------

@@ -16,7 +16,7 @@ namespace gerber {
     class Parser: public source::Parser{
         private:
             bool enable_deprication_warnings = true;
-            Processor processor;
+            Processor* processor;
 
             bool ignore_block();
             void ignore_parameter();
@@ -70,7 +70,7 @@ namespace gerber {
             bool start() override;
 
         public:
-            Parser(bool enable_deprication_warnings, const uint8_t* buffer);
+            Parser(bool enable_deprication_warnings, const uint8_t* buffer, Processor* processor);
             virtual ~Parser();
     };
 }

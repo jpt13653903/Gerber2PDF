@@ -12,6 +12,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <vector>
 //------------------------------------------------------------------------------
 
+#include "source/Image.h"
+//------------------------------------------------------------------------------
+
 namespace gerber {
     class Processor{
         public: // Types
@@ -63,6 +66,7 @@ namespace gerber {
 
         private: // State
             bool enable_deprication_warnings = true;
+            source::Image* image;
 
             Format format;
             Unit   unit = Unit::Millimetres;
@@ -89,7 +93,7 @@ namespace gerber {
         //----------------------------------------------------------------------
 
         public: // Public interface
-            Processor(bool enable_deprication_warnings);
+            Processor(bool enable_deprication_warnings, source::Image* image);
            ~Processor();
 
             void use_mm();
@@ -102,6 +106,8 @@ namespace gerber {
             void use_incremental();
 
             void set_format(int x_integer, int x_decimal, int y_integer, int y_decimal);
+            void set_image_name(const std::string& name);
+            void set_level_name(const std::string& name);
 
             void use_linear();
             void use_linear10X();

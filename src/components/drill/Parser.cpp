@@ -4,21 +4,14 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#define DEBUG
-
 #include "drill/Parser.h"
 using namespace drill;
 //------------------------------------------------------------------------------
 
-#include <string_view>
-
-#include "toolbox/FancyPrint.h"
-
-using std::string_view;
-//------------------------------------------------------------------------------
-
-Parser::Parser(const uint8_t* buffer): source::Parser("Drill", buffer)
+Parser::Parser(const uint8_t* buffer, Processor* processor):
+    source::Parser("Drill", buffer)
 {
+    this->processor = processor;
 }
 //------------------------------------------------------------------------------
 
@@ -31,11 +24,11 @@ bool Parser::define_format()
 {
     if(reader.starts_with("LZ")){
         reader.advance(2);
-        processor.omit_trailing_zeros();
+        processor->omit_trailing_zeros();
     }
     else if(reader.starts_with("TZ")){
         reader.advance(2);
-        processor.omit_leading_zeros();
+        processor->omit_leading_zeros();
     }
     if(reader.peek() == ',')
         reader.advance();
@@ -58,7 +51,7 @@ bool Parser::define_format()
             fraction_digits++;
             reader.advance();
         }
-        processor.set_format(int_digits, fraction_digits);
+        processor->set_format(int_digits, fraction_digits);
     }
     return true;
 }
@@ -80,7 +73,7 @@ bool Parser::define_drill_width()
                     reader.report_error("Invalid tool diameter");
                     return false;
                 }
-                return processor.define_tool(index, diameter);
+                return processor->define_tool(index, diameter);
             }
             case '\n':
             case '\r':
@@ -103,7 +96,7 @@ bool Parser::comment_file_format()
                 reader.advance();
                 if(reader.is_digit()){
                     int fraction_digits = reader.get() - '0';
-                    processor.set_format(int_digits, fraction_digits);
+                    processor->set_format(int_digits, fraction_digits);
                 }
             }
         }
@@ -131,24 +124,24 @@ bool Parser::comment_hole_size()
             while(reader.peek() == ' ') reader.advance();
 
             if(reader.starts_with("MM")){
-                if(!processor.format_valid()){
+                if(!processor->format_valid()){
                     reader.report_warning("Hole size specified in header comments,\n"
                                  "         but the coordinate format is not yet specified.\n"
                                  "         Assuming metric 5.5");
-                    processor.use_mm();
-                    processor.set_format(5, 5);
+                    processor->use_mm();
+                    processor->set_format(5, 5);
                 }
-                return processor.define_tool(index, diameter);
+                return processor->define_tool(index, diameter);
             }
             else if(reader.starts_with("MILS")){
-                if(!processor.format_valid()){
+                if(!processor->format_valid()){
                     reader.report_warning("Hole size specified in header comments,\n"
                                  "         but the coordinate format is not yet specified.\n"
                                  "         Assuming inch 2.4");
-                    processor.use_inches();
-                    processor.set_format(2, 4);
+                    processor->use_inches();
+                    processor->set_format(2, 4);
                 }
-                return processor.define_tool(index, diameter/1000);
+                return processor->define_tool(index, diameter/1000);
             }
             reader.report_warning("Comment-style tool definition without unit-of-measure");
             return true;
@@ -182,7 +175,7 @@ bool Parser::header()
             case 'I':
                 if(reader.starts_with("NCH")){
                     reader.advance(3);
-                    processor.use_inches();
+                    processor->use_inches();
 
                     if(reader.peek() == ','){
                         reader.advance();
@@ -194,7 +187,7 @@ bool Parser::header()
             case 'M':
                 if(reader.starts_with("ETRIC")){
                     reader.advance(5);
-                    processor.use_mm();
+                    processor->use_mm();
 
                     if(reader.peek() == ','){
                         reader.advance();
@@ -234,7 +227,7 @@ bool Parser::coordinate()
 {
     while(!reader.at_end()){
         if(reader.is_newline()){
-            processor.end_of_word();
+            processor->end_of_word();
             return true;
         }
         char axis = reader.get();
@@ -244,15 +237,15 @@ bool Parser::coordinate()
         if(!integer(value, digits)) return false;
 
         switch(axis){
-            case 'X': processor.next_x(value, digits); break;
-            case 'Y': processor.next_y(value, digits); break;
-            case 'I': processor.next_i(value, digits); break;
-            case 'J': processor.next_j(value, digits); break;
-            case 'A': processor.next_a(value, digits); break;
+            case 'X': processor->next_x(value, digits); break;
+            case 'Y': processor->next_y(value, digits); break;
+            case 'I': processor->next_i(value, digits); break;
+            case 'J': processor->next_j(value, digits); break;
+            case 'A': processor->next_a(value, digits); break;
 
             case 'G':
                 if(value == 85){
-                    processor.drill_slot();
+                    processor->drill_slot();
                     break;
                 }
                 else{
@@ -263,7 +256,7 @@ bool Parser::coordinate()
             default: break;
         }
     }
-    processor.end_of_word();
+    processor->end_of_word();
     return true;
 }
 //------------------------------------------------------------------------------
@@ -275,7 +268,7 @@ bool Parser::repeat_hole()
 
     while(!reader.at_end()){
         if(reader.is_newline()){
-            processor.repeat_hole(repeats);
+            processor->repeat_hole(repeats);
             reader.advance(-1);
             return true;
         }
@@ -286,12 +279,12 @@ bool Parser::repeat_hole()
         if(!integer(value, digits)) return false;
 
         switch(axis){
-            case 'X': processor.next_x(value, digits); break;
-            case 'Y': processor.next_y(value, digits); break;
+            case 'X': processor->next_x(value, digits); break;
+            case 'Y': processor->next_y(value, digits); break;
             default: break;
         }
     }
-    processor.repeat_hole(repeats);
+    processor->repeat_hole(repeats);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -311,16 +304,16 @@ bool Parser::m_code(bool& end_of_file)
             return true;
 
         case 15:
-            processor.set_routing();
+            processor->set_routing();
             break;
 
         case 16:
         case 17:
-            processor.set_retracted();
+            processor->set_retracted();
             break;
 
         case 0:
-            if(!processor.select_next_tool()){
+            if(!processor->select_next_tool()){
                 reader.report_error("Cannot select tool");
                 return false;
             }
@@ -341,42 +334,43 @@ bool Parser::g_code()
     switch(code){
         case 5:
         case 81:
-            processor.use_drill();
-            processor.set_retracted();
+            processor->use_drill();
+            processor->set_retracted();
             break;
 
         case 0:
+            processor->set_retracted();
         case 1:
-            processor.use_route_linear();
+            processor->use_route_linear();
             coordinate();
             break;
 
         case 2:
-            processor.use_clockwise_circular();
+            processor->use_clockwise_circular();
             coordinate();
             break;
 
         case 3:
-            processor.use_counter_clockwise_circular();
+            processor->use_counter_clockwise_circular();
             coordinate();
             break;
 
         case 32:
-            processor.use_clockwise_canned();
+            processor->use_clockwise_canned();
             coordinate();
             break;
 
         case 33:
-            processor.use_counter_clockwise_canned();
+            processor->use_counter_clockwise_canned();
             coordinate();
             break;
 
         case 90:
-            processor.use_absolute();
+            processor->use_absolute();
             break;
 
         case 91:
-            processor.use_incremental();
+            processor->use_incremental();
             break;
 
         case 93:
@@ -401,7 +395,7 @@ bool Parser::body()
                     reader.report_error("Invalid tool selection");
                     return false;
                 }
-                if(!processor.select_tool(index)){
+                if(!processor->select_tool(index)){
                     reader.report_error("Cannot select tool");
                     return false;
                 }
@@ -445,8 +439,8 @@ bool Parser::body()
 bool Parser::start()
 {
     if(!header()) return false;
-    if(!processor.format_valid()){
-        error("Undefined drill coordinate format");
+    if(!processor->format_valid()){
+        reader.report_error("Undefined drill coordinate format");
         return false;
     }
     if(!body()) return false;

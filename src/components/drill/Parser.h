@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace drill {
     class Parser: public source::Parser{
         private:
-            Processor processor;
+            Processor* processor;
 
             bool define_format();
             bool define_drill_width();
@@ -35,7 +35,7 @@ namespace drill {
             bool start() override;
 
         public:
-            Parser(const uint8_t* buffer);
+            Parser(const uint8_t* buffer, Processor* processor);
             virtual ~Parser();
     };
 }

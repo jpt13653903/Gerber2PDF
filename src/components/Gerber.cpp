@@ -11,7 +11,8 @@ Gerber::Gerber(
     bool enable_deprication_warnings,
     const uint8_t* buffer
 ):
-    parser(enable_deprication_warnings, buffer)
+    processor(enable_deprication_warnings, &image),
+    parser(enable_deprication_warnings, buffer, &processor)
 {
 }
 //------------------------------------------------------------------------------
@@ -23,6 +24,8 @@ Gerber::~Gerber()
 
 bool Gerber::parse()
 {
-    return parser.parse();
+    bool result = parser.parse();
+    // TODO: Extract the name from IN or LN
+    return result;
 }
 //------------------------------------------------------------------------------

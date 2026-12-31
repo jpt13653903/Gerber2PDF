@@ -138,8 +138,10 @@ bool Parser::string(std::string& value, bool is_field)
                 return true;
 
             case ',':
-                if(is_field) return true;
-                value += reader.get();
+                if(is_field)
+                    return true;
+                else
+                    value += reader.get();
                 break;
 
             case '\\':
@@ -169,11 +171,24 @@ bool Parser::string(std::string& value, bool is_field)
                 }
                 break;
 
+            case '\n':
+                value += reader.peek();
+                if(reader.peek(1) == '\r')
+                    value += reader.peek(1);
+                reader.new_line();
+                break;
+
+            case '\r':
+                value += reader.peek();
+                if(reader.peek(1) == '\n')
+                    value += reader.peek(1);
+                reader.new_line();
+                break;
+
             default:
                 value += reader.get();
                 break;
         }
-        white_space();
     }
     return true;
 }

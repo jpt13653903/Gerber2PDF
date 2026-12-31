@@ -15,8 +15,9 @@ using namespace drill;
 #include "toolbox/FancyPrint.h"
 //------------------------------------------------------------------------------
 
-Processor::Processor()
+Processor::Processor(source::Image* image)
 {
+    this->image = image;
 }
 //------------------------------------------------------------------------------
 
@@ -42,11 +43,9 @@ void Processor::use_mm()
 //------------------------------------------------------------------------------
 
 void Processor::omit_leading_zeros () { format.omit_trailing_zeros = false; }
-void Processor::omit_trailing_zeros() { format.omit_trailing_zeros = true;  }
-//------------------------------------------------------------------------------
-
-void Processor::use_absolute   () { format.absolute = true;  }
-void Processor::use_incremental() { format.absolute = false; }
+void Processor::omit_trailing_zeros() { format.omit_trailing_zeros = true; }
+void Processor::use_absolute       () { format.absolute = true; }
+void Processor::use_incremental    () { format.absolute = false; }
 //------------------------------------------------------------------------------
 
 void Processor::set_format(int int_digits, int fraction_digits)
@@ -100,8 +99,8 @@ bool Processor::select_next_tool()
 }
 //------------------------------------------------------------------------------
 
-void Processor::set_routing  (){ z_axis = Z_Axis::Routing;   }
-void Processor::set_retracted(){ z_axis = Z_Axis::Retracted; }
+void Processor::set_routing  (){ z_axis = ZAxis::Routing;   }
+void Processor::set_retracted(){ z_axis = ZAxis::Retracted; }
 //------------------------------------------------------------------------------
 
 void Processor::use_drill                     () { mode = Mode::Drill;                       }
@@ -162,81 +161,75 @@ void Processor::next_a(int64_t value, int digits)
 
 void Processor::drill_slot()
 {
-    // TODO G85 code
-    // if(pX != X) fprintf(Output, "X%d", X);
-    // if(pY != Y) fprintf(Output, "Y%d", Y);
-    // fprintf(Output, "D02*\n");
-    // pX = X;
-    // pY = Y;
-    //
-    // Z_Axis = Z_Routing;
-    // Mode   = Mode_Route_Linear;
-    // DoCoord(Index+3);
-    // Z_Axis = Z_Retracted;
-    // Mode   = Mode_Drill;
+    current = next_point;
+    mode    = Mode::DrillSlot;
+    z_axis  = ZAxis::Retracted;
+}
+//------------------------------------------------------------------------------
+
+double Processor::get_radius()
+{
+    double radius   = hypot(next_offset.x, next_offset.y);
+    double distance = hypot(next_point.x - current.x,
+                            next_point.y - current.y);
+    if(radius < distance/2) return distance/2;
+    return radius;
 }
 //------------------------------------------------------------------------------
 
 void Processor::end_of_word()
 {
-    // switch(mode){
-    //     case Mode::Drill:
-    //         if(pX != X) fprintf(Output, "X%d", X);
-    //         if(pY != Y) fprintf(Output, "Y%d", Y);
-    //         fprintf(Output, "D03*\n");
-    //         break;
-    //
-    //     case Mode::RouteCannedClockwise:
-    //     case Mode::RouteCannedCounterClockwise:
-    //         fprintf(Output, "X%dY%dD02*\n", X+R, Y);
-    //         fprintf(Output, "I%dJ0D01*\n" ,  -R   );
-    //         fprintf(Output, "X%dY%dD02*\n", X  , Y);
-    //         break;
-    //
-    //     default:
-    //         if(Z_Axis == Z_Routing){
-    //             switch(Mode){
-    //                 case Mode::RouteLinear:
-    //                     if(pX != X) fprintf(Output, "X%d", X);
-    //                     if(pY != Y) fprintf(Output, "Y%d", Y);
-    //                     fprintf(Output, "D01*\n");
-    //                     break;
-    //
-    //                 case Mode::RouteClockwise:
-    //                     DoArc(pX, pY, X, Y, R, false);
-    //                     break;
-    //
-    //                 case Mode::RouteCounterClockwise:
-    //                     DoArc(pX, pY, X, Y, R, true);
-    //                     break;
-    //
-    //                 default:
-    //                     break;
-    //             }
-    //         }else{ // Move only
-    //             if(pX != X) fprintf(Output, "X%d", X);
-    //             if(pY != Y) fprintf(Output, "Y%d", Y);
-    //             fprintf(Output, "D02*\n");
-    //         }
-    //         break;
-    // }
+    switch(mode){
+        case Mode::Drill:
+            // TODO: Hole at next_point
+            break;
+
+        case Mode::DrillSlot:
+            // TODO: Slot from current to next_point
+            mode = Mode::Drill;
+            break;
+
+        case Mode::RouteCannedClockwise:
+        case Mode::RouteCannedCounterClockwise:
+            // TODO: Route complete circle around next_point with radius next_offset.x
+            break;
+
+        default:
+            if(z_axis == ZAxis::Routing){
+                switch(mode){
+                    case Mode::RouteLinear:
+                        // TODO: Route from current to next_point
+                        break;
+
+                    case Mode::RouteClockwise:{
+                        double r = get_radius();
+                        // TODO: Arc from current to next_point with radius r
+                        break;
+                    }
+
+                    case Mode::RouteCounterClockwise:{
+                        double r = get_radius();
+                        // TODO: Arc from current to next_point with radius r
+                        break;
+                    }
+
+                    default:
+                        break;
+                }
+            }
+            break;
+    }
     current = next_point;
 }
 //------------------------------------------------------------------------------
 
 void Processor::repeat_hole(int repeats)
 {
-    // TODO: Use next.x and next.y to run a repeated hole pattern
-    // int X = pX, Y = pY;
-    // for(int n = 0; n < Count; n++){
-    //     X += dX;
-    //     Y += dY;
-    //     if(pX != X) fprintf(Output, "X%d", X);
-    //     if(pY != Y) fprintf(Output, "Y%d", Y);
-    //     fprintf(Output, "D03*\n");
-    //     pX = X;
-    //     pY = Y;
-    // }
+    for(int n = 0; n < repeats; n++){
+        current.x += next_point.x;
+        current.y += next_point.y;
+        // TODO: Drill hole at current
+    }
 }
 //------------------------------------------------------------------------------
 

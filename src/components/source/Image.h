@@ -8,9 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #define source_Image_h
 //------------------------------------------------------------------------------
 
+#include <string>
+//------------------------------------------------------------------------------
+
 namespace source {
     class Image{
         private:
+
+        public:
+            std::string name;
 
         public:
             Image();
@@ -21,5 +27,4 @@ namespace source {
 
 #endif
 //------------------------------------------------------------------------------
-
 

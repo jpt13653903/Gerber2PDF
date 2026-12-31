@@ -7,7 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "Drill.h"
 //------------------------------------------------------------------------------
 
-Drill::Drill(const uint8_t* buffer): parser(buffer)
+Drill::Drill(const uint8_t* buffer):
+    processor(&image),
+    parser(buffer, &processor)
 {
 }
 //------------------------------------------------------------------------------

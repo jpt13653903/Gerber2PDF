@@ -8,20 +8,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 using namespace gerber;
 //------------------------------------------------------------------------------
 
-#include "toolbox/FancyPrint.h"
-
-#include <vector>
-using std::vector;
-//------------------------------------------------------------------------------
-
 Parser::Parser(
     bool enable_deprication_warnings,
-    const uint8_t* buffer
+    const uint8_t* buffer,
+    Processor* processor
 ):
-    source::Parser("Gerber", buffer),
-    processor(enable_deprication_warnings)
+    source::Parser("Gerber", buffer)
 {
     this->enable_deprication_warnings = enable_deprication_warnings;
+    this->processor = processor;
 }
 //------------------------------------------------------------------------------
 
@@ -125,11 +120,11 @@ bool Parser::format_specification()
 
     while(!reader.at_end()){
         switch(reader.get()){
-            case 'L': processor.omit_leading_zeros (); break;
-            case 'T': processor.omit_trailing_zeros(); break;
+            case 'L': processor->omit_leading_zeros (); break;
+            case 'T': processor->omit_trailing_zeros(); break;
 
-            case 'A': processor.use_absolute   (); break;
-            case 'I': processor.use_incremental(); break;
+            case 'A': processor->use_absolute   (); break;
+            case 'I': processor->use_incremental(); break;
 
             case 'N':
             case 'G':
@@ -156,7 +151,7 @@ bool Parser::format_specification()
                     reader.report_error("Invalid format specification");
                     return false;
                 }
-                processor.set_format(x_integer, x_decimal, y_integer, y_decimal);
+                processor->set_format(x_integer, x_decimal, y_integer, y_decimal);
                 break;
 
             case '%':
@@ -187,10 +182,10 @@ bool Parser::mirror_image()
 bool Parser::mode_of_units()
 {
     if(reader.starts_with("IN"))
-        processor.use_inches();
+        processor->use_inches();
 
     else if(reader.starts_with("MM"))
-        processor.use_mm();
+        processor->use_mm();
 
     else{
         reader.report_error("Invalid mode of units");
@@ -354,7 +349,7 @@ bool Parser::image_name()
     has_warned = true;
 
     std::string value;
-    if(!name(value)) return false;
+    if(!string(value)) return false;
 
     return end_parameter();
 }
@@ -556,6 +551,8 @@ bool Parser::level_name()
     std::string value;
     if(!string(value)) return false;
 
+    processor->set_level_name(value);
+
     return end_parameter();
 }
 //------------------------------------------------------------------------------
@@ -563,8 +560,8 @@ bool Parser::level_name()
 bool Parser::level_polarity()
 {
     switch(reader.get()){
-        case 'D': processor.set_dark (); break;
-        case 'C': processor.set_clear(); break;
+        case 'D': processor->set_dark (); break;
+        case 'C': processor->set_clear(); break;
         default:
             reader.report_error("Invalid level polarity");
             return false;
@@ -577,12 +574,12 @@ bool Parser::load_mirroring()
 {
     if(reader.starts_with("XY")){
         reader.advance(2);
-        processor.load_mirroring(true, true);
+        processor->load_mirroring(true, true);
     }
     else switch(reader.get()){
-        case 'N': processor.load_mirroring(false, false); break;
-        case 'X': processor.load_mirroring(true,  false); break;
-        case 'Y': processor.load_mirroring(false, true ); break;
+        case 'N': processor->load_mirroring(false, false); break;
+        case 'X': processor->load_mirroring(true,  false); break;
+        case 'Y': processor->load_mirroring(false, true ); break;
         default:
             reader.report_error("Invalid mirroring parameter");
             return false;
@@ -598,7 +595,7 @@ bool Parser::load_rotation()
         reader.report_error("Invalid rotation parameter");
         return false;
     }
-    processor.load_rotation(angle);
+    processor->load_rotation(angle);
 
     return end_parameter();
 }
@@ -611,7 +608,7 @@ bool Parser::load_scaling()
         reader.report_error("Invalid scaling parameter");
         return false;
     }
-    processor.load_scaling(factor);
+    processor->load_scaling(factor);
 
     return end_parameter();
 }
@@ -627,11 +624,11 @@ bool Parser::aperture_block()
                 reader.report_error("Invalid aperture block index");
                 return false;
             }
-            processor.begin_aperture_block(index);
+            processor->begin_aperture_block(index);
             break;
         }
         case '*':
-            processor.end_aperture_block();
+            processor->end_aperture_block();
             break;
 
         default:
@@ -682,13 +679,13 @@ bool Parser::step_and_repeat()
             return false;
         }
         if(x_repeats == 1 && y_repeats == 1)
-            processor.end_step_and_repeat();
+            processor->end_step_and_repeat();
         else
-            processor.begin_step_and_repeat(x_repeats,  y_repeats,
+            processor->begin_step_and_repeat(x_repeats,  y_repeats,
                                             x_distance, y_distance);
     }
     else if(reader.peek() == '*'){
-        processor.end_step_and_repeat();
+        processor->end_step_and_repeat();
     }
     return end_parameter();
 }
@@ -734,7 +731,7 @@ bool Parser::file_attribute()
     Processor::Attribute a;
     if(!attribute(a)) return false;
 
-    processor.file_attribute(a);
+    processor->file_attribute(a);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -744,7 +741,7 @@ bool Parser::aperture_atribute()
     Processor::Attribute a;
     if(!attribute(a)) return false;
 
-    processor.aperture_attribute(a);
+    processor->aperture_attribute(a);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -754,7 +751,7 @@ bool Parser::object_attribute()
     Processor::Attribute a;
     if(!attribute(a)) return false;
 
-    processor.object_attribute(a);
+    processor->object_attribute(a);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -766,7 +763,7 @@ bool Parser::delete_attribute()
         reader.report_error("Invalid attribute name");
         return false;
     }
-    processor.delete_attribute(attribute_name);
+    processor->delete_attribute(attribute_name);
 
     return end_parameter();
 }
@@ -857,28 +854,28 @@ bool Parser::g_code()
     switch(code){
         case  4: if(!ignore_block()) return false; break;
 
-        case 70: processor.use_inches(); break;
-        case 71: processor.use_mm    (); break;
+        case 70: processor->use_inches(); break;
+        case 71: processor->use_mm    (); break;
 
-        case 90: processor.use_absolute   (); break;
-        case 91: processor.use_incremental(); break;
+        case 90: processor->use_absolute   (); break;
+        case 91: processor->use_incremental(); break;
 
-        case  1: processor.use_linear     (); break;
-        case 10: processor.use_linear10X  (); break;
-        case 11: processor.use_linear0_1X (); break;
-        case 12: processor.use_linear0_01X(); break;
+        case  1: processor->use_linear     (); break;
+        case 10: processor->use_linear10X  (); break;
+        case 11: processor->use_linear0_1X (); break;
+        case 12: processor->use_linear0_01X(); break;
 
-        case  2: processor.use_clockwise_circular        (); break;
-        case  3: processor.use_counter_clockwise_circular(); break;
-        case 74: processor.use_single_quadrant           (); break;
-        case 75: processor.use_multi_quadrant            (); break;
+        case  2: processor->use_clockwise_circular        (); break;
+        case  3: processor->use_counter_clockwise_circular(); break;
+        case 74: processor->use_single_quadrant           (); break;
+        case 75: processor->use_multi_quadrant            (); break;
 
-        case 36: processor.begin_region(); break;
-        case 37: processor.end_region  (); break;
+        case 36: processor->begin_region(); break;
+        case 37: processor->end_region  (); break;
 
-        case  0: processor.prepare_move (); break;
-        case 54: processor.prepare_tool (); break;
-        case 55: processor.prepare_flash(); break;
+        case  0: processor->prepare_move (); break;
+        case 54: processor->prepare_tool (); break;
+        case 55: processor->prepare_flash(); break;
 
         default:{
             char s[0x100];
@@ -898,9 +895,9 @@ bool Parser::d_code()
     if(!integer(code)) return false;
 
     switch(code){
-        case 1: processor.plot (); break;
-        case 2: processor.move (); break;
-        case 3: processor.flash(); break;
+        case 1: processor->plot (); break;
+        case 2: processor->move (); break;
+        case 3: processor->flash(); break;
 
         default:
             if(code < 10){
@@ -909,7 +906,7 @@ bool Parser::d_code()
                 reader.report_error(s);
                 return false;
             }
-            processor.select_aperture(code);
+            processor->select_aperture(code);
     }
     return true;
 }
@@ -956,10 +953,10 @@ bool Parser::coordinate()
     if(!integer(value, digits)) return false;
 
     switch(axis){
-        case 'X': processor.next_x(value, digits); break;
-        case 'Y': processor.next_y(value, digits); break;
-        case 'I': processor.next_i(value, digits); break;
-        case 'J': processor.next_j(value, digits); break;
+        case 'X': processor->next_x(value, digits); break;
+        case 'Y': processor->next_y(value, digits); break;
+        case 'I': processor->next_i(value, digits); break;
+        case 'J': processor->next_j(value, digits); break;
         default: break;
     }
     return true;
@@ -985,7 +982,7 @@ bool Parser::start()
 
             case '*':
                 reader.advance();
-                processor.end_of_word();
+                processor->end_of_word();
                 break;
 
             default:

@@ -15,9 +15,10 @@ using namespace gerber;
 using std::string_view;
 //------------------------------------------------------------------------------
 
-Processor::Processor(bool enable_deprication_warnings)
+Processor::Processor(bool enable_deprication_warnings, source::Image* image)
 {
     this->enable_deprication_warnings = enable_deprication_warnings;
+    this->image = image;
 }
 //------------------------------------------------------------------------------
 
@@ -42,6 +43,23 @@ void Processor::set_format(int x_integer, int x_decimal, int y_integer, int y_de
     format.x_decimal = x_decimal;
     format.y_integer = y_integer;
     format.y_decimal = y_decimal;
+}
+//------------------------------------------------------------------------------
+
+void Processor::set_image_name(const std::string& name)
+{
+    image->name = name;
+    image->name.erase(image->name.find_last_not_of(" \t\n\r\f\v") + 1);
+}
+//------------------------------------------------------------------------------
+
+void Processor::set_level_name(const std::string& name)
+{
+    // Image name (or the first level name) takes priority
+    if(image->name.empty()){
+        image->name = name;
+        image->name.erase(image->name.find_last_not_of(" \t\n\r\f\v") + 1);
+    }
 }
 //------------------------------------------------------------------------------
 

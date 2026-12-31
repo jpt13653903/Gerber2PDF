@@ -12,6 +12,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <map>
 //------------------------------------------------------------------------------
 
+#include "source/Image.h"
+//------------------------------------------------------------------------------
+
 namespace drill {
     class Processor{
         private: // Types
@@ -35,6 +38,7 @@ namespace drill {
 
             enum class Mode{
                 Drill,
+                DrillSlot,
                 RouteLinear,
                 RouteClockwise,
                 RouteCounterClockwise,
@@ -42,13 +46,15 @@ namespace drill {
                 RouteCannedCounterClockwise,
             };
 
-            enum class Z_Axis{
+            enum class ZAxis{
                 Routing,
                 Retracted
             };
         //----------------------------------------------------------------------
 
         private: // State
+            source::Image* image;
+
             Format format;
             Unit   unit = Unit::Unknown;
 
@@ -56,8 +62,8 @@ namespace drill {
             Coordinate next_point;
             Coordinate next_offset;
 
-            Mode   mode   = Mode::Drill;
-            Z_Axis z_axis = Z_Axis::Retracted;
+            Mode  mode   = Mode::Drill;
+            ZAxis z_axis = ZAxis::Retracted;
 
             std::map<int, double> tools;
             int tool = -1;
@@ -65,10 +71,11 @@ namespace drill {
 
         private: // Private methods
             double get_coordinate(int64_t value, int digits);
+            double get_radius();
         //----------------------------------------------------------------------
 
         public: // Public interface
-            Processor();
+            Processor(source::Image* image);
            ~Processor();
 
             void use_inches();

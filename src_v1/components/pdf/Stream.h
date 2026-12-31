@@ -39,12 +39,12 @@ namespace pdf {
             // Decode a ZLib Stream and clears the Filter
             void inflate();
 
-            void add_binary   (const unsigned char* buffer, unsigned length);
-            void add_line     (const          char* line);
-            void add_line_front(const         char* line);
+            void add_binary    (const unsigned char* buffer, unsigned length);
+            void add_line      (const          char* line);
+            void add_line_front(const          char* line);
 
             int get_body_length();
-            int get_body      (char* buffer);
+            int get_body       (char* buffer);
 
             int get_size();
     };

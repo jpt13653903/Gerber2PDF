@@ -10,11 +10,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "Source.h"
 #include "drill/Parser.h"
+#include "drill/Processor.h"
 //------------------------------------------------------------------------------
 
 class Drill: public Source{
     private:
-        drill::Parser parser;
+        drill::Processor processor;
+        drill::Parser    parser;
     //--------------------------------------------------------------------------
 
     public: // Methods

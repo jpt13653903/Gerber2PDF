@@ -10,11 +10,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "Source.h"
 #include "gerber/Parser.h"
+#include "gerber/Processor.h"
 //------------------------------------------------------------------------------
 
 class Gerber: public Source{
     private:
-        gerber::Parser parser;
+        gerber::Processor processor;
+        gerber::Parser    parser;
     //--------------------------------------------------------------------------
 
     public: // Methods
