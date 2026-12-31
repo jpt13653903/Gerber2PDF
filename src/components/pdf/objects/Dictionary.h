@@ -13,7 +13,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pdf/objects/Name.h"
 
-#include <memory>
 #include <utility>
 #include <vector>
 //------------------------------------------------------------------------------
@@ -21,13 +20,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace pdf::objects{
     class Dictionary: public Object{
         private:
-            std::vector<std::pair<Name, std::unique_ptr<Object>>> entries;
+            std::vector<std::pair<const Name, const Object*>> entries;
 
         public:
             Dictionary();
 
             // NOTE: Use immediately, otherwise the reference could be dangling
-            std::unique_ptr<Object>& operator[](const std::string& key);
+            const Object*& operator[](const std::string& key);
             bool contains(const std::string& key) const;
 
             std::string stringify() const override;

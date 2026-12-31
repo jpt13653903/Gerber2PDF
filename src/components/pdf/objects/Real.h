@@ -14,11 +14,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace pdf::objects{
     class Real: public Object{
         public:
-            long double value = 0;
+            double value = 0;
 
         public:
             Real();
-            Real(long double value);
+            Real(double value);
 
             std::string stringify() const override;
     };

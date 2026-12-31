@@ -16,7 +16,7 @@ using std::string;
 //------------------------------------------------------------------------------
 
 Real::Real() { }
-Real::Real(long double value) { this->value = value; }
+Real::Real(double value) { this->value = value; }
 //------------------------------------------------------------------------------
 
 string Real::stringify() const
@@ -25,8 +25,9 @@ string Real::stringify() const
         warning("Converting non-finite number to 0");
         return "0";
     }
+    if(value == 0) return "0";
 
-    long double value = this->value;
+    double value = this->value;
 
     string result;
     if(value < 0){
@@ -35,11 +36,11 @@ string Real::stringify() const
     }
 
     int shift = 0;
-    while(value > 1e15){
+    while(value > 1e8){
         value /= 10;
         shift -= 1;
     }
-    while(value < 1e15){
+    while(value < 1e8){
         value *= 10;
         shift += 1;
     }

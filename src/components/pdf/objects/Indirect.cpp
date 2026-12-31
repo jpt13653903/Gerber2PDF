@@ -29,7 +29,7 @@ string Indirect::get_body() const
 {
     string result = to_string(reference) + " 0 obj\n";
     result += object->stringify();
-    result += "endobj\n";
+    result += "\nendobj\n";
 
     return result;
 }

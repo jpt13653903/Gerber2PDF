@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 namespace pdf::objects{
     class Indirect: public Object{
-        private:
+        public:
             int           reference;
             const Object* object;
 

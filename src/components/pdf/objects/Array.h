@@ -11,14 +11,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "pdf/objects/Object.h"
 //------------------------------------------------------------------------------
 
-#include <memory>
 #include <vector>
 //------------------------------------------------------------------------------
 
 namespace pdf::objects{
     class Array: public Object{
         public:
-            std::vector<std::unique_ptr<Object>> items;
+            std::vector<const Object*> items;
 
         public:
             Array();

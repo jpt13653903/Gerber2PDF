@@ -9,7 +9,6 @@ using namespace pdf::objects;
 //------------------------------------------------------------------------------
 
 using std::string;
-using std::unique_ptr;
 //------------------------------------------------------------------------------
 
 Dictionary::Dictionary()
@@ -17,7 +16,7 @@ Dictionary::Dictionary()
 }
 //------------------------------------------------------------------------------
 
-std::unique_ptr<Object>& Dictionary::operator[](const std::string& key)
+const Object*& Dictionary::operator[](const std::string& key)
 {
     for(auto& [k, v]: entries){
         if(k.value == key) return v;

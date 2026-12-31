@@ -12,10 +12,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pdf/objects/Object.h"
 #include "pdf/objects/Dictionary.h"
+#include "pdf/objects/Integer.h"
 //------------------------------------------------------------------------------
 
 namespace pdf::objects{
     class Stream: public Object{
+        private:
+            mutable Integer length;
+
         public:
             mutable Dictionary parameters;
             std::string stream;
