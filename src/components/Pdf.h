@@ -38,6 +38,11 @@ class Pdf{
         Pdf();
        ~Pdf();
 
+        void set_title   (const std::string& value);
+        void set_author  (const std::string& value);
+        void set_subject (const std::string& value);
+        void set_keywords(const std::string& value);
+
         const pdf::objects::Indirect& new_indirect(const pdf::objects::Object& object);
         pdf::Page& new_page(const std::string& name);
 

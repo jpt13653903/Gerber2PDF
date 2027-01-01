@@ -54,6 +54,30 @@ Pdf::~Pdf()
 }
 //------------------------------------------------------------------------------
 
+void Pdf::set_title(const std::string& value)
+{
+    metadata.title = value;
+}
+//------------------------------------------------------------------------------
+
+void Pdf::set_author(const std::string& value)
+{
+    metadata.author = value;
+}
+//------------------------------------------------------------------------------
+
+void Pdf::set_subject(const std::string& value)
+{
+    metadata.description = value;
+}
+//------------------------------------------------------------------------------
+
+void Pdf::set_keywords(const std::string& value)
+{
+    metadata.keywords = value;
+}
+//------------------------------------------------------------------------------
+
 const Indirect& Pdf::new_indirect(const Object& object)
 {
     indirect_list.push_back(make_unique<Indirect>(indirect_list.size()+1, &object));
@@ -75,11 +99,8 @@ bool Pdf::write_pdf(const string& filename)
 {
     xref.set_id(filename);
 
-    // TODO:
-    // - Add title, author, subject and keywords options to the Yaml input
-    // - Update the job Yaml user guide
-    // - Update the flow to update the metadata
-    metadata.title = filename;
+    if(metadata.title.empty())
+        metadata.title = filename;
     metadata.update();
 
     File file;

@@ -11,6 +11,29 @@ required: [pages]
 
 properties:
 
+  #--- PDF Document Properties -------------------------------------------------
+
+  title:
+    type: string
+    description: >
+      Document title, shown by PDF viewers in the title bar and document
+      properties.  Defaults to the output file name.
+
+  author:
+    type: string
+    description: >
+      Document author.
+
+  subject:
+    type: string
+    description: >
+      Document subject, or a short description of the document.
+
+  keywords:
+    type: string
+    description: >
+      Document keywords, as a single string, e.g. "PCB, fabrication, USB".
+
   #--- Program behaviour -------------------------------------------------------
 
   silent_exit:

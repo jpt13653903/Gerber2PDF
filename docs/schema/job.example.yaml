@@ -3,6 +3,19 @@
 # Annotated gerber2pdf job file, listing every key.
 # Run with `gerber2pdf job.example.yaml`
 
+#--- PDF Document Properties ---------------------------------------------------
+
+# title: USB PIC             # [optional, default: the output file name]
+                             #   Document title
+# author: Jane Doe           # [optional]
+                             #   Document author
+# subject: Fabrication drawings
+                             # [optional]
+                             #   Document subject or short description
+# keywords: PCB, fabrication, USB
+                             # [optional]
+                             #   Document keywords, as a single string
+
 #--- Program behaviour ---------------------------------------------------------
 
 # silent_exit: false         # [optional, default: false]

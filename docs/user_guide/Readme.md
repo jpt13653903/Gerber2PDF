@@ -22,6 +22,7 @@ The file names in this guide match those files.
 - [The smallest job file](#the-smallest-job-file)
 - [More than one page](#more-than-one-page)
 - [Program and output options](#program-and-output-options)
+- [Document properties](#document-properties)
 - [More than one file on a page](#more-than-one-file-on-a-page)
 - [Colour](#colour)
 - [Page size and background](#page-size-and-background)
@@ -182,6 +183,39 @@ output:      USB_PIC_Fab_Drawings   # writes USB_PIC_Fab_Drawings.pdf
 pages:
   - top_copper.grb
   - bottom_copper.grb
+```
+
+--------------------------------------------------------------------------------
+
+## Document properties
+
+PDF viewers show a document's title in the title bar, and its other properties
+in the document properties dialog (usually under *File* &rarr; *Properties*).
+Four optional top-level keys set these:
+
+```yaml
+title:    USB PIC Programmer
+author:   Jane Doe
+subject:  Fabrication drawings, revision B
+keywords: PCB, fabrication, USB, PIC
+
+pages:
+  - top_copper.grb
+  - bottom_copper.grb
+```
+
+| Key        | Default              | Meaning                                                              |
+| :--        | :------              | :------                                                              |
+| `title`    | the output file name | Document title                                                       |
+| `author`   | none                 | Who made the document                                                |
+| `subject`  | none                 | What the document is about: a short description                      |
+| `keywords` | none                 | Search keywords, written as one piece of text, separated with commas |
+
+Quote a value if it contains a colon followed by a space, or starts with a
+character that YAML treats specially, such as `#`, `[` or `{`:
+
+```yaml
+subject: "Revision B: fabrication drawings"
 ```
 
 --------------------------------------------------------------------------------
@@ -739,6 +773,10 @@ through the PDF.
 ```yaml
 # yaml-language-server: $schema=../../schema/job.schema.yaml
 
+title:       USB PIC Programmer
+subject:     Fabrication drawings
+keywords:    PCB, fabrication, USB, PIC
+
 silent_exit: true
 output:      USB_PIC
 page_size:   extents
@@ -829,21 +867,25 @@ equivalent command-line option of earlier versions, where there is one.
 
 ### Top level
 
-| Key                | Type                                 | Default        | Command line        |
-| :--                | :---                                 | :------        | :-----------        |
-| `pages`            | list of pages *(required)*           | &mdash;        |                     |
-| `layers`           | list of named layers                 | none           |                     |
-| `colours`          | anything (ignored)                   | &mdash;        |                     |
-| `silent_exit`      | `true` / `false`                     | `false`        | `-silentexit`       |
-| `warnings`         | `true` / `false`                     | `true`         | `-nowarnings`       |
-| `output`           | file name, no extension              | last file read | `-output`           |
-| `cmyk`             | `true` / `false`                     | `false`        | `-CMYK`             |
-| `name_is_filename` | `true` / `false`                     | `false`        | `-name_is_filename` |
-| `page_size`        | `tight` `extents` `A3` `A4` `letter` | `tight`        | `-page_size`        |
-| `orientation`      | `auto` `portrait` `landscape`        | `auto`         | `-orientation`      |
-| `scale_to_fit`     | `true` / `false`                     | `false`        | `-scale_to_fit`     |
-| `background`       | `[R, G, B, A]` 0&ndash;255           | transparent    | `-background`       |
-| `background_cmyk`  | `[C, M, Y, K, A]` 0&ndash;100        | transparent    | `-backgroundCMYK`   |
+| Key                | Type                                 | Default          | Command line        |
+| :--                | :---                                 | :------          | :-----------        |
+| `title`            | text                                 | output file name |                     |
+| `author`           | text                                 | none             |                     |
+| `subject`          | text                                 | none             |                     |
+| `keywords`         | text                                 | none             |                     |
+| `silent_exit`      | `true` / `false`                     | `false`          | `-silentexit`       |
+| `warnings`         | `true` / `false`                     | `true`           | `-nowarnings`       |
+| `output`           | file name, no extension              | last file read   | `-output`           |
+| `cmyk`             | `true` / `false`                     | `false`          | `-CMYK`             |
+| `name_is_filename` | `true` / `false`                     | `false`          | `-name_is_filename` |
+| `page_size`        | `tight` `extents` `A3` `A4` `letter` | `tight`          | `-page_size`        |
+| `orientation`      | `auto` `portrait` `landscape`        | `auto`           | `-orientation`      |
+| `scale_to_fit`     | `true` / `false`                     | `false`          | `-scale_to_fit`     |
+| `background`       | `[R, G, B, A]` 0&ndash;255           | transparent      | `-background`       |
+| `background_cmyk`  | `[C, M, Y, K, A]` 0&ndash;100        | transparent      | `-backgroundCMYK`   |
+| `colours`          | anything (ignored)                   |                  |                     |
+| `layers`           | list of named layers                 | none             |                     |
+| `pages`            | list of pages *(required)*           |                  |                     |
 
 ### Named layer (item of top-level `layers`)
 
@@ -874,7 +916,6 @@ A page is either a file name, or a map with these keys:
 | :--               | :---                        | :------                 |
 | `name`            | text                        | name of the first layer |
 | `file`            | file name                   |                         |
-| `layers`          | list of page layers         |                         |
 | `lighting`        | `true` / `false`            | `false`                 |
 | `mirror`          | `true` / `false`            | `false`                 |
 | `page_size`       | as top level                | top-level value         |
@@ -882,6 +923,7 @@ A page is either a file name, or a map with these keys:
 | `scale_to_fit`    | as top level                | top-level value         |
 | `background`      | RGB colour or colour name   | top-level value         |
 | `background_cmyk` | CMYK colour or colour name  | top-level value         |
+| `layers`          | list of page layers         |                         |
 
 Exactly one of `file` and `layers`.
 

@@ -334,7 +334,19 @@ static bool merge_yaml(const string& filename)
     Job::Colour dark  = {false, {{0, 0, 0}}, 1};
 
     for(auto& [key, value]: data.objects){
-        if(key == "silent_exit")
+        if(key == "title")
+            output_pdf.set_title(value->string);
+
+        else if(key == "author")
+            output_pdf.set_author(value->string);
+
+        else if(key == "subject")
+            output_pdf.set_subject(value->string);
+
+        else if(key == "keywords")
+            output_pdf.set_keywords(value->string);
+
+        else if(key == "silent_exit")
             job.silent_exit = value->type == Yaml::Type::True;
 
         else if(key == "warnings")
