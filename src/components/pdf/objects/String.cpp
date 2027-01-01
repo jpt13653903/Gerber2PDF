@@ -13,13 +13,13 @@ using std::string;
 
 String::String()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 
 String::String(const string& value)
 {
-    may_compress = true;
+    may_pack    = true;
     this->value = value;
 }
 //------------------------------------------------------------------------------

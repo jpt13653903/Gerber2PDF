@@ -13,13 +13,13 @@ using std::string;
 
 Boolean::Boolean()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 
 Boolean::Boolean(bool value)
 {
-    may_compress = true;
+    may_pack    = true;
     this->value = value;
 }
 //------------------------------------------------------------------------------

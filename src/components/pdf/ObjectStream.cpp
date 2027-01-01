@@ -43,6 +43,8 @@ string ObjectStream::gen_output(int reference)
     first.value = stream.size();
     stream += buffer;
 
+    deflate();
+
     Indirect indirect(reference, this);
     return indirect.get_body();
 }

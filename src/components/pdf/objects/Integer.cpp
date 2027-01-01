@@ -13,13 +13,13 @@ using std::string;
 
 Integer::Integer()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 
 Integer::Integer(int64_t value)
 {
-    may_compress = true;
+    may_pack    = true;
     this->value = value;
 }
 //------------------------------------------------------------------------------

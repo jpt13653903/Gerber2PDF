@@ -20,6 +20,8 @@ Metadata::Metadata():
 {
     parameters["Type"]    = &type;
     parameters["Subtype"] = &subtype;
+
+    may_deflate = false;
 }
 //------------------------------------------------------------------------------
 
@@ -97,7 +99,7 @@ void Metadata::update()
     stream += "</rdf:Description>\n";
     stream += "</rdf:RDF>\n";
     stream += "</x:xmpmeta>\n";
-    stream += "<?xpacket end=\"w\"?>";
+    stream += "<?xpacket end=\"r\"?>";
 }
 //------------------------------------------------------------------------------
 

@@ -17,13 +17,13 @@ using std::string;
 
 Real::Real()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 
 Real::Real(double value)
 {
-    may_compress = true;
+    may_pack    = true;
     this->value = value;
 }
 //------------------------------------------------------------------------------

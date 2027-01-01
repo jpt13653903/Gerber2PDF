@@ -13,13 +13,13 @@ using std::string;
 
 HexString::HexString()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 
 HexString::HexString(const string& value)
 {
-    may_compress = true;
+    may_pack    = true;
     this->value = value;
 }
 //------------------------------------------------------------------------------

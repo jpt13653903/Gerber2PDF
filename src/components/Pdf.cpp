@@ -4,6 +4,8 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
+#define DEBUG
+
 #include "Pdf.h"
 //------------------------------------------------------------------------------
 
@@ -22,9 +24,11 @@ using toolbox::File;
 
 #include "pdf/objects/Object.h"
 #include "pdf/objects/Indirect.h"
+#include "pdf/objects/Stream.h"
 
 using pdf::objects::Object;
 using pdf::objects::Indirect;
+using pdf::objects::Stream;
 
 using pdf::Page;
 //------------------------------------------------------------------------------
@@ -99,13 +103,13 @@ Page& Pdf::new_page(const string& name)
     outlines.add_child(new_indirect(the_outline));
 
     // TODO: These should be based on the Gerber attributes
-    for(int n = 0; n < 10; n++){
-        auto& the_suboutline = the_outline.new_child();
-        the_outline.add_child(new_indirect(the_suboutline));
+    // for(int n = 0; n < 10; n++){
+    //     auto& the_suboutline = the_outline.new_child();
+    //     the_outline.add_child(new_indirect(the_suboutline));
 
-        the_suboutline.set_title(name + ": " + to_string(n));
-        the_suboutline.set_destination(page);
-    }
+    //     the_suboutline.set_title(name + ": " + to_string(n));
+    //     the_suboutline.set_destination(page);
+    // }
 
     the_outline.set_title(name);
     the_outline.set_destination(page);
@@ -147,20 +151,31 @@ bool Pdf::write_pdf(const string& filename)
 
     int obj_stm_ref = indirect_list.size()+1;
 
+    #ifdef DEBUG
+        warning("Writing PDF in debug mode");
+        constexpr bool busy_debugging = true;
+    #else
+        constexpr bool busy_debugging = false;
+    #endif
+
     for(const auto& object: indirect_list){
-        // TODO: Comment back in
-        // if(object->object->may_compress){
-        //     xref.add_compressed(obj_stm_ref, object_stream.add(*object));
-        // }
-        // else{
+        if(!busy_debugging && object->object->may_deflate){
+            Stream* stream = (Stream*)dynamic_cast<const Stream*>(object->object);
+            if(stream) stream->deflate();
+        }
+        if(!busy_debugging && object->object->may_pack){
+            xref.add_packed(obj_stm_ref, object_stream.add(*object));
+        }
+        else{
             xref.add_normal(file_pointer);
             file_pointer += file.write(object->get_body());
-        // }
+        }
     }
 
-    // TODO: Comment back in
-    // xref.add_normal(file_pointer);
-    // file_pointer += file.write(object_stream.gen_output(obj_stm_ref));
+    if(!busy_debugging){
+        xref.add_normal(file_pointer);
+        file_pointer += file.write(object_stream.gen_output(obj_stm_ref));
+    }
 
     uint32_t xref_offset = file_pointer;
     file_pointer += file.write(xref.gen_output(xref_offset));

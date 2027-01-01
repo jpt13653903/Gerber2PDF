@@ -13,7 +13,7 @@ using std::string;
 
 Array::Array()
 {
-    may_compress = true;
+    may_pack = true;
 }
 //------------------------------------------------------------------------------
 

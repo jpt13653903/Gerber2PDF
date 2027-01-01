@@ -63,7 +63,7 @@ void XRef::add_normal(uint32_t offset)
 }
 //------------------------------------------------------------------------------
 
-void XRef::add_compressed(int object_stream, int index)
+void XRef::add_packed(int object_stream, int index)
 {
     add_entry(2, object_stream, index);
 }
@@ -108,6 +108,10 @@ string XRef::gen_output(uint32_t offset)
         reference = size.value;
         add_normal(offset);
     }
+
+    #ifndef DEBUG
+        deflate();
+    #endif
 
     Indirect indirect(reference, this);
     return indirect.get_body();

@@ -42,8 +42,8 @@ namespace pdf{
         public: // Methods
             XRef();
 
-            void add_normal    (uint32_t offset);
-            void add_compressed(int object_stream, int index);
+            void add_normal(uint32_t offset);
+            void add_packed(int object_stream, int index);
 
             void set_root(const objects::Indirect& root);
             void set_id  (const std::string& filename);

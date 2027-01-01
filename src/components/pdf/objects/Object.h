@@ -14,7 +14,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 namespace pdf::objects{
     class Object{
         public:
-            bool may_compress = false;
+            bool may_pack    = false;
+            bool may_deflate = false;
 
         public:
             Object();

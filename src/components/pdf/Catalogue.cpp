@@ -59,7 +59,7 @@ void Catalogue::set_outlines(const Indirect& outlines)
 void Catalogue::set_optional_content(const OptionalContent&   optional_content)
 {
     (*this)["OCProperties"] = &optional_content;
-    page_mode.value = "UseOC";
+    // page_mode.value = "UseOC";
 }
 //------------------------------------------------------------------------------
 
