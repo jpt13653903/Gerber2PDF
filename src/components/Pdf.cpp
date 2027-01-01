@@ -41,9 +41,9 @@ Pdf::Pdf():
     catalogue.set_pages(pages_indirect);
     pages.set_indirect (pages_indirect);
 
-    // TODO auto& outlines_indirect = new_indirect(outlines);
-    // catalogue.set_outlines(outlines_indirect);
-    // outlines.set_indirect (outlines_indirect);
+    auto& outlines_indirect = new_indirect(outlines);
+    catalogue.set_outlines(outlines_indirect);
+    outlines.set_indirect (outlines_indirect);
 
     // TODO catalogue.set_optional_content(optional_content);
 }
@@ -89,9 +89,40 @@ Page& Pdf::new_page(const string& name)
 {
     info("New PDF page: \"%s\"", name.c_str());
 
-    auto& page = pages.new_page();
-    pages.add_page(new_indirect(page));
-    return page;
+    auto& the_page = pages.new_page();
+    auto& page     = new_indirect(the_page);
+    pages.add_page(page);
+    if(pages.get_count() == 1)
+        catalogue.set_open_fit(page);
+
+    auto& the_outline = outlines.new_child();
+    outlines.add_child(new_indirect(the_outline));
+
+    // TODO: These should be based on the Gerber attributes
+    for(int n = 0; n < 10; n++){
+        auto& the_suboutline = the_outline.new_child();
+        the_outline.add_child(new_indirect(the_suboutline));
+
+        the_suboutline.set_title(name + ": " + to_string(n));
+        the_suboutline.set_destination(page);
+    }
+
+    the_outline.set_title(name);
+    the_outline.set_destination(page);
+
+    return the_page;
+}
+//------------------------------------------------------------------------------
+
+static string get_stem(const string& filename)
+{
+    auto start = filename.find_last_of("/\\");
+    start = (start == string::npos) ? 0 : start + 1;
+
+    auto end = filename.find_last_of('.');
+    if(end == string::npos || end <= start) end = filename.size();
+
+    return filename.substr(start, end - start);
 }
 //------------------------------------------------------------------------------
 
@@ -99,8 +130,9 @@ bool Pdf::write_pdf(const string& filename)
 {
     xref.set_id(filename);
 
-    if(metadata.title.empty())
-        metadata.title = filename;
+    if(metadata.title.empty()){
+        metadata.title = get_stem(filename);
+    }
     metadata.update();
 
     File file;

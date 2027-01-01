@@ -37,6 +37,18 @@ void Catalogue::set_pages(const Indirect& pages)
 }
 //------------------------------------------------------------------------------
 
+void Catalogue::set_open_fit(const objects::Indirect& page)
+{
+    open_view.value = "Fit";
+
+    open_action.items.clear();
+    open_action.items.push_back(&page);
+    open_action.items.push_back(&open_view);
+
+    (*this)["OpenAction"] = &open_action;
+}
+//------------------------------------------------------------------------------
+
 void Catalogue::set_outlines(const Indirect& outlines)
 {
     (*this)["Outlines"] = &outlines;

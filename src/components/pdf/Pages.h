@@ -37,6 +37,8 @@ namespace pdf{
 
             Page& new_page();
             void  add_page(const objects::Indirect& page);
+
+            int get_count();
     };
 }
 //------------------------------------------------------------------------------
