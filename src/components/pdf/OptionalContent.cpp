@@ -29,10 +29,10 @@ OptionalContent::OptionalContent(const string& name):
 }
 //------------------------------------------------------------------------------
 
-void OptionalContent::add_entry(const Indirect& metadata)
+void OptionalContent::add_entry(const Indirect& group)
 {
-    groups.items.push_back(&metadata);
-    order .items.push_back(&metadata);
+    groups.items.push_back(&group);
+    order .items.push_back(&group);
 }
 //------------------------------------------------------------------------------
 

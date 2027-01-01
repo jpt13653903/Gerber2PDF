@@ -30,7 +30,7 @@ namespace pdf{
         public: // Methods
             OptionalContent(const std::string& name);
 
-            void add_entry(const objects::Indirect& metadata);
+            void add_entry(const objects::Indirect& group);
     };
 }
 //------------------------------------------------------------------------------

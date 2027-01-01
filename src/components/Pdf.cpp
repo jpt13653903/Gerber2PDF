@@ -31,6 +31,7 @@ using pdf::objects::Indirect;
 using pdf::objects::Stream;
 
 using pdf::Page;
+using pdf::OptionalGroup;
 //------------------------------------------------------------------------------
 
 Pdf::Pdf():
@@ -49,7 +50,7 @@ Pdf::Pdf():
     catalogue.set_outlines(outlines_indirect);
     outlines.set_indirect (outlines_indirect);
 
-    // TODO catalogue.set_optional_content(optional_content);
+    catalogue.set_optional_content(optional_content);
 }
 //------------------------------------------------------------------------------
 
@@ -115,6 +116,18 @@ Page& Pdf::new_page(const string& name)
     the_outline.set_destination(page);
 
     return the_page;
+}
+//------------------------------------------------------------------------------
+
+const Indirect& Pdf::new_optional(const string& name)
+{
+    optional_groups.push_back(make_unique<OptionalGroup>(name));
+    auto& the_group = *optional_groups.back();
+
+    auto& group = new_indirect(the_group);
+    optional_content.add_entry(group);
+
+    return group;
 }
 //------------------------------------------------------------------------------
 

@@ -868,6 +868,30 @@ static bool parse_files()
 }
 //------------------------------------------------------------------------------
 
+static string get_layer_name(const string& key)
+{
+    if(key.starts_with('<') && key.find('>') != string::npos){
+        string filename = key.substr(1, key.find('>') - 1);
+        if(job.name_is_filename){
+            return filename;
+        }
+        auto& list = job.layers[key];
+        if(list.empty()){
+            return "Empty";
+        }
+        auto& make_item = list.front();
+        auto& source = job.files[make_item.filename];
+        if(!source->image.name.empty())
+            return source->image.name;
+        else
+            return filename;
+    }
+    else{
+        return key;
+    }
+}
+//------------------------------------------------------------------------------
+
 static string get_page_name(Job::Page& page)
 {
     if(!page.name.empty()){
@@ -880,31 +904,15 @@ static string get_page_name(Job::Page& page)
     if(layer.name.empty() || !job.layers.contains(layer.name)){
         return "Empty";
     }
-    if(layer.name.starts_with('<') && layer.name.find('>') != string::npos){
-        string filename = layer.name.substr(1, layer.name.find('>') - 1);
-        if(job.name_is_filename){
-            return filename;
-        }
-        auto& list = job.layers[layer.name];
-        if(list.empty()){
-            return "Empty";
-        }
-        auto& make_item = list.front();
-        auto& source = job.files[make_item.filename];
-        if(!source->image.name.empty())
-            return source->image.name;
-        else
-            return filename;
-    }
-    else{
-        return layer.name;
-    }
-    return "Empty";
+    return get_layer_name(layer.name);
 }
 //------------------------------------------------------------------------------
 
 static bool generate_pdf()
 {
+    for(auto& [name, _]: job.layers){
+        output_pdf.new_optional(get_layer_name(name));
+    }
     for(auto& page: job.pages){
         output_pdf.new_page(get_page_name(page));
     }
