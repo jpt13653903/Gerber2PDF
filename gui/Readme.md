@@ -45,6 +45,15 @@ aqt install-qt  windows desktop 6.8.3 win64_mingw -m qtpdf -O C:\Qt
 aqt install-tool windows desktop tools_mingw1310 -O C:\Qt
 ```
 
+Build with:
+
+```
+cmake -S gui -B gui/build -G Ninja -DCMAKE_BUILD_TYPE=Release `
+      -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\mingw_64 `
+      -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe
+cmake --build gui/build
+```
+
 1. Install Qt with the [Qt Online Installer](https://www.qt.io/download-qt-installer).
    Under *Qt* &rarr; *Qt 6.x*, select:
    - **MinGW 64-bit** (or an MSVC build, if you use Visual Studio)
