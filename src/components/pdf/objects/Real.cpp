@@ -15,8 +15,17 @@ using namespace pdf::objects;
 using std::string;
 //------------------------------------------------------------------------------
 
-Real::Real() { }
-Real::Real(double value) { this->value = value; }
+Real::Real()
+{
+    may_compress = true;
+}
+//------------------------------------------------------------------------------
+
+Real::Real(double value)
+{
+    may_compress = true;
+    this->value = value;
+}
 //------------------------------------------------------------------------------
 
 string Real::stringify() const

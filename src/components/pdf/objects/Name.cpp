@@ -11,8 +11,17 @@ using namespace pdf::objects;
 using std::string;
 //------------------------------------------------------------------------------
 
-Name::Name() { }
-Name::Name(const string& value) { this->value = value; }
+Name::Name()
+{
+    may_compress = true;
+}
+//------------------------------------------------------------------------------
+
+Name::Name(const string& value)
+{
+    may_compress = true;
+    this->value = value;
+}
 //------------------------------------------------------------------------------
 
 static bool should_escape(char c)

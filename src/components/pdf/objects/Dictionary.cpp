@@ -13,6 +13,7 @@ using std::string;
 
 Dictionary::Dictionary()
 {
+    may_compress = true;
 }
 //------------------------------------------------------------------------------
 

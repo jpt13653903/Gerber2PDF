@@ -11,8 +11,17 @@ using namespace pdf::objects;
 using std::string;
 //------------------------------------------------------------------------------
 
-Boolean::Boolean() { }
-Boolean::Boolean(bool value) { this->value = value; }
+Boolean::Boolean()
+{
+    may_compress = true;
+}
+//------------------------------------------------------------------------------
+
+Boolean::Boolean(bool value)
+{
+    may_compress = true;
+    this->value = value;
+}
 //------------------------------------------------------------------------------
 
 string Boolean::stringify() const

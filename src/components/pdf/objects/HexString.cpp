@@ -11,8 +11,17 @@ using namespace pdf::objects;
 using std::string;
 //------------------------------------------------------------------------------
 
-HexString::HexString() { }
-HexString::HexString(const string& value) { this->value = value; }
+HexString::HexString()
+{
+    may_compress = true;
+}
+//------------------------------------------------------------------------------
+
+HexString::HexString(const string& value)
+{
+    may_compress = true;
+    this->value = value;
+}
 //------------------------------------------------------------------------------
 
 string HexString::stringify() const

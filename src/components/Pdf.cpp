@@ -145,10 +145,22 @@ bool Pdf::write_pdf(const string& filename)
     file_pointer += file.write("%PDF-2.0\n");
     file_pointer += file.write("%\xE2\xE3\xCF\xD3\n");
 
+    int obj_stm_ref = indirect_list.size()+1;
+
     for(const auto& object: indirect_list){
-        xref.add_normal(file_pointer);
-        file_pointer += file.write(object->get_body());
+        // TODO: Comment back in
+        // if(object->object->may_compress){
+        //     xref.add_compressed(obj_stm_ref, object_stream.add(*object));
+        // }
+        // else{
+            xref.add_normal(file_pointer);
+            file_pointer += file.write(object->get_body());
+        // }
     }
+
+    // TODO: Comment back in
+    // xref.add_normal(file_pointer);
+    // file_pointer += file.write(object_stream.gen_output(obj_stm_ref));
 
     uint32_t xref_offset = file_pointer;
     file_pointer += file.write(xref.gen_output(xref_offset));

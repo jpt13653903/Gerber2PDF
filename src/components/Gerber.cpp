@@ -25,7 +25,6 @@ Gerber::~Gerber()
 bool Gerber::parse()
 {
     bool result = parser.parse();
-    // TODO: Extract the name from IN or LN
     return result;
 }
 //------------------------------------------------------------------------------

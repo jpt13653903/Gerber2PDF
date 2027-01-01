@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "pdf/Catalogue.h"
 #include "pdf/Metadata.h"
+#include "pdf/ObjectStream.h"
 #include "pdf/OptionalContent.h"
 #include "pdf/Outlines.h"
 #include "pdf/Pages.h"
@@ -31,6 +32,7 @@ class Pdf{
         pdf::Outlines        outlines;
         pdf::Pages           pages;
         pdf::Catalogue       catalogue;
+        pdf::ObjectStream    object_stream;
         pdf::XRef            xref;
     //--------------------------------------------------------------------------
 

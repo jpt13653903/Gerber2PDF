@@ -11,8 +11,17 @@ using namespace pdf::objects;
 using std::string;
 //------------------------------------------------------------------------------
 
-String::String() { }
-String::String(const string& value) { this->value = value; }
+String::String()
+{
+    may_compress = true;
+}
+//------------------------------------------------------------------------------
+
+String::String(const string& value)
+{
+    may_compress = true;
+    this->value = value;
+}
 //------------------------------------------------------------------------------
 
 string String::stringify() const
