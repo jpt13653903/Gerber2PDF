@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#ifndef pdf_OptionalContent_h
-#define pdf_OptionalContent_h
+#ifndef pdf_structs_OptionalContent_h
+#define pdf_structs_OptionalContent_h
 //------------------------------------------------------------------------------
 
 #include <string>
@@ -16,12 +16,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include "pdf/objects/String.h"
 //------------------------------------------------------------------------------
 
-namespace pdf{
+namespace pdf::structs{
     class OptionalContent: public objects::Dictionary{
         private: // Members
             objects::String name;
             objects::Array  groups;
-            objects::Array  order;
 
             objects::Dictionary configuration;
             objects::Name       base_state;

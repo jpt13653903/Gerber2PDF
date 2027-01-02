@@ -38,13 +38,14 @@ bool Dictionary::contains(const std::string& key) const
 
 string Dictionary::stringify() const
 {
-    string result = "<<\n";
+    string result = "<<";
+    result += oneline ? ' ' : '\n';
     for(const auto& [key, value]: entries){
         if(value){
             result += key.stringify();
             result += ' ';
             result += value->stringify();
-            result += '\n';
+            result += oneline ? ' ' : '\n';
         }
     }
     result += ">>";

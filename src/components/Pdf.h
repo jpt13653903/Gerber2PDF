@@ -11,11 +11,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 #include <memory>
 #include <string>
 
+#include "pdf/objects/Indirect.h"
+
+#include "pdf/structs/OptionalContent.h"
+#include "pdf/structs/OptionalGroup.h"
+
 #include "pdf/Catalogue.h"
 #include "pdf/Metadata.h"
 #include "pdf/ObjectStream.h"
-#include "pdf/OptionalContent.h"
-#include "pdf/OptionalGroup.h"
 #include "pdf/Outlines.h"
 #include "pdf/Pages.h"
 #include "pdf/XRef.h"
@@ -27,15 +30,15 @@ class Pdf{
 
     private: // State
         std::vector<std::unique_ptr<pdf::objects::Indirect>> indirect_list;
-        std::vector<std::unique_ptr<pdf::OptionalGroup>> optional_groups;
+        std::vector<std::unique_ptr<pdf::structs::OptionalGroup>> optional_groups;
 
-        pdf::OptionalContent optional_content;
-        pdf::Metadata        metadata;
-        pdf::Outlines        outlines;
-        pdf::Pages           pages;
-        pdf::Catalogue       catalogue;
-        pdf::ObjectStream    object_stream;
-        pdf::XRef            xref;
+        pdf::structs::OptionalContent optional_content;
+        pdf::Metadata                 metadata;
+        pdf::Outlines                 outlines;
+        pdf::Pages                    pages;
+        pdf::Catalogue                catalogue;
+        pdf::ObjectStream             object_stream;
+        pdf::XRef                     xref;
     //--------------------------------------------------------------------------
 
     public: // Methods
@@ -48,7 +51,7 @@ class Pdf{
         void set_keywords(const std::string& value);
 
         const pdf::objects::Indirect& new_indirect(const pdf::objects::Object& object);
-        pdf::Page& new_page(const std::string& name);
+        pdf::Page&                    new_page    (const std::string& name);
         const pdf::objects::Indirect& new_optional(const std::string& name);
 
         bool write_pdf(const std::string& filename);

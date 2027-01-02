@@ -4,35 +4,36 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#include "pdf/OptionalContent.h"
-using namespace pdf;
+#ifndef pdf_graphics_Form_h
+#define pdf_graphics_Form_h
 //------------------------------------------------------------------------------
 
-using std::string;
-//------------------------------------------------------------------------------
+#include "pdf/graphics/Contents.h"
 
 #include "pdf/objects/Name.h"
 
-using pdf::objects::Indirect;
+#include "pdf/structs/Rectangle.h"
+#include "pdf/structs/Resources.h"
+#include "pdf/structs/TransparencyGroup.h"
 //------------------------------------------------------------------------------
 
-OptionalContent::OptionalContent(const string& name):
-    name(name),
-    base_state("ON")
-{
-    (*this)["OCGs"] = &groups;
-    (*this)["D"]    = &configuration;
+namespace pdf::graphics{
+    class Form: public Contents{
+        private:
+            objects::Name              type;
+            objects::Name              subtype;
+            structs::Rectangle         bounding_box;
+            structs::TransparencyGroup group;
 
-    configuration["Name"]      = &this->name;
-    configuration["Order"]     = &order;
-    configuration["BaseState"] = &base_state;
+        public:
+            structs::Resources resources;
+
+        public:
+            Form(double width, double height);
+    };
 }
 //------------------------------------------------------------------------------
 
-void OptionalContent::add_entry(const Indirect& group)
-{
-    groups.items.push_back(&group);
-    order .items.push_back(&group);
-}
+#endif
 //------------------------------------------------------------------------------
 

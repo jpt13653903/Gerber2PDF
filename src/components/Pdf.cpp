@@ -31,12 +31,11 @@ using pdf::objects::Indirect;
 using pdf::objects::Stream;
 
 using pdf::Page;
-using pdf::OptionalGroup;
+using pdf::structs::OptionalGroup;
 //------------------------------------------------------------------------------
 
 Pdf::Pdf():
-    optional_content("Layers"),
-    catalogue(optional_content)
+    optional_content("Layers")
 {
     xref.set_root(new_indirect(catalogue));
 

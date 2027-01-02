@@ -23,6 +23,9 @@ namespace pdf::objects{
             std::vector<std::pair<const Name, const Object*>> entries;
 
         public:
+            bool oneline = false;
+
+        public:
             Dictionary();
 
             // NOTE: Use immediately, otherwise the reference could be dangling

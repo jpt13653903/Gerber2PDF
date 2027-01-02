@@ -11,12 +11,11 @@ using namespace pdf;
 using std::string;
 //------------------------------------------------------------------------------
 
-#include "pdf/objects/Name.h"
-
 using pdf::objects::Indirect;
+using pdf::structs::OptionalContent;
 //------------------------------------------------------------------------------
 
-Catalogue::Catalogue(const OptionalContent& optional_content):
+Catalogue::Catalogue():
     type("Catalogue"),
     page_mode("UseNone")
 {
@@ -56,7 +55,7 @@ void Catalogue::set_outlines(const Indirect& outlines)
 }
 //------------------------------------------------------------------------------
 
-void Catalogue::set_optional_content(const OptionalContent&   optional_content)
+void Catalogue::set_optional_content(const OptionalContent& optional_content)
 {
     (*this)["OCProperties"] = &optional_content;
     // page_mode.value = "UseOC";

@@ -9,6 +9,7 @@ using namespace pdf::objects;
 //------------------------------------------------------------------------------
 
 using std::string;
+using std::to_string;
 //------------------------------------------------------------------------------
 
 Integer::Integer()
@@ -26,7 +27,7 @@ Integer::Integer(int64_t value)
 
 string Integer::stringify() const
 {
-    return std::to_string(value);
+    return to_string(value);
 }
 //------------------------------------------------------------------------------
 

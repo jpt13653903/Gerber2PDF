@@ -50,6 +50,7 @@ clean:
 
 test: all
 	$(Output)$(ext) docs/examples/USB\ PIC/job.yaml
+	explorer "docs\\examples\\USB PIC\\Output.pdf" || true
 
 FORCE:
 #-------------------------------------------------------------------------------

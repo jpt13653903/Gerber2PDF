@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ------------------------------------------------------------------------------*/
 
-#include "pdf/OptionalGroup.h"
-using namespace pdf;
+#include "pdf/structs/OptionalGroup.h"
+using namespace pdf::structs;
 //------------------------------------------------------------------------------
 
 using std::string;

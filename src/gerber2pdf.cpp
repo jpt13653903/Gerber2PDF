@@ -908,13 +908,38 @@ static string get_page_name(Job::Page& page)
 }
 //------------------------------------------------------------------------------
 
+#include "pdf/graphics/TilingPattern.h"
+#include "pdf/graphics/Contents.h"
+
 static bool generate_pdf()
 {
+    pdf::graphics::TilingPattern the_pattern(2 * (72.0/25.4));
+    the_pattern.make_checkerboard();
+    auto& pattern = output_pdf.new_indirect(the_pattern);
+
+    pdf::graphics::Contents the_contents;
+    auto& contents = output_pdf.new_indirect(the_contents);
+    the_contents.make_mm();
+
+    the_contents.push();
+        the_contents.use_pattern("BGP");
+        the_contents.rectangle(0, 0, 1000, 1000);
+        the_contents.fill();
+    the_contents.pop();
+
+    the_contents.stroke_colour(1, 0, 0);
+    the_contents.fill_colour(0, 1, 0);
+    the_contents.ellipse(20, 20, 5, 20);
+    the_contents.circle(100, 100, 5);
+    the_contents.fill_stroke();
+
     for(auto& [name, _]: job.layers){
         output_pdf.new_optional(get_layer_name(name));
     }
     for(auto& page: job.pages){
-        output_pdf.new_page(get_page_name(page));
+        auto& the_page = output_pdf.new_page(get_page_name(page));
+        the_page.resources.add_pattern("BGP", pattern);
+        the_page.set_contents(contents);
     }
     output_pdf.write_pdf(job.output);
     return true;
